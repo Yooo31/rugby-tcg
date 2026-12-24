@@ -13,7 +13,7 @@ import { toDayKey } from "@/lib/dates";
  * notification. Pur, donc testé sans base (voir notifications.ts pour l'envoi).
  */
 
-export interface NotificationRow {
+interface NotificationRow {
   readonly reserveCount: number | null;
   readonly reserveSince: Date | null;
   readonly bonusBoosters: number;

@@ -66,8 +66,8 @@ model Player {
   cardBack           String?   @map("card_back")
   cardFrame          String?   @map("card_frame")
   albumTheme         String?   @map("album_theme")
-  /// Dernier jour (AAAA-MM-JJ, Paris) où le booster VIP du jour a été pris.
-  vipBoosterDay      String?   @map("vip_booster_day")
+  /// Dernier booster VIP ouvert : le suivant est disponible 48 h plus tard.
+  vipBoosterAt       DateTime? @map("vip_booster_at") @db.Timestamptz
   createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz
   updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz
 
@@ -362,4 +362,20 @@ model IngotFlow {
   spent  Int    @default(0)
 
   @@map("ingot_flows")
+}
+
+/// Promotion réelle et limitée dans le temps sur tous les achats en euros.
+/// Deux promotions sont séparées d'au moins 30 jours (art. L112-1-1 du Code
+/// de la consommation) : le prix barré est toujours le prix normal.
+model Promotion {
+  id         String   @id @default(uuid()) @db.Uuid
+  title      String
+  percentOff Int      @map("percent_off")
+  startsAt   DateTime @map("starts_at") @db.Timestamptz
+  endsAt     DateTime @map("ends_at") @db.Timestamptz
+  createdBy  String   @map("created_by")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([startsAt, endsAt])
+  @@map("promotions")
 }

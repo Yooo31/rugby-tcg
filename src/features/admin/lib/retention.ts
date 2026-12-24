@@ -1,13 +1,13 @@
 import { daysBetween } from "@/lib/dates";
 
 /** Un joueur vu par les statistiques : son jour d'inscription et ses jours de jeu. */
-export interface PlayerActivity {
+interface PlayerActivity {
   readonly signupDay: string;
   /** Jours (heure de Paris) où il a ouvert au moins un booster. */
   readonly activeDays: ReadonlySet<string>;
 }
 
-export interface RetentionRate {
+interface RetentionRate {
   /** Jours après l'inscription (J+1, J+7, J+30). */
   readonly day: number;
   /** Joueurs inscrits depuis assez longtemps pour être comptés. */
@@ -40,7 +40,7 @@ export function retention(
   return { day, eligible: eligible.length, retained: retained.length };
 }
 
-export interface DailyActivity {
+interface DailyActivity {
   readonly day: string;
   readonly players: number;
   readonly openings: number;

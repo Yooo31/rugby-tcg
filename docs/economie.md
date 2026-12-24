@@ -63,17 +63,18 @@ Conséquences :
 
 ### 3.1 Pass VIP
 
-| Avantage                                           | Gratuit          | VIP               |
-| -------------------------------------------------- | ---------------- | ----------------- |
-| Réserve de boosters gratuits                       | 3                | **5**             |
-| Recharge                                           | 1 toutes les 4 h | 1 toutes les 4 h  |
-| **Booster VIP du jour**, à récupérer sur l'accueil | —                | **+1 par jour**   |
-| **Missions du jour**                               | 2                | **4, dont 2 VIP** |
-| Badge VIP au classement et sur le profil           | —                | ✅                |
+| Avantage                                          | Gratuit          | VIP                   |
+| ------------------------------------------------- | ---------------- | --------------------- |
+| Réserve de boosters gratuits                      | 3                | **5**                 |
+| Recharge                                          | 1 toutes les 4 h | 1 toutes les 4 h      |
+| **Booster VIP** sans commune, une épique au moins | —                | **1 toutes les 48 h** |
+| **Missions du jour**                              | 2                | **4, dont 2 VIP**     |
+| Badge VIP au classement et sur le profil          | —                | ✅                    |
 
-- **Booster VIP du jour** : un booster bonus par jour (heure de Paris), à
-  récupérer d'un geste, comme la série de connexion. Non récupéré, il est
-  perdu le lendemain : il récompense la visite quotidienne.
+- **Booster VIP** : un toutes les 48 heures, ouvert sur l'écran Boosters.
+  Aucune carte commune ; la première est épique (95 %) ou légendaire (5 %),
+  les quatre autres rares (75 %), épiques (20 %) ou légendaires (5 %).
+  Probabilités publiées sur `/probabilites`.
 - **Missions VIP** : deux missions de plus chaque jour, tirées du même
   `MISSION_POOL`, différentes des deux missions communes, avec les mêmes
   récompenses en lingots (30 à 50).
@@ -89,17 +90,42 @@ font baisser le prix du booster :
 | Paquet  | Lingots | Prix    | Soit le booster |
 | ------- | ------- | ------- | --------------- |
 | Poignée | 200     | 1,99 €  | 1,00 €          |
-| Sac     | 650     | 5,99 €  | 0,92 €          |
-| Coffre  | 1 400   | 11,99 € | 0,86 €          |
-| Malle   | 3 000   | 24,99 € | 0,83 €          |
+| Sac     | 700     | 5,99 €  | 0,86 €          |
+| Coffre  | 1 500   | 11,99 € | 0,80 €          |
+| Malle   | 3 600   | 24,99 € | 0,69 €          |
 
 - La boutique n'affiche que les lingots et leur prix en euros, sans
   conversion en boosters : mélanger lingots et euros dans un même calcul
   brouille la lecture. Le prix du booster ci-dessus sert à l'équilibrage.
+- Bonus affiché sur chaque paquet, vrai et vérifiable : lingots en plus par
+  rapport au tarif de la Poignée, arrondis vers le bas (+16 %, +24 %, +43 %).
+  Badge « Meilleure offre » sur la Malle.
+- **Promotions** programmées dans l'admin : une vraie baisse (1 à 50 %) sur
+  tous les achats en euros, pendant des jours entiers. Le prix normal est
+  barré : la loi (art. L112-1-1) veut que ce soit le plus bas des 30 jours
+  précédents, d'où 30 jours sans promotion avant et après chacune. **Jamais
+  de fausse réduction** (pratique commerciale trompeuse, art. L121-2).
 - Les lingots achetés et gagnés se confondent dans le même solde.
 - **Effet sur le classement** : un joueur qui achète des lingots ouvre plus de
   boosters, donc grimpe plus vite. C'est assumé : le classement récompense la
   collection. Le badge VIP rend visible qui paie.
+
+### 3.2 bis Offre de bienvenue
+
+- **2,99 €, une seule fois par compte** : 500 lingots et 7 jours de pass VIP.
+- Le premier achat est le plus dur à obtenir ; un joueur qui a payé une fois
+  rachète beaucoup plus facilement. Pas de promotion en plus.
+- Proposée sur l'accueil et en tête de la boutique, tant qu'elle n'est pas
+  prise.
+
+### 3.2 ter Boosters régionaux
+
+- **150 lingots** (un booster normal en coûte 100), payé et ouvert tout de
+  suite depuis l'écran Boosters.
+- 5 clubs différents, **tous de la région choisie**, avec les probabilités de
+  rareté habituelles. Seules les régions d'au moins 5 clubs sont proposées.
+- Le levier le plus direct : chaque joueur veut les clubs de chez lui. Il ne
+  se paie qu'en lingots, et pousse donc à en acheter.
 
 ### 3.3 Cosmétiques
 
@@ -122,12 +148,12 @@ affichées dès le départ.
 
 ### 3.5 Rythme d'un joueur VIP
 
-| Source                         | Par semaine, en plus du gratuit |
-| ------------------------------ | ------------------------------- |
-| Booster VIP du jour            | +7 boosters                     |
-| Missions VIP (2 × ~40 lingots) | +560 lingots, soit ~5 boosters  |
-| Réserve de 5                   | moins de boosters perdus        |
-| **Total**                      | **~+12 boosters (+30 %)**       |
+| Source                         | Par semaine, en plus du gratuit                   |
+| ------------------------------ | ------------------------------------------------- |
+| Booster VIP (toutes les 48 h)  | +3 à 4 boosters premium                           |
+| Missions VIP (2 × ~40 lingots) | +560 lingots, soit ~5 boosters                    |
+| Réserve de 5                   | moins de boosters perdus                          |
+| **Total**                      | **~+9 boosters (+20 %), dont 3 à 4 sans commune** |
 
 Un VIP régulier ouvre ~52 boosters par semaine, contre ~40 pour un gratuit.
 L'écart se voit sans écraser le joueur gratuit.

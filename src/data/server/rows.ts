@@ -19,7 +19,7 @@ import type { PlayerEvent, PlayerRecord } from "../player/repository";
  * Pur, donc testé sans base ; les requêtes vivent dans `prisma-store.ts`.
  */
 
-export interface PlayerRow {
+interface PlayerRow {
   readonly username: string | null;
   readonly ingots: number;
   readonly bonusBoosters: number;
@@ -31,23 +31,23 @@ export interface PlayerRow {
   readonly cardBack: string | null;
   readonly cardFrame: string | null;
   readonly albumTheme: string | null;
-  readonly vipBoosterDay: string | null;
+  readonly vipBoosterAt: Date | null;
 }
 
-export interface OwnedCardRow {
+interface OwnedCardRow {
   readonly clubId: string;
   readonly rarity: string;
   readonly count: number;
   readonly firstObtainedAt: Date;
 }
 
-export interface OwnedSpecialCardRow {
+interface OwnedSpecialCardRow {
   readonly specialId: string;
   readonly count: number;
   readonly firstObtainedAt: Date;
 }
 
-export interface MissionLogRow {
+interface MissionLogRow {
   readonly day: string;
   /** Colonne JSON : validée à la lecture. */
   readonly progress: unknown;
@@ -67,14 +67,16 @@ export interface PlayerRows {
   readonly seasonPassIds: readonly string[];
   /** Périodes de pass VIP. */
   readonly vipMemberships: readonly VipMembershipRow[];
+  /** L'offre de bienvenue a déjà été achetée. */
+  readonly welcomeOfferTaken: boolean;
 }
 
-export interface VipMembershipRow {
+interface VipMembershipRow {
   readonly startsAt: Date;
   readonly endsAt: Date;
 }
 
-export interface SeasonLogRow {
+interface SeasonLogRow {
   readonly seasonId: string;
   readonly xp: number;
   readonly claimedFree: readonly number[];
@@ -150,7 +152,8 @@ export function recordFromRows(rows: PlayerRows): PlayerRecord {
       startsAt: startsAt.getTime(),
       endsAt: endsAt.getTime(),
     })),
-    vipBoosterDay: player.vipBoosterDay,
+    vipBoosterAt: player.vipBoosterAt?.getTime() ?? null,
+    welcomeOfferTaken: rows.welcomeOfferTaken,
   };
 }
 
@@ -185,7 +188,8 @@ function toPlayerRow(record: PlayerRecord): PlayerRow {
     cardBack: record.equippedCosmetics["card-back"],
     cardFrame: record.equippedCosmetics["card-frame"],
     albumTheme: record.equippedCosmetics["album-theme"],
-    vipBoosterDay: record.vipBoosterDay,
+    vipBoosterAt:
+      record.vipBoosterAt === null ? null : new Date(record.vipBoosterAt),
   };
 }
 
@@ -199,7 +203,7 @@ const samePlayerRow = (a: PlayerRow, b: PlayerRow) =>
   a.cardBack === b.cardBack &&
   a.cardFrame === b.cardFrame &&
   a.albumTheme === b.albumTheme &&
-  a.vipBoosterDay === b.vipBoosterDay &&
+  a.vipBoosterAt?.getTime() === b.vipBoosterAt?.getTime() &&
   a.reserveSince?.getTime() === b.reserveSince?.getTime();
 
 /**

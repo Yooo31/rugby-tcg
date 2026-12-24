@@ -1,6 +1,6 @@
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
-import { ensurePlayer } from "@/features/auth/server";
+import { ensurePlayerForUser } from "@/features/auth/server";
 import { safeNextPath, SIGN_IN_PATH } from "@/lib/supabase/routes";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(destination);
   }
 
-  await ensurePlayer(data.user);
+  await ensurePlayerForUser(data.user);
   destination.pathname = safeNextPath(searchParams.get("next"));
   return NextResponse.redirect(destination);
 }

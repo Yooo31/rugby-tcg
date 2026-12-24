@@ -15,7 +15,7 @@ export const SPECIAL_CARDS = [
   },
 ] as const;
 
-export type SpecialCard = (typeof SPECIAL_CARDS)[number];
+type SpecialCard = (typeof SPECIAL_CARDS)[number];
 export type SpecialCardId = SpecialCard["id"];
 
 const specialCardIdSchema = z.enum(
@@ -35,7 +35,7 @@ export const ownedSpecialCardSchema = z.object({
   firstObtainedAt: z.string(),
 });
 
-export type OwnedSpecialCard = z.infer<typeof ownedSpecialCardSchema>;
+type OwnedSpecialCard = z.infer<typeof ownedSpecialCardSchema>;
 export type SpecialCollection = readonly OwnedSpecialCard[];
 
 /** Carte spéciale tirée avec un booster, et si le joueur l'avait déjà. */

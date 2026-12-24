@@ -203,7 +203,7 @@ export function cosmeticsOfKind<K extends CosmeticKind>(
 }
 
 /** Ce que le joueur a accompli, pour les cosmétiques à gagner. */
-export interface CosmeticAchievements {
+interface CosmeticAchievements {
   /** Jours de la série de connexion en cours. */
   readonly streakDays: number;
   /** Albums dont la récompense a été récupérée. */

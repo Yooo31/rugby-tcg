@@ -80,7 +80,7 @@ export const seasonLogSchema = z.object({
 
 export type SeasonLog = z.infer<typeof seasonLogSchema>;
 
-export function isSeasonActive(season: Season, now: number): boolean {
+function isSeasonActive(season: Season, now: number): boolean {
   return season.startsAt <= now && now < season.endsAt;
 }
 
@@ -108,7 +108,7 @@ export function gainSeasonXp(
   return { ...current, xp: current.xp + xp };
 }
 
-export interface SeasonTierProgress {
+interface SeasonTierProgress {
   readonly tier: number;
   readonly free: { readonly reward: Reward; readonly status: RewardStatus };
   readonly premium: { readonly reward: Reward; readonly status: RewardStatus };

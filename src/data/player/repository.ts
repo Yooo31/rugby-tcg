@@ -6,6 +6,7 @@ import {
   albumRewardStatus,
   boosterStock,
   buyBoosters,
+  buyRegionalBooster,
   buyCosmetic,
   DEFAULT_EQUIPPED,
   equipCosmetic,
@@ -15,8 +16,8 @@ import {
   claimMission,
   claimSeasonTier,
   claimStreak,
-  claimVipBooster,
   drawBooster,
+  drawVipBooster,
   EMPTY_STREAK,
   EMPTY_WALLET,
   gainSeasonXp,
@@ -35,6 +36,8 @@ import {
   spendBooster,
   streakProgress,
   usernameSchema,
+  takeVipBooster,
+  WELCOME_OFFER,
   VIP_MAX_FREE_BOOSTERS,
   vipStatus,
   vipUntil,
@@ -51,6 +54,7 @@ import {
   type IngotPackId,
   type MissionLog,
   type PlayerSnapshot,
+  type Promotion,
   type Season,
   type SeasonLog,
   type SpecialCollection,
@@ -82,8 +86,10 @@ export interface PlayerRecord {
   readonly equippedCosmetics: EquippedCosmetics;
   /** Périodes de pass VIP, passées comprises. */
   readonly vipMemberships: readonly VipMembership[];
-  /** Dernier jour où le booster VIP du jour a été pris. */
-  readonly vipBoosterDay: string | null;
+  /** Dernier booster VIP ouvert (ms Unix) : le suivant 48 h plus tard. */
+  readonly vipBoosterAt: number | null;
+  /** L'offre de bienvenue a déjà été achetée (une seule fois par compte). */
+  readonly welcomeOfferTaken: boolean;
 }
 
 /**
@@ -115,7 +121,8 @@ export const EMPTY_PLAYER_RECORD: PlayerRecord = {
   season: null,
   seasonPasses: [],
   vipMemberships: [],
-  vipBoosterDay: null,
+  vipBoosterAt: null,
+  welcomeOfferTaken: false,
 };
 
 /** Le joueur est-il VIP à cet instant ? */
@@ -132,13 +139,13 @@ function hasSeasonPass(record: PlayerRecord, season: Season | null): boolean {
 export type PlayerEvent =
   | {
       readonly type: "booster-opened";
-      readonly source: "free" | "bonus";
+      readonly source: "free" | "bonus" | "vip" | "regional";
       readonly cards: readonly Card[];
     }
   | {
       /** Paquet de lingots payé (crédité par le serveur de paiement). */
       readonly type: "ingots-purchased";
-      readonly packId: IngotPackId;
+      readonly packId: IngotPackId | typeof WELCOME_OFFER.id;
       readonly ingots: number;
       readonly priceCents: number;
       /** Identifiant du paiement chez le prestataire : un paiement, un crédit. */
@@ -163,7 +170,7 @@ export type PlayerEvent =
     };
 
 /** Ce qu'une action renvoie : l'état à enregistrer et la réponse au joueur. */
-export interface RecordChange<T> {
+interface RecordChange<T> {
   readonly record: PlayerRecord;
   readonly result: T;
   readonly events?: readonly PlayerEvent[];
@@ -192,6 +199,8 @@ interface PlayerRepositoryDependencies {
   readonly giveaways?: () => Promise<readonly Giveaway[]>;
   /** Saison en cours, s'il y en a une (programmée dans l'administration). */
   readonly season?: () => Promise<Season | null>;
+  /** Promotion en cours sur les achats en euros, s'il y en a une. */
+  readonly promotion?: () => Promise<Promotion | null>;
 }
 
 /** Ce qu'une action lit une fois au départ : l'heure, les cadeaux, la saison. */
@@ -199,6 +208,7 @@ interface ActionContext {
   readonly at: Date;
   readonly giveaways: readonly Giveaway[];
   readonly season: Season | null;
+  readonly promotion: Promotion | null;
 }
 
 /**
@@ -214,6 +224,7 @@ export function createPlayerRepository({
   maxFreeBoosters = MAX_FREE_BOOSTERS,
   giveaways = async () => [],
   season = async () => null,
+  promotion = async () => null,
 }: PlayerRepositoryDependencies): PlayerRepository {
   const clubsById = new Map(clubs.map((club) => [club.id, club]));
 
@@ -224,16 +235,24 @@ export function createPlayerRepository({
       : maxFreeBoosters;
 
   const loadContext = async (): Promise<ActionContext> => {
-    const [currentGiveaways, currentSeason] = await Promise.all([
-      giveaways(),
-      season(),
-    ]);
-    return { at: now(), giveaways: currentGiveaways, season: currentSeason };
+    const [currentGiveaways, currentSeason, currentPromotion] =
+      await Promise.all([giveaways(), season(), promotion()]);
+    return {
+      at: now(),
+      giveaways: currentGiveaways,
+      season: currentSeason,
+      promotion: currentPromotion,
+    };
   };
 
   const toSnapshot = (
     record: PlayerRecord,
-    { at, giveaways: currentGiveaways, season: currentSeason }: ActionContext,
+    {
+      at,
+      giveaways: currentGiveaways,
+      season: currentSeason,
+      promotion: currentPromotion,
+    }: ActionContext,
   ): PlayerSnapshot => ({
     username: record.username,
     // Une carte d'une division masquée reste en base, mais hors du jeu.
@@ -267,12 +286,9 @@ export function createPlayerRepository({
       hasSeasonPass(record, currentSeason),
       at.getTime(),
     ),
-    vip: vipStatus(
-      record.vipMemberships,
-      record.vipBoosterDay,
-      toDayKey(at),
-      at.getTime(),
-    ),
+    vip: vipStatus(record.vipMemberships, record.vipBoosterAt, at.getTime()),
+    promotion: currentPromotion,
+    welcomeOffer: !record.welcomeOfferTaken,
   });
 
   /** Applique `change` à l'état du joueur, l'enregistre et renvoie le nouvel état. */
@@ -290,6 +306,69 @@ export function createPlayerRepository({
     });
   };
 
+  /**
+   * Ouvre un booster : `take` dépense le booster (gratuit, bonus ou VIP) et
+   * tire ses cartes ; le reste (collection, missions, saison, carte
+   * spéciale) est commun à tous les boosters.
+   */
+  const openWith = async (
+    take: (
+      record: PlayerRecord,
+      at: Date,
+    ) => {
+      readonly record: PlayerRecord;
+      readonly source: "free" | "bonus" | "vip" | "regional";
+      readonly cards: Card[];
+    },
+  ): Promise<BoosterOpening> => {
+    const context = await loadContext();
+    const openedAt = context.at;
+    return store.update<BoosterOpening>((stored) => {
+      // Comme les autres actions : un cosmétique gagné est enregistré.
+      const taken = take(grantEarnedCosmetics(stored), openedAt);
+      const record = taken.record;
+      const { collection, pulled } = addCards(
+        record.collection,
+        taken.cards,
+        openedAt.toISOString(),
+      );
+      const missions = recordOpening(
+        missionLogFor(record.missions, toDayKey(openedAt)),
+        pulled,
+        clubsById,
+        isVipAt(record, openedAt),
+      );
+      // Tirée après les clubs, en plus d'eux : le booster garde ses cartes.
+      const specialId = rollSpecialCard(rng);
+      const special = specialId
+        ? addSpecialCard(record.specialCards, specialId, openedAt.toISOString())
+        : null;
+      const next: PlayerRecord = {
+        ...record,
+        collection,
+        specialCards: special?.collection ?? record.specialCards,
+        missions,
+        season: gainSeasonXp(
+          record.season,
+          context.season,
+          SEASON_XP_PER_BOOSTER,
+          openedAt.getTime(),
+        ),
+      };
+      return {
+        record: next,
+        result: {
+          cards: pulled,
+          special: special?.pulled ?? null,
+          player: toSnapshot(next, context),
+        },
+        events: [
+          { type: "booster-opened", source: taken.source, cards: taken.cards },
+        ],
+      };
+    });
+  };
+
   return {
     get: async () => {
       const [record, context] = await Promise.all([
@@ -299,66 +378,48 @@ export function createPlayerRepository({
       return toSnapshot(record, context);
     },
 
-    openBooster: async () => {
-      const context = await loadContext();
-      const openedAt = context.at;
-      return store.update<BoosterOpening>((stored) => {
-        // Comme les autres actions : un cosmétique gagné est enregistré.
-        const record = grantEarnedCosmetics(stored);
+    openBooster: () =>
+      openWith((record, at) => {
         const spending = spendBooster(
           record.reserve,
           record.wallet,
-          openedAt.getTime(),
-          reserveSize(record, openedAt),
+          at.getTime(),
+          reserveSize(record, at),
         );
-        const drawn = drawBooster(clubs, rng);
-        const { collection, pulled } = addCards(
-          record.collection,
-          drawn,
-          openedAt.toISOString(),
-        );
-        const missions = recordOpening(
-          missionLogFor(record.missions, toDayKey(openedAt)),
-          pulled,
-          clubsById,
-          isVipAt(record, openedAt),
-        );
-        // Tirée après les clubs, en plus d'eux : le booster garde ses cartes.
-        const specialId = rollSpecialCard(rng);
-        const special = specialId
-          ? addSpecialCard(
-              record.specialCards,
-              specialId,
-              openedAt.toISOString(),
-            )
-          : null;
-        const next: PlayerRecord = {
-          ...record,
-          reserve: spending.reserve,
-          wallet: spending.wallet,
-          collection,
-          specialCards: special?.collection ?? record.specialCards,
-          missions,
-          season: gainSeasonXp(
-            record.season,
-            context.season,
-            SEASON_XP_PER_BOOSTER,
-            openedAt.getTime(),
-          ),
-        };
         return {
-          record: next,
-          result: {
-            cards: pulled,
-            special: special?.pulled ?? null,
-            player: toSnapshot(next, context),
+          record: {
+            ...record,
+            reserve: spending.reserve,
+            wallet: spending.wallet,
           },
-          events: [
-            { type: "booster-opened", source: spending.source, cards: drawn },
-          ],
+          source: spending.source,
+          cards: drawBooster(clubs, rng),
         };
-      });
-    },
+      }),
+
+    openRegionalBooster: (region) =>
+      openWith((record) => {
+        const bought = buyRegionalBooster(record.wallet, clubs, region, rng);
+        return {
+          record: { ...record, wallet: bought.wallet },
+          source: "regional",
+          cards: bought.cards,
+        };
+      }),
+
+    openVipBooster: () =>
+      openWith((record, at) => ({
+        record: {
+          ...record,
+          vipBoosterAt: takeVipBooster(
+            record.vipMemberships,
+            record.vipBoosterAt,
+            at.getTime(),
+          ),
+        },
+        source: "vip",
+        cards: drawVipBooster(clubs, rng),
+      })),
 
     buyBoosters: (offerId) =>
       update((record) => ({
@@ -446,21 +507,6 @@ export function createPlayerRepository({
         return {
           ...record,
           streak: claimed.streak,
-          wallet: grantReward(record.wallet, claimed.reward),
-        };
-      }),
-
-    claimVipBooster: () =>
-      update((record, { at }) => {
-        const claimed = claimVipBooster(
-          record.vipMemberships,
-          record.vipBoosterDay,
-          toDayKey(at),
-          at.getTime(),
-        );
-        return {
-          ...record,
-          vipBoosterDay: claimed.day,
           wallet: grantReward(record.wallet, claimed.reward),
         };
       }),

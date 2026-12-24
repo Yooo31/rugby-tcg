@@ -15,7 +15,7 @@ export type InstallMode =
   /** Ni invite ni marche à suivre connue (navigateur de bureau, déjà refusé…). */
   | "unavailable";
 
-export interface InstallContext {
+interface InstallContext {
   readonly userAgent: string;
   /** `navigator.maxTouchPoints` : un iPad récent se présente comme un Mac. */
   readonly maxTouchPoints: number;

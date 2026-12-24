@@ -1,7 +1,7 @@
 import { accountData, isUsernameAvailable, referralData } from "@/data/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { deleteAccount, signUp } from "./actions";
-import { ensurePlayer, getAuthUser } from "./session";
+import { ensurePlayerForUser, getAuthUser } from "./session";
 
 vi.mock("server-only", () => ({}));
 // Comme dans Next.js, une redirection interrompt l'action en levant une erreur.
@@ -19,7 +19,7 @@ vi.mock("@/data/server", () => ({
   accountData: { delete: vi.fn(async () => undefined) },
 }));
 vi.mock("./session", () => ({
-  ensurePlayer: vi.fn(async () => undefined),
+  ensurePlayerForUser: vi.fn(async () => undefined),
   getAuthUser: vi.fn(),
 }));
 
@@ -115,7 +115,7 @@ describe("inscription", () => {
       }),
     );
     expect(state.notice).toContain(SIGN_UP.email);
-    expect(ensurePlayer).not.toHaveBeenCalled();
+    expect(ensurePlayerForUser).not.toHaveBeenCalled();
   });
 
   it("crée le joueur et entre dans le jeu quand la session est ouverte tout de suite", async () => {
@@ -127,7 +127,7 @@ describe("inscription", () => {
     await expect(signUp({}, form(SIGN_UP))).rejects.toThrow(
       "redirection vers /",
     );
-    expect(ensurePlayer).toHaveBeenCalledWith(user);
+    expect(ensurePlayerForUser).toHaveBeenCalledWith(user);
   });
 });
 

@@ -17,11 +17,11 @@ import type {
  * `src/data/index.ts`, sans toucher aux features.
  */
 
-export interface ClubRepository {
+interface ClubRepository {
   list(): Promise<Club[]>;
 }
 
-export interface AlbumRepository {
+interface AlbumRepository {
   list(): Promise<Album[]>;
 }
 
@@ -56,8 +56,16 @@ export interface PlayerRepository {
   claimGiveaway(giveawayId: string): Promise<PlayerSnapshot>;
   /** Rejette avec `RewardNotClaimableError` si la série du jour est déjà récupérée. */
   claimStreak(): Promise<PlayerSnapshot>;
-  /** Rejette avec `RewardNotClaimableError` hors VIP ou si le booster du jour est déjà pris. */
-  claimVipBooster(): Promise<PlayerSnapshot>;
+  /**
+   * Ouvre le booster VIP (aucune commune, une épique au moins), un toutes les
+   * 48 h. Rejette avec `BoosterQuotaExceededError` hors VIP ou trop tôt.
+   */
+  openVipBooster(): Promise<BoosterOpening>;
+  /**
+   * Achète en lingots et ouvre un booster régional : 5 clubs de la région.
+   * Rejette avec `InsufficientIngotsError` ou `RegionUnavailableError`.
+   */
+  openRegionalBooster(region: RegionId): Promise<BoosterOpening>;
   /**
    * Achète un cosmétique en lingots. Rejette avec `InsufficientIngotsError`,
    * ou `CosmeticUnavailableError` s'il est déjà possédé.

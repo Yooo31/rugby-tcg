@@ -24,7 +24,7 @@ export type AlbumRule =
   | { readonly type: "department"; readonly department: DepartmentCode };
 
 /** Permanents aujourd'hui ; saisonniers et événementiels viendront s'ajouter ici. */
-export type AlbumKind = "permanent";
+type AlbumKind = "permanent";
 
 export interface Album {
   readonly id: string;

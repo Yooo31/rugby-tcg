@@ -110,7 +110,7 @@ export async function settleReferral(
   });
 }
 
-export interface ReferralSummary {
+interface ReferralSummary {
   readonly code: string;
   /** Filleuls inscrits avec ce code. */
   readonly referred: number;

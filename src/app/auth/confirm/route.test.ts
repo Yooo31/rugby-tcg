@@ -1,10 +1,10 @@
 // @vitest-environment node
 import { NextRequest } from "next/server";
-import { ensurePlayer } from "@/features/auth/server";
+import { ensurePlayerForUser } from "@/features/auth/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { GET } from "./route";
 
-vi.mock("@/features/auth/server", () => ({ ensurePlayer: vi.fn() }));
+vi.mock("@/features/auth/server", () => ({ ensurePlayerForUser: vi.fn() }));
 vi.mock("@/lib/supabase/server", () => ({
   createSupabaseServerClient: vi.fn(),
 }));
@@ -32,7 +32,7 @@ describe("retour d'un lien reçu par e-mail", () => {
   it("échange le code contre une session et va à la page prévue", async () => {
     const url = await follow("code=abc&next=/compte/mot-de-passe");
     expect(auth.exchangeCodeForSession).toHaveBeenCalledWith("abc");
-    expect(ensurePlayer).toHaveBeenCalledWith(user);
+    expect(ensurePlayerForUser).toHaveBeenCalledWith(user);
     expect(url.pathname).toBe("/compte/mot-de-passe");
     expect(url.search).toBe("");
   });
@@ -62,6 +62,6 @@ describe("retour d'un lien reçu par e-mail", () => {
       error: new Error("expiré"),
     } as never);
     expect((await follow("code=vieux")).pathname).toBe("/connexion");
-    expect(ensurePlayer).not.toHaveBeenCalled();
+    expect(ensurePlayerForUser).not.toHaveBeenCalled();
   });
 });

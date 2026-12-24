@@ -14,6 +14,7 @@ import {
 } from "@/data/server";
 import {
   cosmeticIdSchema,
+  regionIdSchema,
   seasonTrackSchema,
   usernameSchema,
   type Leaderboard,
@@ -144,8 +145,16 @@ export async function claimStreak(): Promise<ActionResult<PlayerSnapshot>> {
   return run(({ player }) => player.claimStreak());
 }
 
-export async function claimVipBooster(): Promise<ActionResult<PlayerSnapshot>> {
-  return run(({ player }) => player.claimVipBooster());
+export async function openRegionalBooster(
+  region: unknown,
+): Promise<ActionResult<BoosterOpening>> {
+  return run(({ player }) =>
+    player.openRegionalBooster(parse(regionIdSchema, region)),
+  );
+}
+
+export async function openVipBooster(): Promise<ActionResult<BoosterOpening>> {
+  return run(({ player }) => player.openVipBooster());
 }
 
 export async function buyCosmetic(

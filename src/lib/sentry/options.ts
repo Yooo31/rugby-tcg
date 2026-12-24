@@ -9,7 +9,7 @@ import type { ErrorEvent } from "@sentry/nextjs";
 /** Erreurs envoyées : toutes (le quota gratuit suffit à l'échelle du jeu). */
 const ERROR_SAMPLE_RATE = 1;
 
-export interface SentryEnv {
+interface SentryEnv {
   readonly dsn: string | undefined;
   readonly environment: string | undefined;
 }
