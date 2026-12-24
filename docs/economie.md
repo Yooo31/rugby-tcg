@@ -118,6 +118,15 @@ font baisser le prix du booster :
 - Proposée sur l'accueil et en tête de la boutique, tant qu'elle n'est pas
   prise.
 
+### 3.2 ter Boosters régionaux
+
+- **150 lingots** (un booster normal en coûte 100), payé et ouvert tout de
+  suite depuis l'écran Boosters.
+- 5 clubs différents, **tous de la région choisie**, avec les probabilités de
+  rareté habituelles. Seules les régions d'au moins 5 clubs sont proposées.
+- Le levier le plus direct : chaque joueur veut les clubs de chez lui. Il ne
+  se paie qu'en lingots, et pousse donc à en acheter.
+
 ### 3.3 Cosmétiques
 
 - **Dos de carte** (révélation des boosters) : 150 à 250 lingots.

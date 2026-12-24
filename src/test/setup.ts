@@ -18,6 +18,7 @@ vi.mock("@/features/game/server/actions", () => {
     claimSeasonTier: vi.fn(unavailable),
     claimStreak: vi.fn(unavailable),
     openVipBooster: vi.fn(unavailable),
+    openRegionalBooster: vi.fn(unavailable),
     buyCosmetic: vi.fn(unavailable),
     equipCosmetic: vi.fn(unavailable),
     setUsername: vi.fn(unavailable),

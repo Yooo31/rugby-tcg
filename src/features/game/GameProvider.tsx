@@ -41,6 +41,8 @@ interface GameActions {
   readonly claimStreak: () => Promise<void>;
   /** Booster VIP (toutes les 48 h, sans commune) : mêmes cartes en retour. */
   readonly openVipBooster: () => Promise<OpenedBooster>;
+  /** Booster régional, payé en lingots : 5 clubs de la région choisie. */
+  readonly openRegionalBooster: (region: RegionId) => Promise<OpenedBooster>;
   readonly buyCosmetic: (cosmeticId: CosmeticId) => Promise<void>;
   readonly equipCosmetic: (cosmeticId: CosmeticId) => Promise<void>;
   readonly setUsername: (username: string) => Promise<void>;
@@ -151,6 +153,11 @@ export function GameProvider({
         setPlayer(await repositories.player.claimSeasonTier(tier, track)),
       claimStreak: async () =>
         setPlayer(await repositories.player.claimStreak()),
+      openRegionalBooster: async (region) => {
+        const opening = await repositories.player.openRegionalBooster(region);
+        setPlayer(opening.player);
+        return { cards: opening.cards, special: opening.special };
+      },
       openVipBooster: async () => {
         const opening = await repositories.player.openVipBooster();
         setPlayer(opening.player);

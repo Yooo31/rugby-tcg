@@ -6,6 +6,7 @@ import {
   albumRewardStatus,
   boosterStock,
   buyBoosters,
+  buyRegionalBooster,
   buyCosmetic,
   DEFAULT_EQUIPPED,
   equipCosmetic,
@@ -138,7 +139,7 @@ function hasSeasonPass(record: PlayerRecord, season: Season | null): boolean {
 export type PlayerEvent =
   | {
       readonly type: "booster-opened";
-      readonly source: "free" | "bonus" | "vip";
+      readonly source: "free" | "bonus" | "vip" | "regional";
       readonly cards: readonly Card[];
     }
   | {
@@ -316,7 +317,7 @@ export function createPlayerRepository({
       at: Date,
     ) => {
       readonly record: PlayerRecord;
-      readonly source: "free" | "bonus" | "vip";
+      readonly source: "free" | "bonus" | "vip" | "regional";
       readonly cards: Card[];
     },
   ): Promise<BoosterOpening> => {
@@ -393,6 +394,16 @@ export function createPlayerRepository({
           },
           source: spending.source,
           cards: drawBooster(clubs, rng),
+        };
+      }),
+
+    openRegionalBooster: (region) =>
+      openWith((record) => {
+        const bought = buyRegionalBooster(record.wallet, clubs, region, rng);
+        return {
+          record: { ...record, wallet: bought.wallet },
+          source: "regional",
+          cards: bought.cards,
         };
       }),
 

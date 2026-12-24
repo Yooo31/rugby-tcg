@@ -5,6 +5,7 @@ import {
   DAILY_MISSION_COUNT,
   VIP_MAX_FREE_BOOSTERS,
   VIP_MISSION_COUNT,
+  clubRegion,
   clubSchema,
   CosmeticUnavailableError,
   DEFAULT_COSMETICS,
@@ -433,6 +434,26 @@ describe("pass VIP (mock)", () => {
     expect(snapshot.missions).toHaveLength(DAILY_MISSION_COUNT);
     await expect(player.openVipBooster()).rejects.toBeInstanceOf(
       BoosterQuotaExceededError,
+    );
+  });
+});
+
+describe("booster régional (mock)", () => {
+  it("prend 150 lingots et ne tire que des clubs de la région", async () => {
+    const { player, store, clubs } = setup();
+    store.setItem(
+      "rugby-tcg:wallet",
+      JSON.stringify({ ingots: 200, bonusBoosters: 0 }),
+    );
+    const allClubs = await clubs.list();
+    const opening = await player.openRegionalBooster("occ");
+    expect(opening.player.ingots).toBe(50);
+    for (const card of opening.cards) {
+      const club = allClubs.find(({ id }) => id === card.clubId)!;
+      expect(clubRegion(club)).toBe("occ");
+    }
+    await expect(player.openRegionalBooster("occ")).rejects.toBeInstanceOf(
+      InsufficientIngotsError,
     );
   });
 });
