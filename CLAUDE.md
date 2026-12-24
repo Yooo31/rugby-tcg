@@ -188,6 +188,8 @@ Sens des dépendances : `app → features → (domain, data, components, lib)` ;
 
 - **Garder Next.js à jour des correctifs de sécurité.** Versions exactes dans `package.json` (`next` et `eslint-config-next` toujours à la même version). `pnpm audit --prod` doit rester sans faille sur `next`.
   - 2026-10-22 : passage de 16.4.0 à 16.4.1, qui corrige deux exécutions de code à distance (optimisation d'images SVG, fonctions `use cache` renvoyant des tableaux typés) et un déni de service sur les actions serveur.
+  - 2026-12-24 : passage à 16.4.6, qui corrige des fuites et empoisonnements de cache entre utilisateurs (`use cache`, Cache Components), une fuite de cookies HttpOnly (runtime Edge) et un contournement du refus des SVG à l'optimisation d'images.
+  - Les failles de dépendances indirectes que leurs parents n'ont pas encore corrigées sont forcées par `overrides` dans `pnpm-workspace.yaml` (aujourd'hui `effect` et `mysql2`, via Prisma) ; `vite` est déclaré en dépendance de développement pour imposer une version corrigée. Retirer ces lignes quand `pnpm audit` reste propre sans elles.
   - `next build` refuse de se lancer sur une version vulnérable connue (« SecurityFatalError ») : c'est le signal pour monter de version.
 - **Base Supabase en pause.** Un projet gratuit est mis en pause après une semaine sans activité : son nom de domaine ne répond plus (`NXDOMAIN`), l'application et la connexion tombent. Remède : bouton **Restore** dans le tableau de bord Supabase. Si le projet a été supprimé : en créer un, mettre à jour `.env.local`, puis `pnpm db:deploy` et `pnpm db:seed`.
 - **Catalogue et base doivent rester alignés** : relancer `pnpm db:seed` après chaque `pnpm clubs:import` (voir « Données »).
