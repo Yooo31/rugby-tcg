@@ -65,9 +65,11 @@ export function RegionalBoosterPanel({
         block
         disabled={disabled || !canAfford}
         onClick={() => onOpen(region)}
-        aria-label={`Ouvrir un booster régional pour ${REGIONAL_BOOSTER_PRICE} lingots`}
       >
-        Ouvrir · <IngotAmount amount={REGIONAL_BOOSTER_PRICE} />
+        {/* Le nom accessible prolonge le texte visible, sans le contredire
+            (règle axe label-content-name-mismatch). */}
+        Ouvrir <span className="sr-only">un booster régional</span> ·{" "}
+        <IngotAmount amount={REGIONAL_BOOSTER_PRICE} />
       </Button>
       {canAfford ? null : (
         <p className="text-chalk-muted text-xs">
