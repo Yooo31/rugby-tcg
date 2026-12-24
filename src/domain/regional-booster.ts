@@ -15,7 +15,7 @@ import { InsufficientIngotsError, type Wallet } from "./wallet";
 /** Prix d'un booster régional, en lingots (un booster normal en coûte 100). */
 export const REGIONAL_BOOSTER_PRICE = 150;
 
-export interface RegionalChoice {
+interface RegionalChoice {
   readonly id: RegionId;
   readonly name: string;
   /** Clubs jouables de la région. */
