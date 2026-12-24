@@ -19,7 +19,7 @@ import type { PlayerEvent, PlayerRecord } from "../player/repository";
  * Pur, donc testé sans base ; les requêtes vivent dans `prisma-store.ts`.
  */
 
-export interface PlayerRow {
+interface PlayerRow {
   readonly username: string | null;
   readonly ingots: number;
   readonly bonusBoosters: number;
@@ -34,20 +34,20 @@ export interface PlayerRow {
   readonly vipBoosterAt: Date | null;
 }
 
-export interface OwnedCardRow {
+interface OwnedCardRow {
   readonly clubId: string;
   readonly rarity: string;
   readonly count: number;
   readonly firstObtainedAt: Date;
 }
 
-export interface OwnedSpecialCardRow {
+interface OwnedSpecialCardRow {
   readonly specialId: string;
   readonly count: number;
   readonly firstObtainedAt: Date;
 }
 
-export interface MissionLogRow {
+interface MissionLogRow {
   readonly day: string;
   /** Colonne JSON : validée à la lecture. */
   readonly progress: unknown;
@@ -71,12 +71,12 @@ export interface PlayerRows {
   readonly welcomeOfferTaken: boolean;
 }
 
-export interface VipMembershipRow {
+interface VipMembershipRow {
   readonly startsAt: Date;
   readonly endsAt: Date;
 }
 
-export interface SeasonLogRow {
+interface SeasonLogRow {
   readonly seasonId: string;
   readonly xp: number;
   readonly claimedFree: readonly number[];

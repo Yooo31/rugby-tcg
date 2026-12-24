@@ -16,7 +16,7 @@ export interface PushTarget {
 }
 
 /** Résultat d'un envoi : `gone` si l'appareil s'est désabonné (on l'oublie). */
-export type PushResult = "sent" | "gone" | "failed";
+type PushResult = "sent" | "gone" | "failed";
 
 /** Envoi réel par Web Push en production, doublure dans les tests. */
 export type PushSender = (
@@ -45,7 +45,7 @@ export async function deleteSubscription(
   await prisma.pushSubscription.deleteMany({ where: { playerId, endpoint } });
 }
 
-export interface NotificationRun {
+interface NotificationRun {
   readonly players: number;
   readonly sent: number;
   readonly removed: number;

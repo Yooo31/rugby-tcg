@@ -1,5 +1,5 @@
 /** Contexte qui change la politique : mode de développement, site en HTTPS. */
-export interface SecurityContext {
+interface SecurityContext {
   /** `next dev` : le rechargement à chaud a besoin d'`eval`. */
   readonly isDev: boolean;
   /**

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { getAuthUser } from "@/features/auth/server";
 import { isAdminEmail, parseAdminEmails } from "../lib/admins";
 
-export interface Admin {
+interface Admin {
   readonly email: string;
 }
 

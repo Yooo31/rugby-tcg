@@ -3,7 +3,7 @@
  * Wikipédia ou Wikidata en données, sans aucun accès réseau.
  */
 
-export interface StandingsRow {
+interface StandingsRow {
   /** Code court du club dans les modèles Wikipédia, par exemple « ru Toulouse ». */
   readonly code: string;
   readonly wins: number;

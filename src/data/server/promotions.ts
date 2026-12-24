@@ -34,7 +34,7 @@ export async function currentPromotion(
   return activePromotion(rows.map(toPromotion), now.getTime());
 }
 
-export interface AdminPromotion {
+interface AdminPromotion {
   readonly promotion: Promotion;
   readonly createdBy: string;
 }

@@ -22,7 +22,7 @@ export function atLeastOnePerBooster(odds: number): number {
 }
 
 /** Probabilités d'une carte : une part par rareté possible, de somme 1. */
-export type RarityOdds = Partial<Record<Rarity, number>>;
+type RarityOdds = Partial<Record<Rarity, number>>;
 
 export function rollRarity(rng: Rng, odds: RarityOdds = RARITY_ODDS): Rarity {
   const roll = rng();

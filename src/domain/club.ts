@@ -19,7 +19,7 @@ export const DIVISIONS = [
   { id: "regionale3", label: "Régionale 3", short: "R3", tier: 10 },
 ] as const;
 
-export type Division = (typeof DIVISIONS)[number];
+type Division = (typeof DIVISIONS)[number];
 export type DivisionId = Division["id"];
 
 const divisionIds = DIVISIONS.map((division) => division.id) as [

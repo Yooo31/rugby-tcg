@@ -170,7 +170,7 @@ export type PlayerEvent =
     };
 
 /** Ce qu'une action renvoie : l'état à enregistrer et la réponse au joueur. */
-export interface RecordChange<T> {
+interface RecordChange<T> {
   readonly record: PlayerRecord;
   readonly result: T;
   readonly events?: readonly PlayerEvent[];

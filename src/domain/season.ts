@@ -108,7 +108,7 @@ export function gainSeasonXp(
   return { ...current, xp: current.xp + xp };
 }
 
-export interface SeasonTierProgress {
+interface SeasonTierProgress {
   readonly tier: number;
   readonly free: { readonly reward: Reward; readonly status: RewardStatus };
   readonly premium: { readonly reward: Reward; readonly status: RewardStatus };

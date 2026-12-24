@@ -26,7 +26,7 @@ export interface CollectionFilters {
 }
 
 /** Un club de la collection, montré dans une seule de ses raretés. */
-export interface CollectionEntry {
+interface CollectionEntry {
   readonly club: Club;
   readonly holdings: ClubHoldings;
   /** Rareté montrée : la rareté filtrée, sinon la meilleure obtenue. */

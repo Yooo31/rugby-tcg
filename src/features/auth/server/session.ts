@@ -4,7 +4,7 @@ import { ensurePlayer as ensurePlayerRow } from "@/data/server";
 import { SIGN_IN_PATH } from "@/lib/supabase/routes";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export interface AuthUser {
+interface AuthUser {
   readonly id: string;
   readonly email: string | null;
 }
@@ -43,7 +43,7 @@ const metadataText = (
  * parrainage saisis à l'inscription. Ils attendent dans les métadonnées du
  * compte jusque-là (l'e-mail doit parfois être confirmé avant).
  */
-export async function ensurePlayer(user: {
+export async function ensurePlayerForUser(user: {
   readonly id: string;
   readonly user_metadata?: Readonly<Record<string, unknown>>;
 }): Promise<void> {

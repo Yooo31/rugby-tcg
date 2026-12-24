@@ -10,7 +10,7 @@ import {
 } from "./reward";
 
 /** Ce qu'une mission compte. Chaque ouverture de booster fait avancer les compteurs. */
-export type MissionMetric =
+type MissionMetric =
   | { readonly type: "boosters-opened" }
   | { readonly type: "new-clubs" }
   | { readonly type: "min-rarity"; readonly rarity: Rarity }

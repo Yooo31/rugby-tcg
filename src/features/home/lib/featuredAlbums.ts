@@ -5,7 +5,7 @@ import {
   type Club,
 } from "@/domain";
 
-export interface FeaturedAlbum {
+interface FeaturedAlbum {
   readonly album: Album;
   readonly progress: AlbumProgress;
 }

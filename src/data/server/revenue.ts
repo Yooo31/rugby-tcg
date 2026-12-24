@@ -19,7 +19,7 @@ const PURCHASES = Prisma.raw(`
   SELECT player_id, 'season-pass', 'season-pass', price_cents, created_at, refunded_at
   FROM season_passes WHERE reference IS NOT NULL`);
 
-export interface SalesLine {
+interface SalesLine {
   readonly kind: string;
   readonly item: string;
   readonly count: number;
@@ -27,7 +27,7 @@ export interface SalesLine {
 }
 
 /** Chiffres d'un mois (heure de Paris). */
-export interface MonthFigures {
+interface MonthFigures {
   readonly key: string;
   /** Joueurs ayant ouvert au moins un booster dans le mois. */
   readonly activePlayers: number;
@@ -48,7 +48,7 @@ export interface MonthFigures {
   readonly ingotsBought: number;
 }
 
-export interface RevenueData {
+interface RevenueData {
   readonly months: readonly MonthFigures[];
   /** Revenu récurrent mensuel : chaque pass VIP payé en cours, ramené au mois. */
   readonly mrrCents: number;

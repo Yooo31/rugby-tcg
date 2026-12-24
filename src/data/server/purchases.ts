@@ -220,7 +220,7 @@ async function creditWelcomePurchase(
 }
 
 /** Ce qu'un remboursement a retiré, pour le journal. */
-export type RevokedPurchase = "ingots" | "vip" | "season-pass";
+type RevokedPurchase = "ingots" | "vip" | "season-pass";
 
 /**
  * Retire un achat remboursé ou contesté (`reference` = celle du crédit). Les
