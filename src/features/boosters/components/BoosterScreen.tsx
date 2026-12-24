@@ -13,6 +13,7 @@ import { BoosterReveal } from "./BoosterReveal";
 import { BoosterSummary } from "./BoosterSummary";
 import { BoosterOffers } from "./BoosterOffers";
 import { BoosterPips } from "./BoosterPips";
+import { RegionalBoosterPanel } from "./RegionalBoosterPanel";
 import { NextBoosterCountdown } from "./NextBoosterCountdown";
 
 type Phase =
@@ -132,6 +133,13 @@ function BoosterFlow({ game }: { readonly game: ReadyGame }) {
               L&apos;ouverture a échoué. Réessayez.
             </p>
           ) : null}
+
+          <RegionalBoosterPanel
+            clubs={game.clubs}
+            ingots={game.ingots}
+            disabled={isOpening}
+            onOpen={(region) => open(() => game.openRegionalBooster(region))}
+          />
 
           <BoosterOffers game={game} disabled={isOpening} />
           <Link

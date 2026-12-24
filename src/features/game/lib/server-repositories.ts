@@ -7,6 +7,7 @@ import {
   claimMission,
   claimSeasonTier,
   claimStreak,
+  openRegionalBooster,
   openVipBooster,
   equipCosmetic,
   getLeaderboard,
@@ -37,6 +38,8 @@ export function createServerRepositories(): Repositories {
         unwrap(await claimSeasonTier(tier, track)),
       claimStreak: async () => unwrap(await claimStreak()),
       openVipBooster: async () => unwrap(await openVipBooster()),
+      openRegionalBooster: async (region) =>
+        unwrap(await openRegionalBooster(region)),
       buyCosmetic: async (cosmeticId) => unwrap(await buyCosmetic(cosmeticId)),
       equipCosmetic: async (cosmeticId) =>
         unwrap(await equipCosmetic(cosmeticId)),

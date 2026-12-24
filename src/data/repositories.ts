@@ -62,6 +62,11 @@ export interface PlayerRepository {
    */
   openVipBooster(): Promise<BoosterOpening>;
   /**
+   * Achète en lingots et ouvre un booster régional : 5 clubs de la région.
+   * Rejette avec `InsufficientIngotsError` ou `RegionUnavailableError`.
+   */
+  openRegionalBooster(region: RegionId): Promise<BoosterOpening>;
+  /**
    * Achète un cosmétique en lingots. Rejette avec `InsufficientIngotsError`,
    * ou `CosmeticUnavailableError` s'il est déjà possédé.
    */

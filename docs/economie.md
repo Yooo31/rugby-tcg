@@ -110,6 +110,23 @@ font baisser le prix du booster :
   boosters, donc grimpe plus vite. C'est assumé : le classement récompense la
   collection. Le badge VIP rend visible qui paie.
 
+### 3.2 bis Offre de bienvenue
+
+- **2,99 €, une seule fois par compte** : 500 lingots et 7 jours de pass VIP.
+- Le premier achat est le plus dur à obtenir ; un joueur qui a payé une fois
+  rachète beaucoup plus facilement. Pas de promotion en plus.
+- Proposée sur l'accueil et en tête de la boutique, tant qu'elle n'est pas
+  prise.
+
+### 3.2 ter Boosters régionaux
+
+- **150 lingots** (un booster normal en coûte 100), payé et ouvert tout de
+  suite depuis l'écran Boosters.
+- 5 clubs différents, **tous de la région choisie**, avec les probabilités de
+  rareté habituelles. Seules les régions d'au moins 5 clubs sont proposées.
+- Le levier le plus direct : chaque joueur veut les clubs de chez lui. Il ne
+  se paie qu'en lingots, et pousse donc à en acheter.
+
 ### 3.3 Cosmétiques
 
 - **Dos de carte** (révélation des boosters) : 150 à 250 lingots.

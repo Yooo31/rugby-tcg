@@ -3,6 +3,7 @@ import {
   BOOSTER_SIZE,
   RARITIES,
   RARITY_ODDS,
+  REGIONAL_BOOSTER_PRICE,
   SPECIAL_CARD_ODDS,
   VIP_GUARANTEED_ODDS,
   VIP_SLOT_ODDS,
@@ -67,6 +68,16 @@ export function OddsPage() {
             </tbody>
           </table>
         </div>
+      </section>
+
+      <section>
+        <h2>Booster régional</h2>
+        <p>
+          Payé {REGIONAL_BOOSTER_PRICE} lingots : {BOOSTER_SIZE} clubs
+          différents, tous de la région choisie, tirés au hasard parmi ses
+          clubs. La rareté de chaque carte suit les mêmes probabilités
+          qu&apos;un booster normal (tableau ci-dessus).
+        </p>
       </section>
 
       <section>

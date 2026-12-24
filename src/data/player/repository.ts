@@ -6,6 +6,7 @@ import {
   albumRewardStatus,
   boosterStock,
   buyBoosters,
+  buyRegionalBooster,
   buyCosmetic,
   DEFAULT_EQUIPPED,
   equipCosmetic,
@@ -36,6 +37,7 @@ import {
   streakProgress,
   usernameSchema,
   takeVipBooster,
+  WELCOME_OFFER,
   VIP_MAX_FREE_BOOSTERS,
   vipStatus,
   vipUntil,
@@ -86,6 +88,8 @@ export interface PlayerRecord {
   readonly vipMemberships: readonly VipMembership[];
   /** Dernier booster VIP ouvert (ms Unix) : le suivant 48 h plus tard. */
   readonly vipBoosterAt: number | null;
+  /** L'offre de bienvenue a déjà été achetée (une seule fois par compte). */
+  readonly welcomeOfferTaken: boolean;
 }
 
 /**
@@ -118,6 +122,7 @@ export const EMPTY_PLAYER_RECORD: PlayerRecord = {
   seasonPasses: [],
   vipMemberships: [],
   vipBoosterAt: null,
+  welcomeOfferTaken: false,
 };
 
 /** Le joueur est-il VIP à cet instant ? */
@@ -134,13 +139,13 @@ function hasSeasonPass(record: PlayerRecord, season: Season | null): boolean {
 export type PlayerEvent =
   | {
       readonly type: "booster-opened";
-      readonly source: "free" | "bonus" | "vip";
+      readonly source: "free" | "bonus" | "vip" | "regional";
       readonly cards: readonly Card[];
     }
   | {
       /** Paquet de lingots payé (crédité par le serveur de paiement). */
       readonly type: "ingots-purchased";
-      readonly packId: IngotPackId;
+      readonly packId: IngotPackId | typeof WELCOME_OFFER.id;
       readonly ingots: number;
       readonly priceCents: number;
       /** Identifiant du paiement chez le prestataire : un paiement, un crédit. */
@@ -283,6 +288,7 @@ export function createPlayerRepository({
     ),
     vip: vipStatus(record.vipMemberships, record.vipBoosterAt, at.getTime()),
     promotion: currentPromotion,
+    welcomeOffer: !record.welcomeOfferTaken,
   });
 
   /** Applique `change` à l'état du joueur, l'enregistre et renvoie le nouvel état. */
@@ -311,7 +317,7 @@ export function createPlayerRepository({
       at: Date,
     ) => {
       readonly record: PlayerRecord;
-      readonly source: "free" | "bonus" | "vip";
+      readonly source: "free" | "bonus" | "vip" | "regional";
       readonly cards: Card[];
     },
   ): Promise<BoosterOpening> => {
@@ -388,6 +394,16 @@ export function createPlayerRepository({
           },
           source: spending.source,
           cards: drawBooster(clubs, rng),
+        };
+      }),
+
+    openRegionalBooster: (region) =>
+      openWith((record) => {
+        const bought = buyRegionalBooster(record.wallet, clubs, region, rng);
+        return {
+          record: { ...record, wallet: bought.wallet },
+          source: "regional",
+          cards: bought.cards,
         };
       }),
 

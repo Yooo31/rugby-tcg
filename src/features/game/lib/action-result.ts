@@ -2,6 +2,7 @@ import {
   BoosterQuotaExceededError,
   CosmeticUnavailableError,
   InsufficientIngotsError,
+  RegionUnavailableError,
   RewardNotClaimableError,
   UsernameTakenError,
 } from "@/domain";
@@ -48,6 +49,7 @@ export function gameErrorCode(error: unknown): GameErrorCode | null {
   if (error instanceof UsernameTakenError) return "username-taken";
   if (error instanceof RateLimitedError) return "rate-limited";
   if (error instanceof InvalidGameRequestError) return "invalid-request";
+  if (error instanceof RegionUnavailableError) return "invalid-request";
   return null;
 }
 
