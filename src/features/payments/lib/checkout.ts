@@ -74,7 +74,7 @@ export function checkoutSessionParams({
 }
 
 /** Paiement reçu, prêt à créditer. */
-export interface PaidPurchase {
+interface PaidPurchase {
   readonly playerId: string;
   readonly product: PurchaseProduct;
   /** Identifiant de la session Stripe : un paiement, un crédit. */
@@ -84,7 +84,7 @@ export interface PaidPurchase {
 }
 
 /** Ce qui fait refuser un paiement annoncé par Stripe. */
-export type PurchaseRejection =
+type PurchaseRejection =
   | "unpaid"
   | "wrong-mode"
   | "wrong-currency"

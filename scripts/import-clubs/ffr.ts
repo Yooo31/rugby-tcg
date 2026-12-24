@@ -229,7 +229,7 @@ export function candidateSlugs(
 /** Similarité minimale pour accepter une page dont le département concorde. */
 const MIN_MATCH_SIMILARITY = 0.5;
 
-export interface ClubPageMatch {
+interface ClubPageMatch {
   readonly page: FfrClubPage;
   /**
    * Nom identique (mots significatifs) et sigle concordant : rien à revoir.

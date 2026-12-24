@@ -18,7 +18,7 @@ export const BOOSTER_OFFERS = [
   { id: "pack", boosters: 10, price: 900 },
 ] as const;
 
-export type BoosterOffer = (typeof BOOSTER_OFFERS)[number];
+type BoosterOffer = (typeof BOOSTER_OFFERS)[number];
 export type BoosterOfferId = BoosterOffer["id"];
 
 const UNIT_PRICE = BOOSTER_OFFERS[0].price;

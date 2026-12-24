@@ -74,7 +74,7 @@ export function extendVip(
 export const VIP_BOOSTER_INTERVAL_MS = 48 * 60 * 60 * 1000;
 
 /** Booster VIP : verrouillé sans pass, prêt, ou en attente jusqu'à `readyAt`. */
-export type VipBoosterState =
+type VipBoosterState =
   | { readonly status: "locked"; readonly readyAt: null }
   | { readonly status: "ready"; readonly readyAt: null }
   | { readonly status: "waiting"; readonly readyAt: number };

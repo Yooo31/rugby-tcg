@@ -53,7 +53,7 @@ export function productLabel(product: PurchaseProduct): string {
 }
 
 /** Prix à payer pendant une éventuelle promotion, et prix normal à barrer. */
-export interface ProductPrice {
+interface ProductPrice {
   readonly priceCents: number;
   /** Prix normal ; différent de `priceCents` seulement pendant une promotion. */
   readonly regularCents: number;

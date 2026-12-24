@@ -19,7 +19,7 @@ import {
   updatePasswordSchema,
 } from "../lib/schemas";
 import { accountData, isUsernameAvailable, referralData } from "@/data/server";
-import { ensurePlayer, getAuthUser } from "./session";
+import { ensurePlayerForUser, getAuthUser } from "./session";
 
 /** Adresse de retour des liens envoyés par e-mail, vers la page `next` du site. */
 function callbackUrl(next: string): string {
@@ -43,7 +43,7 @@ export async function signIn(
     };
   }
 
-  await ensurePlayer(data.user);
+  await ensurePlayerForUser(data.user);
   redirect(safeNextPath(formData.get("next")?.toString()));
 }
 
@@ -72,7 +72,7 @@ export async function signUp(
     password,
     options: {
       emailRedirectTo: callbackUrl(HOME_PATH),
-      // Gardé dans le compte jusqu'à la création du joueur (voir ensurePlayer).
+      // Gardé dans le compte jusqu'à la création du joueur (voir ensurePlayerForUser).
       // Date d'acceptation des CGU et de la déclaration d'âge, comme preuve.
       data: {
         username,
@@ -87,7 +87,7 @@ export async function signUp(
 
   // Sans confirmation d'e-mail exigée, Supabase ouvre la session tout de suite.
   if (data.session && data.user) {
-    await ensurePlayer(data.user);
+    await ensurePlayerForUser(data.user);
     redirect(HOME_PATH);
   }
   // Même message que le compte existe déjà ou non : on ne révèle pas qui est inscrit.

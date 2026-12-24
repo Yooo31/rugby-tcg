@@ -1,6 +1,6 @@
 /** Classement des collectionneurs : au nombre de clubs différents possédés. */
 
-export interface LeaderboardScore {
+interface LeaderboardScore {
   readonly playerId: string;
   readonly username: string;
   /** Clubs différents possédés, toutes raretés confondues. */

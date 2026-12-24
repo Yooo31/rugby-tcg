@@ -17,11 +17,11 @@ import type {
  * `src/data/index.ts`, sans toucher aux features.
  */
 
-export interface ClubRepository {
+interface ClubRepository {
   list(): Promise<Club[]>;
 }
 
-export interface AlbumRepository {
+interface AlbumRepository {
   list(): Promise<Album[]>;
 }
 

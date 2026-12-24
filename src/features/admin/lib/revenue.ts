@@ -8,7 +8,7 @@ const STRIPE_PERCENT = 0.015;
 const STRIPE_FIXED_CENTS = 25;
 
 /** Les chiffres d'un mois dont les indicateurs ont besoin. */
-export interface MonthInput {
+interface MonthInput {
   readonly activePlayers: number;
   readonly payers: number;
   readonly ingotBuyers: number;
@@ -17,7 +17,7 @@ export interface MonthInput {
   readonly vipLost: number;
 }
 
-export interface MonthIndicators {
+interface MonthIndicators {
   readonly grossCents: number;
   /** Net des frais Stripe estimés (TVA non applicable en micro-entreprise). */
   readonly netCents: number;

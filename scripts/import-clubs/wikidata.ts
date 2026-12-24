@@ -11,7 +11,7 @@ export interface WikidataPlace {
   readonly isCommune: boolean;
 }
 
-export interface Binding {
+interface Binding {
   readonly [name: string]: { readonly value: string } | undefined;
 }
 

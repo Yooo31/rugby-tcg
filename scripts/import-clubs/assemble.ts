@@ -27,7 +27,7 @@ export interface Sources {
   readonly locationOverrides: Readonly<Record<string, Location>>;
 }
 
-export type ImportedClub = Club & { readonly wikidata?: string };
+type ImportedClub = Club & { readonly wikidata?: string };
 
 export interface Assembly {
   readonly clubs: readonly ImportedClub[];

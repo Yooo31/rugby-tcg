@@ -81,7 +81,7 @@ function sunPath(cx: number, cy: number): string {
   return `${circlePath(cx, cy, DISC)} ${rays.join(" ")}`;
 }
 
-export interface SymbolDrawing {
+interface SymbolDrawing {
   /** Chemin principal, peint de la couleur d'encre. */
   readonly d: string;
   /** `stroke` : tracé en trait épais (ancre, vagues) plutôt que rempli. */
@@ -181,7 +181,7 @@ const LONGEST_INITIALS_LENGTH = 4;
 /** Sigle de quatre signes : plus petit encore. */
 const LONGEST_INITIALS_RATIO = 0.56;
 
-export interface CrestDesign {
+interface CrestDesign {
   readonly shield: string;
   readonly pattern: string;
   readonly field: string;

@@ -50,7 +50,7 @@ interface GameActions {
   readonly refresh: () => Promise<void>;
 }
 
-export type GameState =
+type GameState =
   | { readonly status: "loading" }
   | { readonly status: "error" }
   | ({ readonly status: "ready" } & GameCatalog & PlayerSnapshot & GameActions);

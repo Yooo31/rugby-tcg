@@ -26,7 +26,7 @@ import { createPrismaPlayerStore, isUniqueViolation } from "./prisma-store";
 /** Joueurs affichés par page de recherche. */
 const ADMIN_PAGE_SIZE = 50;
 
-export interface AdminPlayerRow {
+interface AdminPlayerRow {
   readonly id: string;
   readonly username: string | null;
   readonly email: string | null;
@@ -62,7 +62,7 @@ export function searchPlayers(
     LIMIT ${ADMIN_PAGE_SIZE}`;
 }
 
-export interface AdminAdjustmentRow {
+interface AdminAdjustmentRow {
   readonly id: bigint;
   readonly adminEmail: string;
   readonly ingotsDelta: number;
@@ -71,7 +71,7 @@ export interface AdminAdjustmentRow {
   readonly createdAt: Date;
 }
 
-export interface AdminPlayerDetail {
+interface AdminPlayerDetail {
   readonly id: string;
   readonly email: string | null;
   readonly createdAt: Date;
@@ -134,7 +134,7 @@ export async function adjustPlayer(
   }));
 }
 
-export interface GameStats {
+interface GameStats {
   readonly players: number;
   readonly playersWithUsername: number;
   /** Joueurs ayant ouvert au moins un booster ces dernières 24 heures. */
@@ -187,7 +187,7 @@ export async function gameStats(
   };
 }
 
-export interface CatalogStatus {
+interface CatalogStatus {
   readonly catalog: number;
   readonly database: number;
   /** Clubs du catalogue absents de la base : un tirage pourrait échouer. */
@@ -231,7 +231,7 @@ export async function catalogStatus(
   };
 }
 
-export interface AdminGiveaway {
+interface AdminGiveaway {
   readonly giveaway: Giveaway;
   readonly claims: number;
   readonly createdBy: string;
@@ -424,7 +424,7 @@ export async function grantVip(
 /** Jours d'historique lus pour la rétention et l'activité quotidienne. */
 const ACTIVITY_WINDOW_DAYS = 60;
 
-export interface ActivityData {
+interface ActivityData {
   /** Par joueur : jour d'inscription et jours de jeu (heure de Paris). */
   readonly players: readonly {
     id: string;
