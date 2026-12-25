@@ -165,13 +165,20 @@ export type PlayerEvent =
       readonly grantedBy?: string;
     }
   | {
+      /** Voie payante d'une saison payée (créditée par le serveur de paiement). */
+      readonly type: "season-pass-purchased";
+      readonly seasonId: string;
+      readonly priceCents: number;
+      readonly reference: string;
+    }
+  | {
       readonly type: "admin-adjusted";
       readonly adminEmail: string;
       readonly adjustment: Adjustment;
     };
 
 /** Ce qu'une action renvoie : l'état à enregistrer et la réponse au joueur. */
-interface RecordChange<T> {
+export interface RecordChange<T> {
   readonly record: PlayerRecord;
   readonly result: T;
   readonly events?: readonly PlayerEvent[];

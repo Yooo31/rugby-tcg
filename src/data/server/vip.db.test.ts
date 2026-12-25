@@ -2,7 +2,7 @@ import { createAuthUser, createTestPrisma, seedClubs } from "@/test/db";
 import { grantVip } from "./admin";
 import { postgresPlayerRepository } from "./player-repository";
 import { ensurePlayerRow } from "./prisma-store";
-import { creditVipPurchase } from "./purchases";
+import { creditPurchase } from "./purchases";
 
 const prisma = createTestPrisma();
 beforeAll(() => seedClubs(prisma));
@@ -23,15 +23,16 @@ describe("pass VIP en base", () => {
     const reference = `vip-${playerId}`;
     const results = await Promise.all(
       Array.from({ length: 3 }, () =>
-        creditVipPurchase(
+        creditPurchase(
           prisma,
           playerId,
-          { offerId: "vip-month", reference },
+          { kind: "vip", id: "vip-month" },
+          reference,
           now,
         ),
       ),
     );
-    expect(results.filter(Boolean)).toHaveLength(1);
+    expect(results.filter((result) => result === "credited")).toHaveLength(1);
     const memberships = await prisma.vipMembership.findMany({
       where: { playerId },
     });
@@ -50,10 +51,11 @@ describe("pass VIP en base", () => {
   it("ajoute un don de l'admin à la suite et ouvre les avantages", async () => {
     const playerId = await newPlayer();
     const now = new Date();
-    await creditVipPurchase(
+    await creditPurchase(
       prisma,
       playerId,
-      { offerId: "vip-month", reference: `suite-${playerId}` },
+      { kind: "vip", id: "vip-month" },
+      `suite-${playerId}`,
       now,
     );
     await grantVip(prisma, playerId, "admin@example.com", now);

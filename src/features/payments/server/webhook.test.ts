@@ -14,11 +14,13 @@ const stripe = new Stripe("sk_test_fake");
 function deps(): WebhookDependencies & {
   credit: ReturnType<typeof vi.fn>;
   revoke: ReturnType<typeof vi.fn>;
+  refund: ReturnType<typeof vi.fn>;
 } {
   return {
     stripe,
     secret: SECRET,
-    credit: vi.fn(async () => true),
+    credit: vi.fn(async () => "credited" as const),
+    refund: vi.fn(async () => undefined),
     revoke: vi.fn(async () => "ingots"),
     sessionOfPayment: async (paymentIntent) =>
       paymentIntent === "pi_1" ? "cs_test_1" : null,
@@ -57,6 +59,7 @@ const completed = {
       amount_total: 599,
       currency: "eur",
       payment_status: "paid",
+      payment_intent: "pi_1",
       livemode: false,
     },
   },
@@ -131,7 +134,7 @@ describe("webhook Stripe", () => {
 
   it("dit « déjà crédité » pour un événement renvoyé", async () => {
     const dependencies = deps();
-    dependencies.credit.mockResolvedValueOnce(false);
+    dependencies.credit.mockResolvedValueOnce("replayed");
     expect(
       await outcome(
         await stripeWebhookResponse(
@@ -141,6 +144,30 @@ describe("webhook Stripe", () => {
         ),
       ),
     ).toBe("déjà crédité");
+  });
+
+  it("rembourse un paiement refusé : produit déjà possédé", async () => {
+    const dependencies = deps();
+    dependencies.credit.mockResolvedValueOnce("refused");
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    expect(
+      await outcome(
+        await stripeWebhookResponse(
+          signedRequest(completed),
+          dependencies,
+          false,
+        ),
+      ),
+    ).toBe("remboursé : déjà possédé");
+    expect(dependencies.refund).toHaveBeenCalledWith("pi_1", "cs_test_1");
+  });
+
+  it("ne rembourse ni un paiement crédité, ni un événement renvoyé", async () => {
+    const dependencies = deps();
+    await stripeWebhookResponse(signedRequest(completed), dependencies, false);
+    dependencies.credit.mockResolvedValueOnce("replayed");
+    await stripeWebhookResponse(signedRequest(completed), dependencies, false);
+    expect(dependencies.refund).not.toHaveBeenCalled();
   });
 
   it("retire un achat remboursé en totalité ou contesté", async () => {

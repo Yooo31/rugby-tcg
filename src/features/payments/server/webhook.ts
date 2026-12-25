@@ -1,5 +1,6 @@
 import "server-only";
 import type Stripe from "stripe";
+import type { CreditOutcome } from "@/data/server";
 import type { PurchaseProduct } from "@/domain";
 import { paidPurchase } from "../lib/checkout";
 
@@ -12,7 +13,12 @@ export interface WebhookDependencies {
     product: PurchaseProduct,
     reference: string,
     priceCents: number,
-  ) => Promise<boolean>;
+  ) => Promise<CreditOutcome>;
+  /** Rembourse en totalité un paiement (idempotent par `reference`). */
+  readonly refund: (
+    paymentIntentId: string,
+    reference: string,
+  ) => Promise<void>;
   readonly revoke: (reference: string) => Promise<unknown>;
   /** Session de paiement d'un paiement Stripe (pour retrouver un remboursement). */
   readonly sessionOfPayment: (
@@ -53,13 +59,26 @@ async function handleEvent(
           );
         return `ignoré : ${purchase.rejected}`;
       }
-      const credited = await deps.credit(
+      const outcome = await deps.credit(
         purchase.playerId,
         purchase.product,
         purchase.reference,
         purchase.priceCents,
       );
-      return credited ? "crédité" : "déjà crédité";
+      if (outcome === "credited") return "crédité";
+      if (outcome === "replayed") return "déjà crédité";
+      // Produit unique déjà possédé (deux paiements ouverts en parallèle) :
+      // le joueur ne doit pas payer pour rien. Le remboursement revient par
+      // `charge.refunded`, qui ne trouve rien à retirer.
+      const intent = paymentIntentId(event.data.object.payment_intent);
+      if (!intent) {
+        console.error(
+          `Paiement à rembourser à la main : ${purchase.reference}`,
+        );
+        return "refusé : à rembourser";
+      }
+      await deps.refund(intent, purchase.reference);
+      return "remboursé : déjà possédé";
     }
     case "charge.refunded": {
       // Un remboursement partiel ne retire rien : il se règle à la main.

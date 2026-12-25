@@ -1,220 +1,74 @@
 import "server-only";
+import { productPriceCents, type PurchaseProduct } from "@/domain";
+import type { Prisma, PrismaClient } from "@/generated/prisma/client";
+import { creditPayment } from "../player/purchases";
 import {
-  creditIngotPack,
-  extendVip,
-  getIngotPack,
-  getVipOffer,
-  SEASON_PASS_PRICE_CENTS,
-  WELCOME_OFFER,
-  type IngotPackId,
-  type PurchaseProduct,
-  type VipOffer,
-} from "@/domain";
-import type { PrismaClient } from "@/generated/prisma/client";
-import { createPrismaPlayerStore, isUniqueViolation } from "./prisma-store";
+  applyChange,
+  isUniqueViolation,
+  withLockedPlayer,
+} from "./prisma-store";
 
 /**
- * Crédite un paquet de lingots payé. À n'appeler que depuis le serveur de
- * paiement (webhook signé), avec le joueur rattaché au paiement côté
- * serveur : jamais un identifiant venu du navigateur.
- *
- * Un paiement déjà crédité (même `reference`) ne crédite rien : la contrainte
- * d'unicité annule toute la transaction, lingots compris. Renvoie `true` si
- * les lingots viennent d'être crédités.
+ * Issue du crédit d'un paiement : crédité, déjà crédité (Stripe renvoie un
+ * même événement), ou refusé parce que le joueur possède déjà ce produit
+ * unique (deux paiements ouverts en parallèle) : ce paiement-là est à
+ * rembourser.
  */
-export async function creditIngotPurchase(
-  prisma: PrismaClient,
-  playerId: string,
-  purchase: {
-    readonly packId: IngotPackId;
-    readonly reference: string;
-    /** Prix payé ; par défaut le prix normal (hors promotion). */
-    readonly priceCents?: number;
-  },
-): Promise<boolean> {
-  const pack = getIngotPack(purchase.packId);
-  try {
-    await createPrismaPlayerStore(prisma, playerId).update((record) => ({
-      record: { ...record, wallet: creditIngotPack(record.wallet, pack.id) },
-      result: undefined,
-      events: [
-        {
-          type: "ingots-purchased",
-          packId: pack.id,
-          ingots: pack.ingots,
-          priceCents: purchase.priceCents ?? pack.priceCents,
-          reference: purchase.reference,
-        },
-      ],
-    }));
-    return true;
-  } catch (error) {
-    if (isUniqueViolation(error)) return false;
-    throw error;
-  }
-}
+export type CreditOutcome = "credited" | "replayed" | "refused";
 
-/**
- * Crédite un pass VIP payé : une période de la durée de l'offre, à la suite
- * de l'adhésion en cours. Mêmes garanties que `creditIngotPurchase` (serveur
- * de paiement seulement, un paiement crédité une fois). Renvoie `true` si la
- * période vient d'être ajoutée.
- */
-export async function creditVipPurchase(
-  prisma: PrismaClient,
-  playerId: string,
-  purchase: {
-    readonly offerId: VipOffer["id"];
-    readonly reference: string;
-    readonly priceCents?: number;
-  },
-  now: Date,
+/** Ce paiement a-t-il déjà été crédité, quel que soit le produit ? */
+async function isCredited(
+  tx: Prisma.TransactionClient,
+  reference: string,
 ): Promise<boolean> {
-  const offer = getVipOffer(purchase.offerId);
-  try {
-    await createPrismaPlayerStore(prisma, playerId).update((record) => {
-      const membership = extendVip(
-        record.vipMemberships,
-        now.getTime(),
-        offer.days,
-      );
-      return {
-        record: {
-          ...record,
-          vipMemberships: [...record.vipMemberships, membership],
-        },
-        result: undefined,
-        events: [
-          {
-            type: "vip-granted",
-            membership,
-            purchase: {
-              offerId: offer.id,
-              priceCents: purchase.priceCents ?? offer.priceCents,
-              reference: purchase.reference,
-            },
-          },
-        ],
-      };
-    });
-    return true;
-  } catch (error) {
-    if (isUniqueViolation(error)) return false;
-    throw error;
-  }
-}
-
-/**
- * Crédite la voie payante d'une saison payée : une nouvelle ligne par achat,
- * l'index unique partiel refuse une seconde voie payante active. Renvoie
- * `false` si ce paiement est déjà crédité, ou si le joueur avait déjà la voie
- * payante (à rembourser à la main).
- */
-async function creditSeasonPassPurchase(
-  prisma: PrismaClient,
-  playerId: string,
-  purchase: {
-    readonly seasonId: string;
-    readonly reference: string;
-    readonly priceCents?: number;
-  },
-): Promise<boolean> {
-  try {
-    await prisma.seasonPass.create({
-      data: {
-        playerId,
-        seasonId: purchase.seasonId,
-        reference: purchase.reference,
-        priceCents: purchase.priceCents ?? SEASON_PASS_PRICE_CENTS,
-      },
-    });
-    return true;
-  } catch (error) {
-    if (!isUniqueViolation(error)) throw error;
-  }
-  // Même paiement rejoué (même s'il a été remboursé depuis) : rien à faire.
-  const replayed = await prisma.seasonPass.findUnique({
-    where: { reference: purchase.reference },
-  });
-  if (replayed) return false;
-  // Voie payante déjà active (offerte, ou payée deux fois en parallèle) :
-  // paiement à rembourser à la main.
-  console.error(
-    `Voie payante déjà possédée, paiement à rembourser : ${purchase.reference}`,
+  const where = { reference };
+  return (
+    (await tx.ingotPurchase.count({ where })) > 0 ||
+    (await tx.vipMembership.count({ where })) > 0 ||
+    (await tx.seasonPass.count({ where })) > 0
   );
-  return false;
 }
 
-/** L'offre de bienvenue a déjà été prise : une seule fois par compte. */
-class WelcomeOfferTakenError extends Error {}
-
 /**
- * Crédite l'offre de bienvenue : ses lingots et ses jours de VIP, dans la
- * même transaction. Une seule fois par compte (vérifié sous verrou, et par un
- * index unique en base) ; un second paiement est signalé pour remboursement.
+ * Crédite un produit payé, quel qu'il soit. À n'appeler que depuis le
+ * serveur de paiement (webhook signé), avec le joueur rattaché au paiement
+ * côté serveur : jamais un identifiant venu du navigateur.
+ *
+ * Sous le verrou du joueur, un paiement déjà crédité (même `reference`,
+ * remboursé depuis ou non) ne crédite rien : deux livraisons simultanées du
+ * même événement s'exécutent l'une après l'autre, et la seconde le voit.
+ * La règle elle-même est `creditPayment` (`data/player/purchases.ts`).
  */
-async function creditWelcomePurchase(
+export async function creditPurchase(
   prisma: PrismaClient,
   playerId: string,
-  purchase: { readonly reference: string; readonly priceCents?: number },
+  product: PurchaseProduct,
+  reference: string,
   now: Date,
-): Promise<boolean> {
-  // Même paiement renvoyé par Stripe : déjà crédité, rien à signaler.
-  const replayed = await prisma.ingotPurchase.findUnique({
-    where: { reference: purchase.reference },
-    select: { id: true },
-  });
-  if (replayed) return false;
+  /** Prix payé ; par défaut le prix normal (hors promotion). */
+  priceCents: number = productPriceCents(product),
+): Promise<CreditOutcome> {
   try {
-    await createPrismaPlayerStore(prisma, playerId).update((record) => {
-      if (record.welcomeOfferTaken) throw new WelcomeOfferTakenError();
-      const membership = extendVip(
-        record.vipMemberships,
+    return await withLockedPlayer(prisma, playerId, async (tx, before) => {
+      if (await isCredited(tx, reference)) return "replayed";
+      const change = creditPayment(
+        before,
+        product,
+        { reference, priceCents },
         now.getTime(),
-        WELCOME_OFFER.vipDays,
       );
-      return {
-        record: {
-          ...record,
-          wallet: {
-            ...record.wallet,
-            ingots: record.wallet.ingots + WELCOME_OFFER.ingots,
-          },
-          vipMemberships: [...record.vipMemberships, membership],
-          welcomeOfferTaken: true,
-        },
-        result: undefined,
-        events: [
-          {
-            type: "ingots-purchased",
-            packId: WELCOME_OFFER.id,
-            ingots: WELCOME_OFFER.ingots,
-            priceCents: purchase.priceCents ?? WELCOME_OFFER.priceCents,
-            reference: purchase.reference,
-          },
-          // Les jours de VIP sont compris dans le prix : ils ne comptent pas
-          // une seconde fois dans le revenu.
-          {
-            type: "vip-granted",
-            membership,
-            purchase: {
-              offerId: WELCOME_OFFER.id,
-              priceCents: 0,
-              reference: purchase.reference,
-            },
-          },
-        ],
-      };
+      if (change.result === "refused") {
+        console.error(
+          `Produit unique déjà possédé, paiement à rembourser : ${reference}`,
+        );
+        return "refused";
+      }
+      return applyChange(tx, playerId, before, change);
     });
-    return true;
   } catch (error) {
-    if (isUniqueViolation(error)) return false;
-    if (error instanceof WelcomeOfferTakenError) {
-      console.error(
-        `Offre de bienvenue déjà prise, paiement à rembourser : ${purchase.reference}`,
-      );
-      return false;
-    }
+    // Filet : l'index unique d'une voie payante active, si un don de l'admin
+    // s'est glissé en même temps.
+    if (isUniqueViolation(error)) return "refused";
     throw error;
   }
 }
@@ -256,43 +110,4 @@ export async function revokePurchase(
       WHERE reference = ${reference} AND refunded_at IS NULL`;
     return pass > 0 ? "season-pass" : null;
   });
-}
-
-/** Crédite un produit payé, quel qu'il soit ; `false` s'il l'était déjà. */
-export function creditPurchase(
-  prisma: PrismaClient,
-  playerId: string,
-  product: PurchaseProduct,
-  reference: string,
-  now: Date,
-  priceCents?: number,
-): Promise<boolean> {
-  switch (product.kind) {
-    case "ingots":
-      return creditIngotPurchase(prisma, playerId, {
-        packId: product.id,
-        reference,
-        priceCents,
-      });
-    case "vip":
-      return creditVipPurchase(
-        prisma,
-        playerId,
-        { offerId: product.id, reference, priceCents },
-        now,
-      );
-    case "season-pass":
-      return creditSeasonPassPurchase(prisma, playerId, {
-        seasonId: product.id,
-        reference,
-        priceCents,
-      });
-    case "welcome":
-      return creditWelcomePurchase(
-        prisma,
-        playerId,
-        { reference, priceCents },
-        now,
-      );
-  }
 }
