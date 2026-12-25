@@ -10,6 +10,10 @@ export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
   forbidOnly: Boolean(process.env["CI"]),
+  // La 3D sans carte graphique occupe tout le processeur de la CI : les délais
+  // par défaut (30 s et 5 s) y échouent selon la machine, à code égal.
+  timeout: 90_000,
+  expect: { timeout: 20_000 },
   retries: process.env["CI"] ? 1 : 0,
   reporter: process.env["CI"]
     ? [["github"], ["html", { open: "never" }]]

@@ -11,9 +11,11 @@ test("un nouveau joueur s'inscrit, ouvre un booster et entre au classement", asy
   const streak = page.getByRole("region", { name: "Jour 1" });
   await streak.getByRole("button", { name: "Récupérer" }).click();
   await expect(streak.getByText("Récupéré")).toBeVisible();
+  await expect(page.getByRole("status")).toHaveText("Récupéré : +10 lingots");
 
   // Ouverture d'un booster gratuit.
   await page.goto("/boosters");
+  await expect(page.locator("canvas")).toBeVisible();
   await page.getByRole("button", { name: "Ouvrir le booster" }).click();
   // Le bouton « Passer » n'existe qu'en 3D : la scène se lance vraiment.
   // On ne clique pas : sans carte graphique, l'ouverture se termine avant.
