@@ -12,6 +12,9 @@ import {
   productPrice,
   type IngotPack,
   type Promotion,
+  VIP_BOOSTER_INTERVAL_HOURS,
+  VIP_MAX_FREE_BOOSTERS,
+  VIP_MISSION_COUNT,
 } from "@/domain";
 import { BoosterOffers } from "@/features/boosters";
 import { GameGate, type ReadyGame } from "@/features/game";
@@ -53,10 +56,13 @@ function Shop({ game }: { readonly game: ReadyGame }) {
         <div className="min-w-0 flex-1">
           <p className="eyebrow text-gold">Pass VIP</p>
           <h2 id="vip" className="text-2xl font-bold">
-            {game.vip.isActive ? "Vous êtes VIP" : "5 boosters en réserve"}
+            {game.vip.isActive
+              ? "Vous êtes VIP"
+              : `${VIP_MAX_FREE_BOOSTERS} boosters en réserve`}
           </h2>
           <p className="text-chalk-muted mt-1 text-sm text-pretty">
-            Un booster sans commune toutes les 48 h et deux missions VIP.
+            Un booster sans commune toutes les {VIP_BOOSTER_INTERVAL_HOURS} h et{" "}
+            {VIP_MISSION_COUNT} missions VIP.
           </p>
         </div>
         <ButtonLink href="/vip" variant="secondary">

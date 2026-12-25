@@ -8,7 +8,7 @@ import {
   PromotionTooCloseError,
   SeasonOverlapError,
 } from "@/data/server";
-import { NegativeBalanceError } from "@/domain";
+import { NegativeBalanceError, PROMOTION_GAP_DAYS } from "@/domain";
 import {
   adjustmentFormSchema,
   fieldErrors,
@@ -134,8 +134,7 @@ export async function createPromotionAction(
   } catch (error) {
     if (error instanceof PromotionTooCloseError)
       return {
-        error:
-          "Il faut 30 jours sans promotion avant et après chacune, et une fin dans le futur.",
+        error: `Il faut ${PROMOTION_GAP_DAYS} jours sans promotion avant et après chacune, et une fin dans le futur.`,
       };
     throw error;
   }

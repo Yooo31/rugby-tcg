@@ -70,8 +70,10 @@ export function extendVip(
   return { startsAt, endsAt: startsAt + days * DAY_MS };
 }
 
-/** Un booster VIP toutes les 48 heures. */
-export const VIP_BOOSTER_INTERVAL_MS = 48 * 60 * 60 * 1000;
+/** Heures entre deux boosters VIP. */
+export const VIP_BOOSTER_INTERVAL_HOURS = 48;
+export const VIP_BOOSTER_INTERVAL_MS =
+  VIP_BOOSTER_INTERVAL_HOURS * 60 * 60 * 1000;
 
 /** Booster VIP : verrouillé sans pass, prêt, ou en attente jusqu'à `readyAt`. */
 type VipBoosterState =

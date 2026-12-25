@@ -18,6 +18,7 @@ export type GameErrorCode =
   | "reward-not-claimable"
   | "cosmetic-unavailable"
   | "username-taken"
+  | "region-unavailable"
   | "rate-limited"
   | "invalid-request";
 
@@ -40,40 +41,71 @@ export class InvalidGameRequestError extends Error {
   }
 }
 
-/** Code d'un refus prévu, ou `null` pour une panne (qui doit rester une erreur). */
-export function gameErrorCode(error: unknown): GameErrorCode | null {
-  if (error instanceof BoosterQuotaExceededError) return "booster-quota";
-  if (error instanceof InsufficientIngotsError) return "insufficient-ingots";
-  if (error instanceof RewardNotClaimableError) return "reward-not-claimable";
-  if (error instanceof CosmeticUnavailableError) return "cosmetic-unavailable";
-  if (error instanceof UsernameTakenError) return "username-taken";
-  if (error instanceof RateLimitedError) return "rate-limited";
-  if (error instanceof InvalidGameRequestError) return "invalid-request";
-  if (error instanceof RegionUnavailableError) return "invalid-request";
-  return null;
+interface Refusal {
+  readonly error: new () => Error;
+  /** Ce que lit le joueur, en français et au vouvoiement. */
+  readonly message: string;
 }
 
-function errorFromCode(code: GameErrorCode): Error {
-  switch (code) {
-    case "booster-quota":
-      return new BoosterQuotaExceededError();
-    case "insufficient-ingots":
-      return new InsufficientIngotsError();
-    case "reward-not-claimable":
-      return new RewardNotClaimableError();
-    case "cosmetic-unavailable":
-      return new CosmeticUnavailableError();
-    case "username-taken":
-      return new UsernameTakenError();
-    case "rate-limited":
-      return new RateLimitedError();
-    case "invalid-request":
-      return new InvalidGameRequestError();
-  }
+/**
+ * Catalogue unique des refus : un refus nouveau s'ajoute ici, et le serveur,
+ * le navigateur et les messages le connaissent d'un coup.
+ */
+const REFUSALS: Record<GameErrorCode, Refusal> = {
+  "booster-quota": {
+    error: BoosterQuotaExceededError,
+    message: "Plus de booster disponible pour le moment.",
+  },
+  "insufficient-ingots": {
+    error: InsufficientIngotsError,
+    message: "Pas assez de lingots.",
+  },
+  "reward-not-claimable": {
+    error: RewardNotClaimableError,
+    message: "Cette récompense n'est plus disponible.",
+  },
+  "cosmetic-unavailable": {
+    error: CosmeticUnavailableError,
+    message: "Ce cosmétique n'est pas disponible.",
+  },
+  "username-taken": {
+    error: UsernameTakenError,
+    message: "Ce pseudo est déjà pris. Choisissez-en un autre.",
+  },
+  "region-unavailable": {
+    error: RegionUnavailableError,
+    message: "Cette région n'a pas assez de clubs pour un booster.",
+  },
+  "rate-limited": {
+    error: RateLimitedError,
+    message: "Doucement : réessayez dans quelques secondes.",
+  },
+  "invalid-request": {
+    error: InvalidGameRequestError,
+    message: "Cette action n'est pas possible.",
+  },
+};
+
+const ENTRIES = Object.entries(REFUSALS) as [GameErrorCode, Refusal][];
+
+/** Message pour une panne : rien de ce qu'elle dit ne doit fuiter. */
+const FAILURE_MESSAGE = "Une erreur est survenue. Réessayez dans un instant.";
+
+/** Code d'un refus prévu, ou `null` pour une panne (qui doit rester une erreur). */
+export function gameErrorCode(error: unknown): GameErrorCode | null {
+  return (
+    ENTRIES.find(([, { error: kind }]) => error instanceof kind)?.[0] ?? null
+  );
+}
+
+/** Message affiché au joueur pour l'échec d'une action du jeu. */
+export function gameErrorMessage(error: unknown): string {
+  const code = gameErrorCode(error);
+  return code ? REFUSALS[code].message : FAILURE_MESSAGE;
 }
 
 /** Valeur d'un résultat, ou l'erreur du domaine correspondant au refus. */
 export function unwrap<T>(result: ActionResult<T>): T {
   if (result.ok) return result.value;
-  throw errorFromCode(result.error);
+  throw new REFUSALS[result.error].error();
 }
