@@ -175,7 +175,12 @@ export function createSparks() {
       geometry.getAttribute(name).needsUpdate = true;
   };
 
-  return { points, uniforms, emit, update };
+  const clear = () => {
+    lives.fill(0);
+    geometry.getAttribute("life").needsUpdate = true;
+  };
+
+  return { points, uniforms, emit, update, clear };
 }
 
 /** Boîtes à lumière du studio : position, taille, intensité. */

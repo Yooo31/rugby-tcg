@@ -74,12 +74,17 @@ const CARD_THICKNESS = 0.034;
 const CARD_PACKED_SCALE = 0.97;
 const CARD_PACKED_Y = -0.35;
 const CARD_RISEN_Y = 9.1;
+/** Hauteur de la pile à la fin : celle de `CARD_PLACE` (`BoosterOverlay`). */
+const PILE_Y = 1.13;
 
 /** Vitesse de départ (cm/s) et rotation (rad/s) de la bande arrachée. */
 const STRIP_VELOCITY = new Vector3(5, 9, 5);
 const STRIP_SPIN = new Vector3(-2.5, 1.5, 4);
 const STRIP_GRAVITY = 26;
 
+/** Arrivée d'un nouveau sachet en plein écran : durée et départ, sous l'écran. */
+const ARRIVAL_MS = 480;
+const ARRIVAL_DEPTH = 17;
 /** Marge laissée à la boucle de rendu avant de terminer l'ouverture sans elle. */
 const OPENING_GRACE_MS = 1000;
 
@@ -109,6 +114,10 @@ export interface PackScene {
   /** Joue l'ouverture ; la promesse se tient quand les cartes sont sorties. */
   readonly open: (options: OpeningOptions) => Promise<void>;
   readonly skip: () => void;
+  /** Un nouveau sachet monte au centre du plein écran, et y attend. */
+  readonly arrive: () => void;
+  /** Sachet neuf et fermé, à sa place dans la page. */
+  readonly reset: () => void;
   readonly dispose: () => void;
 }
 
@@ -331,7 +340,11 @@ function poseCard(
   const packTurn = new Quaternion().setFromEuler(pack.rotation);
   // Une fois dehors, la carte ne suit plus le sachet qui tombe.
   const origin = new Vector3(0, Math.max(pack.position.y, -SINK_DEPTH), 0);
-  const stacked = new Vector3(index * 0.1, 0.75 - index * 0.09, -index * 0.12);
+  const stacked = new Vector3(
+    index * 0.1,
+    PILE_Y - index * 0.09,
+    -index * 0.12,
+  );
   card.position
     .copy(inPack.applyQuaternion(packTurn).add(origin))
     .lerp(stacked, pose.gather);
@@ -367,6 +380,8 @@ interface Opening {
   readonly cards: readonly Object3D[];
   readonly finish: () => void;
   hasBurst: boolean;
+  /** Les cartes sont sorties : la dernière image reste, le temps du fondu. */
+  isOver: boolean;
 }
 
 /**
@@ -426,6 +441,9 @@ async function buildScene(
   };
   let opening: Opening | null = null;
   let isWaiting = false;
+  /** Sachet arrivé directement en plein écran, sans quitter la page. */
+  let isCentered = false;
+  let arrivedAt = -ARRIVAL_MS;
   let lastTime = 0;
   /** Début du flottement : la première image dessinée. */
   let floatStart: number | null = null;
@@ -459,7 +477,13 @@ async function buildScene(
       calm * turn,
       calm * roll + shake,
     );
-    pack.group.position.y = calm * float.y + (pose?.packY ?? 0);
+    const landed = MathUtils.smootherstep(
+      performance.now() - arrivedAt,
+      0,
+      ARRIVAL_MS,
+    );
+    pack.group.position.y =
+      calm * float.y + (pose?.packY ?? 0) - ARRIVAL_DEPTH * (1 - landed);
   };
 
   const sparkle = (pose: OpeningPose, current: Opening) => {
@@ -495,12 +519,14 @@ async function buildScene(
     const elapsed = opening ? performance.now() - opening.startedAt : 0;
     const current = opening;
     const pose = current ? poseOpening(current, elapsed) : null;
-    placeStage(pose?.center ?? 0);
+    placeStage(isCentered ? 1 : (pose?.center ?? 0));
     posePack(time, pose);
     if (current && pose)
-      current.cards.forEach((card, index) =>
-        poseCard(card, index, pose, pack.group),
-      );
+      current.cards.forEach((card, index) => {
+        poseCard(card, index, pose, pack.group);
+        // Rien à voir tant que le sachet arrive encore, bien fermé.
+        card.visible = elapsed >= 0;
+      });
     beam.uniforms.time.value = time / 1000;
     beam.mesh.visible = beam.uniforms.intensity.value > 0.01;
     sparks.update(seconds);
@@ -508,11 +534,24 @@ async function buildScene(
     if (current && elapsed >= openingDuration(current.plan)) current.finish();
   };
 
+  const reset = () => {
+    if (opening) stage.remove(...opening.cards);
+    opening = null;
+    isCentered = false;
+    pack.tear(0);
+    poseStrip(pack.strip, 0);
+    pack.uniforms.mouth.value = 0;
+    beam.uniforms.intensity.value = 0;
+    lamp.intensity = 0;
+    sparks.clear();
+  };
+
   // Rien à dessiner quand le sachet a défilé hors de l'écran. Plusieurs
   // passages peuvent arriver ensemble : seul le dernier compte.
   const visibility = new IntersectionObserver((entries) => {
     const isVisible = entries.at(-1)?.isIntersecting ?? true;
-    renderer.setAnimationLoop(isVisible || opening ? frame : null);
+    const isPlaying = opening !== null && !opening.isOver;
+    renderer.setAnimationLoop(isVisible || isPlaying ? frame : null);
   });
 
   await pack.setVariant(variant);
@@ -558,22 +597,32 @@ async function buildScene(
         // Si le rendu s'arrête, les cartes sont montrées quand même.
         const guard = setTimeout(
           resolve,
-          openingDuration(plan) + OPENING_GRACE_MS,
+          openingDuration(plan) + ARRIVAL_MS + OPENING_GRACE_MS,
         );
         opening = {
           plan,
-          startedAt: performance.now(),
+          // Un sachet qui arrive finit d'abord de se poser.
+          startedAt: Math.max(performance.now(), arrivedAt + ARRIVAL_MS),
           cards,
           finish: () => {
             clearTimeout(guard);
+            if (opening) opening.isOver = true;
             resolve();
           },
           hasBurst: false,
+          isOver: false,
         };
         renderer.setAnimationLoop(frame);
       });
     },
     skip: () => opening?.finish(),
+    arrive: () => {
+      reset();
+      isCentered = true;
+      arrivedAt = performance.now();
+      renderer.setAnimationLoop(frame);
+    },
+    reset,
     dispose: () => {
       renderer.domElement.removeEventListener("webglcontextlost", handleLost);
       opening?.finish();

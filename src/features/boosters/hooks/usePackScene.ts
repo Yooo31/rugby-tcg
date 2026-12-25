@@ -39,6 +39,8 @@ export function usePackScene(
   const { "card-back": cardBack } = useEquippedCosmetics();
   const sceneRef = useRef<Promise<PackScene | null> | null>(null);
   const recoveries = useRef(0);
+  /** Remet le canvas à la taille de la page, quoi qu'il lui soit arrivé. */
+  const refit = useRef(() => {});
   const [isReady, setIsReady] = useState(false);
   /** Change pour recréer la scène. */
   const [generation, setGeneration] = useState(0);
@@ -65,7 +67,9 @@ export function usePackScene(
     void pending.then((scene) => {
       if (!scene || !isCurrent) return;
       box.append(scene.canvas);
-      unfollow = followBox(scene, box);
+      const follow = followBox(scene, box);
+      unfollow = follow.stop;
+      refit.current = follow.refit;
       setIsReady(true);
     });
     return () => {
@@ -99,7 +103,18 @@ export function usePackScene(
     void sceneRef.current?.then((scene) => scene?.canvas.remove());
   }, []);
 
-  return { sceneRef, isReady, showImage };
+  /** Ramène un sachet neuf dans la page, après le plein écran. */
+  const returnToPage = useCallback(() => {
+    void sceneRef.current?.then((scene) => {
+      const box = boxRef.current;
+      if (!scene || !box || scene.canvas.parentElement === box) return;
+      scene.reset();
+      box.append(scene.canvas);
+      refit.current();
+    });
+  }, [boxRef]);
+
+  return { sceneRef, isReady, showImage, returnToPage };
 }
 
 /** `null` si la 3D n'est pas possible. */
@@ -128,7 +143,7 @@ async function loadScene(
 }
 
 /** Garde le canvas autour du sachet quand sa taille change. */
-function followBox(scene: PackScene, box: HTMLElement): () => void {
+function followBox(scene: PackScene, box: HTMLElement) {
   let size = "";
   const fit = () => {
     // Pendant l'ouverture, le canvas a quitté la page pour le plein écran.
@@ -152,10 +167,15 @@ function followBox(scene: PackScene, box: HTMLElement): () => void {
   const observer = new ResizeObserver(fit);
   observer.observe(box);
   window.addEventListener("resize", fit);
-  return () => {
+  const stop = () => {
     observer.disconnect();
     window.removeEventListener("resize", fit);
   };
+  const refit = () => {
+    size = "";
+    fit();
+  };
+  return { stop, refit };
 }
 
 /** Étend le canvas à tout l'écran, sans que le sachet change de place. */

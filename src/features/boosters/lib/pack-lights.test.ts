@@ -28,6 +28,13 @@ describe("createSparks", () => {
     expect(end.distanceTo(start)).toBeGreaterThan(0);
   });
 
+  it("s'éteint d'un coup pour laisser place au sachet suivant", () => {
+    const sparks = createSparks();
+    sparks.emit(new Vector3(), BURST);
+    sparks.clear();
+    expect(alive(sparks)).toBe(0);
+  });
+
   it("réutilise sa réserve au lieu de grossir", () => {
     const sparks = createSparks();
     sparks.emit(new Vector3(), { ...BURST, count: 1000 });

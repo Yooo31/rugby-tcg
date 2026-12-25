@@ -71,6 +71,26 @@ describe("BoosterReveal", () => {
     ).toBeInTheDocument();
   });
 
+  it("garde devant la carte qui s'envole quand la suivante avance", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <BoosterReveal
+        cards={[cards[0], { ...cards[0], rarity: "epic" }]}
+        clubsById={clubsById}
+        onDone={vi.fn()}
+      />,
+    );
+    const orders = () =>
+      [...container.querySelectorAll<HTMLElement>("[style*='z-index']")].map(
+        ({ style }) => Number(style.zIndex),
+      );
+    const [leaving, next] = orders();
+    expect(leaving).toBeGreaterThan(next);
+    await user.click(await turnCard(user, "Carte suivante"));
+    // La première est encore à l'écran, en train de partir.
+    expect(orders()).toEqual([leaving, next]);
+  });
+
   it("ignore un double toucher pendant que la carte se retourne", async () => {
     const user = userEvent.setup();
     const onDone = vi.fn();

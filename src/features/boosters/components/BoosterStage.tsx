@@ -1,14 +1,21 @@
 "use client";
 
 import { motion } from "motion/react";
-import { useEffect, useEffectEvent, useRef } from "react";
-import { Button } from "@/components/ui/button";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import type { OpenedBooster } from "@/features/game";
 import { cn } from "@/lib/utils";
 import { canPlay3D, fillScreen, usePackScene } from "../hooks/usePackScene";
 import { bestPull, bestPullLabel, PULL_EFFECTS } from "../lib/best-pull";
 import type { PackScene } from "../lib/pack-scene";
 import type { PackVariant } from "../lib/pack-variant";
+import { BoosterOverlay, OverlayActions, QuietButton } from "./BoosterOverlay";
 import { BoosterPack } from "./BoosterPack";
 
 /** Durée de la secousse du sachet sans 3D, avant la révélation, en millisecondes. */
@@ -23,32 +30,72 @@ interface BoosterStageProps {
   /** Ouverture demandée ; `opened` arrive avec la réponse du serveur. */
   readonly isOpening: boolean;
   readonly opened: OpenedBooster | null;
+  /** Ouverture enchaînée depuis le résumé : le sachet arrive en plein écran. */
+  readonly startsInOverlay?: boolean;
   readonly onOpen: () => void;
   /** Les cartes sont sorties : place à la révélation. */
   readonly onDone: () => void;
+  /** Suite de l'ouverture (révélation, résumé), dans le même plein écran. */
+  readonly result?: {
+    readonly label: string;
+    readonly onEscape: () => void;
+    readonly content: ReactNode;
+  } | null;
 }
 
 /**
- * Sachet à ouvrir. En 3D quand l'appareil le permet, sinon (animations
- * réduites, pas de WebGL, chargement raté) l'image du sachet et une secousse.
+ * Sachet à ouvrir, et le plein écran où tout se joue. En 3D quand l'appareil
+ * le permet, sinon (animations réduites, pas de WebGL, chargement raté)
+ * l'image du sachet et une secousse.
  */
 export function BoosterStage({
   variant,
   isSpent,
   isOpening,
   opened,
+  startsInOverlay = false,
   onOpen,
   onDone,
+  result = null,
 }: BoosterStageProps) {
   const boxRef = useRef<HTMLDivElement>(null);
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
-  const { sceneRef, isReady, showImage } = usePackScene(boxRef, variant);
+  const { sceneRef, isReady, showImage, returnToPage } = usePackScene(
+    boxRef,
+    variant,
+  );
+  /** Le sachet a quitté la page pour le plein écran. */
+  const [hasTakenOff, setHasTakenOff] = useState(false);
   const canOpen = !isSpent && !isOpening;
+  const isOverlayOpen =
+    result !== null || (isOpening && (startsInOverlay || hasTakenOff));
 
   useEffect(() => {
     void sceneRef.current?.then((scene) => scene?.setWaiting(isOpening));
   }, [sceneRef, isOpening, isReady]);
+
+  const takeOff = (scene: PackScene) => {
+    const [box, screen] = [boxRef.current, screenRef.current];
+    if (!box || !screen) return;
+    screen.append(scene.canvas);
+    fillScreen(scene, box);
+  };
+
+  /** Le sachet suivant monte tout de suite, sans attendre le serveur. */
+  const bringNext = useEffectEvent(() => {
+    void sceneRef.current?.then((scene) => {
+      if (!scene) return;
+      takeOff(scene);
+      scene.arrive();
+    });
+  });
+  useEffect(() => {
+    if (isOpening && startsInOverlay) bringNext();
+  }, [isOpening, startsInOverlay]);
+
+  useEffect(() => {
+    if (!isOverlayOpen) returnToPage();
+  }, [isOverlayOpen, returnToPage]);
 
   /** La scène, habillée du bon sachet, ou `null` si elle tarde trop. */
   const dressedScene = async (): Promise<PackScene | null> => {
@@ -65,18 +112,20 @@ export function BoosterStage({
     async (booster: OpenedBooster, signal: AbortSignal) => {
       const scene = await dressedScene();
       if (signal.aborted) return;
-      const [box, screen] = [boxRef.current, screenRef.current];
-      if (!scene || !box || !screen) {
+      if (!scene) {
         showImage();
         return wait(SHAKE_DURATION_MS);
       }
       const effect = PULL_EFFECTS[bestPull(booster)];
       // Certains navigateurs n'ont pas de vibreur (iPhone, ordinateur).
       navigator.vibrate?.([...effect.vibration]);
-      dialogRef.current?.showModal();
-      dialogRef.current?.focus();
-      screen.append(scene.canvas);
-      fillScreen(scene, box);
+      if (!startsInOverlay) {
+        const isInView = isOnScreen(boxRef.current);
+        setHasTakenOff(true);
+        takeOff(scene);
+        // Page défilée (booster régional) : sa place d'origine est hors champ.
+        if (!isInView) scene.arrive();
+      }
       await scene.open({
         color: getComputedStyle(document.documentElement)
           .getPropertyValue(effect.colorToken)
@@ -91,17 +140,16 @@ export function BoosterStage({
   useEffect(() => {
     if (!opened) return;
     const abort = new AbortController();
-    const dialog = dialogRef.current;
     // Une animation ratée ne doit jamais retenir les cartes du joueur.
-    void play(opened, abort.signal)
+    void Promise.resolve()
+      .then(() => play(opened, abort.signal))
       .catch(() => undefined)
       .then(() => {
         if (!abort.signal.aborted) finish();
       });
     return () => {
       abort.abort();
-      // Écran quitté mais gardé en mémoire : il ne doit pas revenir en plein écran.
-      if (dialog?.open) dialog.close();
+      setHasTakenOff(false);
     };
   }, [opened]);
 
@@ -115,55 +163,135 @@ export function BoosterStage({
         "relative w-[min(12rem,23svh)] touch-manipulation select-none sm:w-56",
         canOpen && "cursor-pointer",
       )}
-      // Raccourci au doigt : le bouton « Ouvrir le booster » reste l'accès clavier.
-      onClick={canOpen ? onOpen : undefined}
     >
-      <motion.div
-        className={cn(isReady && "opacity-0")}
-        animate={
-          isOpening && !isReady
-            ? {
-                rotate: [0, -6, 6, -8, 8, 0],
-                scale: [1, 1.04, 1.04, 1.08, 1.12, 1],
-              }
-            : { rotate: 0, scale: 1 }
-        }
-        transition={{ duration: SHAKE_DURATION_MS / 1000, ease: "easeInOut" }}
-      >
-        <BoosterPack variant={variant} spent={isSpent} />
-      </motion.div>
-      {/* La scène y pose son canvas. */}
-      <div
-        ref={boxRef}
-        aria-hidden
-        className={cn(
-          "absolute inset-0",
-          isSpent && "brightness-50 grayscale-90",
-        )}
-      />
-      {/* Modal : rien d'autre n'est atteignable pendant l'ouverture. */}
-      <dialog
-        ref={dialogRef}
-        tabIndex={-1}
-        aria-label={`Ouverture du booster. ${announcement}`}
-        className="bg-night fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden transition-opacity duration-300 outline-none starting:opacity-0"
-        onCancel={(event) => {
-          event.preventDefault();
-          skip();
-        }}
-      >
-        <div ref={screenRef} aria-hidden className="absolute inset-0" />
-        <div className="absolute inset-x-0 bottom-0 flex justify-center pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-          <Button variant="secondary" onClick={skip}>
-            Passer
-          </Button>
+      {/* Raccourci au doigt : le bouton « Ouvrir le booster » reste l'accès clavier. */}
+      <div onClick={canOpen ? onOpen : undefined}>
+        <div className={cn(isReady && "opacity-0")}>
+          <ShakingPack
+            variant={variant}
+            isSpent={isSpent}
+            isShaking={isOpening && !isReady}
+          />
         </div>
-      </dialog>
+        {/* La scène y pose son canvas. */}
+        <div
+          ref={boxRef}
+          aria-hidden
+          className={cn(
+            "absolute inset-0",
+            isSpent && "brightness-50 grayscale-90",
+          )}
+        />
+      </div>
+
+      <BoosterOverlay
+        isOpen={isOverlayOpen}
+        fadesIn={hasTakenOff}
+        label={result?.label ?? `Ouverture du booster. ${announcement}`}
+        onEscape={result?.onEscape ?? skip}
+      >
+        {result?.content}
+        <OpeningLayers
+          screenRef={screenRef}
+          variant={variant}
+          isOpening={isOpening}
+          needsImage={startsInOverlay && !isReady}
+          canSkip={isReady && opened !== null}
+          onSkip={skip}
+        />
+      </BoosterOverlay>
+
       <p role="status" className="sr-only">
         {announcement}
       </p>
     </div>
   );
+}
+
+/** Ce que le plein écran montre pendant l'ouverture, avant la révélation. */
+function OpeningLayers({
+  screenRef,
+  variant,
+  isOpening,
+  needsImage,
+  canSkip,
+  onSkip,
+}: {
+  readonly screenRef: RefObject<HTMLDivElement | null>;
+  readonly variant: PackVariant;
+  readonly isOpening: boolean;
+  /** Pas de 3D prête : l'image du sachet la remplace. */
+  readonly needsImage: boolean;
+  readonly canSkip: boolean;
+  readonly onSkip: () => void;
+}) {
+  return (
+    <>
+      {isOpening && needsImage ? (
+        <div className="absolute inset-0 grid place-items-center">
+          <div className="w-[min(12rem,23svh)]">
+            <ShakingPack variant={variant} isShaking />
+          </div>
+        </div>
+      ) : null}
+      {/* La 3D se fond dans la pile de vraies cartes, posée juste dessous. */}
+      <div
+        ref={screenRef}
+        aria-hidden
+        className={cn(
+          "pointer-events-none absolute inset-0 z-20",
+          !isOpening &&
+            "hidden opacity-0 transition-[opacity,display] transition-discrete duration-200",
+        )}
+      />
+      {isOpening && canSkip ? (
+        // À la place de « Tout révéler » à l'étape suivante.
+        <OverlayActions
+          isAppearing
+          secondary={
+            // Lisible aussi quand le sachet descend dessous.
+            <QuietButton onClick={onSkip} className="bg-night/70">
+              Passer
+            </QuietButton>
+          }
+        />
+      ) : null}
+    </>
+  );
+}
+
+function ShakingPack({
+  variant,
+  isShaking,
+  isSpent = false,
+}: {
+  readonly variant: PackVariant;
+  readonly isShaking: boolean;
+  readonly isSpent?: boolean;
+}) {
+  return (
+    <motion.div
+      animate={
+        isShaking
+          ? {
+              rotate: [0, -6, 6, -8, 8, 0],
+              scale: [1, 1.04, 1.04, 1.08, 1.12, 1],
+            }
+          : { rotate: 0, scale: 1 }
+      }
+      transition={{ duration: SHAKE_DURATION_MS / 1000, ease: "easeInOut" }}
+    >
+      <BoosterPack variant={variant} spent={isSpent} />
+    </motion.div>
+  );
+}
+
+/** Le milieu du sachet est-il dans la fenêtre ? */
+function isOnScreen(element: HTMLElement | null): boolean {
+  if (!element) return false;
+  const { top, height } = element.getBoundingClientRect();
+  const middle = top + height / 2;
+  return middle > 0 && middle < window.innerHeight;
 }
 
 function wait(milliseconds: number): Promise<undefined> {

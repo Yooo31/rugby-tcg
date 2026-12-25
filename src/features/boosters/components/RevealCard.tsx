@@ -41,6 +41,11 @@ interface RevealCardProps {
   readonly revealed: RevealedCard;
   /** Place dans la pile : 0 au-dessus. */
   readonly depth: number;
+  /**
+   * Ordre d'empilement, fixe pour chaque carte : celle qui s'envole reste
+   * devant la suivante, même quand celle-ci prend la première place.
+   */
+  readonly order: number;
   readonly isTurned: boolean;
   readonly onTurned: () => void;
 }
@@ -48,6 +53,7 @@ interface RevealCardProps {
 export function RevealCard({
   revealed,
   depth,
+  order,
   isTurned,
   onTurned,
 }: RevealCardProps) {
@@ -57,7 +63,7 @@ export function RevealCard({
   return (
     <motion.div
       className="absolute inset-0"
-      style={{ zIndex: 10 - depth }}
+      style={{ zIndex: order }}
       animate={{
         x: `${depth * PILE_OFFSET.x}%`,
         y: `${depth * PILE_OFFSET.y}%`,
@@ -89,7 +95,7 @@ export function RevealCard({
           // La carte s'avance vers le joueur en se retournant.
           animate={
             isTurned
-              ? { rotateY: 0, scale: [1, 1.16, 1.04] }
+              ? { rotateY: 0, scale: [1, 1.14, 1] }
               : { rotateY: 180, scale: 1 }
           }
           transition={{ delay: charge, duration: flip, ease: "easeInOut" }}
@@ -111,10 +117,11 @@ export function RevealCard({
   );
 }
 
-function CardFace({ revealed }: { readonly revealed: RevealedCard }) {
+/** Face immobile : la révélation se regarde, elle ne se manipule pas. */
+export function CardFace({ revealed }: { readonly revealed: RevealedCard }) {
   return revealed.pull === "special" ? (
-    <SpecialCard id={revealed.special.id} interactive />
+    <SpecialCard id={revealed.special.id} />
   ) : (
-    <ClubCard club={revealed.club} rarity={revealed.pull} interactive />
+    <ClubCard club={revealed.club} rarity={revealed.pull} />
   );
 }

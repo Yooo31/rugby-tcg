@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createInMemoryRepositories } from "@/data";
 import { BOOSTER_SIZE, MAX_FREE_BOOSTERS } from "@/domain";
@@ -131,6 +131,27 @@ describe("BoosterScreen, sachets", () => {
         { timeout: 3000 },
       ),
     ).toBeInTheDocument();
+  });
+
+  it("ignore un toucher en trop à l'arrivée du résumé", async () => {
+    const user = userEvent.setup();
+    await renderRichPlayer();
+    await user.click(
+      await screen.findByRole("button", { name: "Ouvrir le booster" }),
+    );
+    await user.click(
+      await screen.findByRole(
+        "button",
+        { name: "Tout révéler" },
+        { timeout: 3000 },
+      ),
+    );
+    // `inert` : ni le doigt ni le clavier n'atteignent le bouton, jsdom si.
+    const again = await screen.findByRole("button", {
+      name: /Ouvrir un autre/,
+    });
+    expect(again.closest("[inert]")).not.toBeNull();
+    await waitFor(() => expect(again.closest("[inert]")).toBeNull());
   });
 
   it("revient au sachet général et l'explique si le serveur refuse", async () => {

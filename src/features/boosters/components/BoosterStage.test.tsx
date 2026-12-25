@@ -34,6 +34,8 @@ function fakeScene() {
     setVariant: vi.fn<PackScene["setVariant"]>(async () => {}),
     open: vi.fn(() => new Promise<void>((resolve) => (finish = resolve))),
     skip: vi.fn(() => finish()),
+    arrive: vi.fn(),
+    reset: vi.fn(),
     dispose: vi.fn(),
   } satisfies PackScene;
   return scene;
@@ -63,6 +65,7 @@ describe("BoosterStage", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     createPackScene.mockReset();
+    vi.restoreAllMocks();
   });
 
   /** jsdom n'a ni WebGL, ni requêtes média, ni polices, ni observateurs. */
@@ -168,13 +171,52 @@ describe("BoosterStage", () => {
     );
   }, 8000);
 
+  it("enchaîne en plein écran : le sachet suivant y arrive sans attendre le serveur", async () => {
+    pretend3D();
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(
+      new DOMRect(0, 0, 200, 350),
+    );
+    const scene = fakeScene();
+    createPackScene.mockResolvedValue(scene);
+    const { update } = renderStage();
+    await waitFor(() => expect(scene.canvas.isConnected).toBe(true));
+    update({ isOpening: true, startsInOverlay: true });
+    const dialog = await screen.findByRole("dialog");
+    await waitFor(() => expect(scene.arrive).toHaveBeenCalledOnce());
+    expect(dialog).toContainElement(scene.canvas);
+    // Retour à la page : un sachet neuf y reprend sa place et sa taille.
+    expect(scene.canvas.style.width).toBe("100%");
+    update({ isOpening: false, startsInOverlay: false });
+    await waitFor(() => expect(scene.reset).toHaveBeenCalled());
+    expect(dialog).not.toContainElement(scene.canvas);
+    expect(scene.canvas.style.width).toBe("136%");
+    expect(scene.resize).toHaveBeenLastCalledWith(
+      expect.objectContaining({ width: 200 * 1.36 }),
+    );
+  });
+
+  it("rouvre le plein écran si le navigateur le ferme de force", async () => {
+    pretend3D();
+    const scene = fakeScene();
+    createPackScene.mockResolvedValue(scene);
+    renderStage({ isOpening: true, opened });
+    const dialog = await screen.findByRole<HTMLDialogElement>("dialog");
+    act(() => dialog.close());
+    expect(dialog.open).toBe(true);
+  });
+
   it("se passe avec la touche Échap", async () => {
     pretend3D();
     const scene = fakeScene();
     createPackScene.mockResolvedValue(scene);
     const { onDone } = renderStage({ isOpening: true, opened });
     await waitFor(() => expect(scene.open).toHaveBeenCalled());
-    fireEvent(screen.getByRole("dialog"), new Event("cancel"));
+    const dialog = screen.getByRole("dialog");
+    // Trop tôt : l'appui visait l'étape d'avant.
+    fireEvent(dialog, new Event("cancel"));
+    expect(scene.skip).not.toHaveBeenCalled();
+    await new Promise((resolve) => setTimeout(resolve, 750));
+    fireEvent.keyDown(dialog, { key: "Escape" });
     await waitFor(() => expect(onDone).toHaveBeenCalledOnce());
   });
 
