@@ -22,7 +22,10 @@ describe("ShareCardButton", () => {
       Object.assign(navigator, { canShare: () => true, share: vi.fn(share) });
     render(
       <ToastProvider describeError={() => "Une erreur est survenue."}>
-        <ShareCardButton club={makeClub()} rarity="rare" />
+        <ShareCardButton
+          club={makeClub({ id: "pau", name: "Section Paloise" })}
+          rarity="rare"
+        />
       </ToastProvider>,
     );
     await user.click(screen.getByRole("button", { name: /Partager/ }));
