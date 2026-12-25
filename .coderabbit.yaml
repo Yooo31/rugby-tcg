@@ -23,7 +23,7 @@ reviews:
     drafts: false
     base_branches: [develop, main]
     # Les mises à jour de dépendances sont vérifiées par la CI.
-    ignore_usernames: ["dependabot[bot]"]
+    ignore_usernames: ["renovate[bot]", "dependabot[bot]"]
   path_filters:
     - "!pnpm-lock.yaml"
     - "!src/generated/**"
@@ -94,4 +94,12 @@ chat:
 knowledge_base:
   code_guidelines:
     enabled: true
-    filePatterns: ["CLAUDE.md", "AGENTS.md", "docs/design-system.md"]
+    filePatterns:
+      [
+        "CLAUDE.md",
+        "AGENTS.md",
+        "GLOSSARY.md",
+        "docs/design-system.md",
+        "docs/mecaniques.md",
+        "docs/exploitation.md",
+      ]

@@ -118,12 +118,15 @@ font baisser le prix du booster :
 - Proposée sur l'accueil et en tête de la boutique, tant qu'elle n'est pas
   prise.
 
-### 3.2 ter Boosters régionaux
+### 3.2 ter Boosters régionaux et départementaux
 
-- **150 lingots** (un booster normal en coûte 100), payé et ouvert tout de
-  suite depuis l'écran Boosters.
-- 5 clubs différents, **tous de la région choisie**, avec les probabilités de
-  rareté habituelles. Seules les régions d'au moins 5 clubs sont proposées.
+- **150 lingots pour une région, 200 pour un département** (un booster normal
+  en coûte 100), payé et ouvert tout de suite depuis l'écran Boosters. Le
+  département, plus ciblé, rapproche davantage du club de cœur : il coûte
+  plus cher.
+- 5 clubs différents, **tous du territoire choisi**, avec les probabilités de
+  rareté habituelles. Seuls les territoires d'au moins 5 clubs jouables sont
+  proposés.
 - Le levier le plus direct : chaque joueur veut les clubs de chez lui. Il ne
   se paie qu'en lingots, et pousse donc à en acheter.
 

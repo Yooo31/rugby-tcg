@@ -3,7 +3,8 @@
   "regions": ["cdg1"],
   "git": {
     "deploymentEnabled": {
-      "dependabot/**": false
+      "dependabot/**": false,
+      "renovate/**": false
     }
   }
 }

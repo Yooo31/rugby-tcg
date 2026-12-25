@@ -29,7 +29,8 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "clubs:import": "tsx scripts/import-clubs/index.ts",
-    "clubs:ffr": "tsx scripts/import-clubs/ffr-import.ts"
+    "clubs:ffr": "tsx scripts/import-clubs/ffr-import.ts",
+    "release:plan": "tsx scripts/release/index.mts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.10.1",
@@ -56,6 +57,7 @@
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "@playwright/test": "1.64.1",
+    "@semantic-release/commit-analyzer": "13.0.1",
     "@semantic-release/release-notes-generator": "15.0.0-beta.3",
     "@tailwindcss/turbopack": "^4.3.5",
     "@testing-library/jest-dom": "^7.0.1",
