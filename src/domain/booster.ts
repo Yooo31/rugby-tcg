@@ -5,6 +5,14 @@ import type { Club } from "./club";
 
 export const BOOSTER_SIZE = 5;
 
+/**
+ * D'où vient une ouverture : réserve gratuite, booster bonus, booster VIP,
+ * ou booster local (région, département). Même liste que la contrainte
+ * `booster_openings_source_check` en base.
+ */
+export type BoosterSource =
+  "free" | "bonus" | "vip" | "regional" | "department";
+
 /** Probabilités de tirage par carte. La somme vaut 1. */
 export const RARITY_ODDS: Record<Rarity, number> = {
   common: 0.7,

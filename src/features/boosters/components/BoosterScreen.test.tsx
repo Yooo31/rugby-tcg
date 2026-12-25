@@ -106,7 +106,7 @@ describe("BoosterScreen, sachets", () => {
                 booster: { status: "ready", readyAt: null },
               },
             }),
-            openRegionalBooster: open,
+            openLocalBooster: open,
             openVipBooster: open,
           },
         }}

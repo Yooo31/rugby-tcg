@@ -16,7 +16,7 @@ import { BoosterOffers } from "./BoosterOffers";
 import { BoosterPips } from "./BoosterPips";
 import { rarestLast } from "../lib/best-pull";
 import type { PackVariant } from "../lib/pack-variant";
-import { RegionalBoosterPanel } from "./RegionalBoosterPanel";
+import { LocalBoosterPanel } from "./LocalBoosterPanel";
 import { NextBoosterCountdown } from "./NextBoosterCountdown";
 
 type Phase =
@@ -193,13 +193,14 @@ function BoosterFlow({ game }: { readonly game: ReadyGame }) {
             onElapsed={game.refresh}
           />
 
-          <RegionalBoosterPanel
+          <LocalBoosterPanel
             clubs={game.clubs}
             ingots={game.ingots}
             disabled={isOpening}
             isPaying={opening === "regional"}
-            onOpen={(region) =>
-              open(() => game.openRegionalBooster(region), "regional")
+            // Le sachet régional sert aussi au booster départemental.
+            onOpen={(area) =>
+              open(() => game.openLocalBooster(area), "regional")
             }
           />
 
