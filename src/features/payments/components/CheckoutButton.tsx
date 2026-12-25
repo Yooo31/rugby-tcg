@@ -5,6 +5,7 @@ import Link from "next/link";
 import { X } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { PendingLabel } from "@/components/ui/pending-label";
 import {
   productLabel,
   productPrice,
@@ -13,7 +14,6 @@ import {
 } from "@/domain";
 import { formatEuros } from "@/lib/money";
 import { TERMS_OF_SALE_PATH } from "@/lib/supabase/routes";
-import { cn } from "@/lib/utils";
 import { startCheckout, type CheckoutResult } from "../server/actions";
 import { PriceTag } from "./PriceTag";
 
@@ -173,9 +173,12 @@ function CheckoutDialog({
             onClick={pay}
             disabled={!waives || isPending}
             aria-busy={isPending}
-            className={cn(isPending && "opacity-80")}
           >
-            {isPending ? "Ouverture du paiement…" : `Payer ${price}`}
+            {isPending ? (
+              <PendingLabel>Ouverture du paiement…</PendingLabel>
+            ) : (
+              `Payer ${price}`
+            )}
           </Button>
           <p className="text-chalk-muted text-xs text-pretty">
             Vous allez être redirigé vers la page de paiement de Stripe. Nous ne

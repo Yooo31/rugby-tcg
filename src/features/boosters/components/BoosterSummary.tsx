@@ -2,14 +2,19 @@
 
 import { X } from "lucide-react";
 import { motion } from "motion/react";
-import { useRef, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import type { Club, PulledCard, PulledSpecialCard } from "@/domain";
-import { CardBack } from "@/features/cards";
 import { cn } from "@/lib/utils";
 import { dealDuration, useDealFrom } from "../hooks/useDealFrom";
 import { PULL_EFFECTS } from "../lib/best-pull";
-import { CARD_PLACE, OverlayActions, QUIET_ACTION } from "./BoosterOverlay";
+import {
+  CARD_PLACE,
+  OverlayActions,
+  QUIET_ACTION,
+  STILL_CARDS,
+} from "./BoosterOverlay";
+import { FlipCard } from "./FlipCard";
 import { PulledCardBadge } from "./PulledCardBadge";
 import { CardFace, type RevealedCard } from "./RevealCard";
 
@@ -72,6 +77,8 @@ export function BoosterSummary({
 }: BoosterSummaryProps) {
   const pileRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  /** Cartes en vol : leurs reflets animés attendent (`STILL_CARDS`). */
+  const [isMoving, setIsMoving] = useState(true);
   useDealFrom(pileRef, listRef);
   const newClubs = cards.filter((card) => card.isNewClub).length;
   const shown: RevealedCard[] = cards.flatMap((card) => {
@@ -97,7 +104,11 @@ export function BoosterSummary({
       </button>
 
       <div className="absolute inset-x-0 top-0 bottom-[calc(7rem+max(0.75rem,env(safe-area-inset-bottom)))] flex flex-col items-center justify-center gap-[2.5dvh] px-3 pt-[max(1.5rem,env(safe-area-inset-top))]">
-        <Settled at={settledAt} className="px-9 text-center">
+        <Settled
+          at={settledAt}
+          className="px-9 text-center"
+          onShown={() => setIsMoving(false)}
+        >
           <h2 className="text-[min(1.9rem,5dvh)] font-extrabold sm:text-[min(2.25rem,8dvh)]">
             Essai transformé
           </h2>
@@ -110,7 +121,10 @@ export function BoosterSummary({
           ref={listRef}
           // Trois cartes par rangée au téléphone, une seule rangée au-delà : la
           // largeur de la liste découle de celle d'une carte (`--card`).
-          className="flex w-[calc(3*var(--card)+2*var(--gap)+1px)] flex-wrap justify-center gap-x-(--gap) gap-y-2.5 [--card:min(28vw,15.5dvh)] [--gap:0.625rem] sm:w-[calc(6*var(--card)+5*var(--gap)+1px)] sm:[--card:min(14vw,22dvh)] sm:[--gap:1rem]"
+          className={cn(
+            isMoving && STILL_CARDS,
+            "flex w-[calc(3*var(--card)+2*var(--gap)+1px)] flex-wrap justify-center gap-x-(--gap) gap-y-2.5 [--card:min(28vw,15.5dvh)] [--gap:0.625rem] sm:w-[calc(6*var(--card)+5*var(--gap)+1px)] sm:[--card:min(14vw,22dvh)] sm:[--gap:1rem]",
+          )}
         >
           {shown.map((revealed, position) => (
             <SummaryItem
@@ -173,7 +187,13 @@ function SummaryItem({
         {flipAt === null ? (
           <CardFace revealed={revealed} />
         ) : (
-          <CascadeCard revealed={revealed} flipAt={flipAt} />
+          <FlipCard
+            face={<CardFace revealed={revealed} />}
+            isTurned
+            delay={flipAt}
+            duration={CASCADE_FLIP}
+            bump={PULL_EFFECTS[revealed.pull].rays > 0 ? 1.22 : 1.08}
+          />
         )}
         {isLastSeen ? (
           <div
@@ -198,40 +218,16 @@ function SummaryItem({
   );
 }
 
-function CascadeCard({
-  revealed,
-  flipAt,
-}: {
-  readonly revealed: RevealedCard;
-  readonly flipAt: number;
-}) {
-  const isBest = PULL_EFFECTS[revealed.pull].rays > 0;
-  return (
-    <motion.div
-      className="relative transform-3d"
-      style={{ transformPerspective: 900 }}
-      initial={{ rotateY: 180 }}
-      animate={{ rotateY: 0, scale: isBest ? [1, 1.22, 1] : [1, 1.08, 1] }}
-      transition={{ delay: flipAt, duration: CASCADE_FLIP, ease: "easeInOut" }}
-    >
-      <div className="backface-hidden">
-        <CardFace revealed={revealed} />
-      </div>
-      <div className="absolute inset-0 rotate-y-180 backface-hidden">
-        <CardBack />
-      </div>
-    </motion.div>
-  );
-}
-
 /** Texte qui apparaît une fois les cartes posées : rien ne lit pendant qu'elles volent. */
 function Settled({
   at,
   className,
+  onShown,
   children,
 }: {
   readonly at: number;
   readonly className?: string;
+  readonly onShown?: () => void;
   readonly children: ReactNode;
 }) {
   return (
@@ -240,6 +236,7 @@ function Settled({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ delay: at, duration: 0.3 }}
+      onAnimationComplete={onShown}
     >
       {children}
     </motion.div>

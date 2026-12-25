@@ -3,6 +3,7 @@
 import { MapPin } from "lucide-react";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { PendingLabel } from "@/components/ui/pending-label";
 import { IngotAmount } from "@/components/ui/reward";
 import {
   REGIONAL_BOOSTER_PRICE,
@@ -15,6 +16,8 @@ interface RegionalBoosterPanelProps {
   readonly clubs: readonly Club[];
   readonly ingots: number;
   readonly disabled: boolean;
+  /** Payé, en attente du tirage : l'ouverture prend la suite. */
+  readonly isPaying?: boolean;
   readonly onOpen: (region: RegionId) => void;
 }
 
@@ -23,6 +26,7 @@ export function RegionalBoosterPanel({
   clubs,
   ingots,
   disabled,
+  isPaying = false,
   onOpen,
 }: RegionalBoosterPanelProps) {
   const choices = regionalChoices(clubs);
@@ -64,12 +68,19 @@ export function RegionalBoosterPanel({
         variant="secondary"
         block
         disabled={disabled || !canAfford}
+        aria-busy={isPaying}
         onClick={() => onOpen(region)}
       >
-        {/* Le nom accessible prolonge le texte visible, sans le contredire
+        {isPaying ? (
+          <PendingLabel>Paiement…</PendingLabel>
+        ) : (
+          <>
+            {/* Le nom accessible prolonge le texte visible, sans le contredire
             (règle axe label-content-name-mismatch). */}
-        Ouvrir <span className="sr-only">un booster régional</span> ·{" "}
-        <IngotAmount amount={REGIONAL_BOOSTER_PRICE} />
+            Ouvrir <span className="sr-only">un booster régional</span> ·{" "}
+            <IngotAmount amount={REGIONAL_BOOSTER_PRICE} />
+          </>
+        )}
       </Button>
       {canAfford ? null : (
         <p className="text-chalk-muted text-xs">

@@ -4,7 +4,8 @@ import { useEffect, useRef, type RefObject } from "react";
 import { PULL_EFFECTS, type BestPull } from "../lib/best-pull";
 import { advanceBurst, createBurst, type Spark } from "../lib/spark-burst";
 
-const MAX_PIXEL_RATIO = 2;
+/** De petits éclats flous : inutile de dessiner plus fin. */
+const MAX_PIXEL_RATIO = 1.5;
 /** Taille d'un éclat, en part de la largeur de la carte. */
 const SPARK_SIZE = 0.05;
 /** Une image longue ne doit pas téléporter les éclats, en secondes. */
@@ -61,13 +62,21 @@ function playBurst(
   if (!card) return () => {};
   const { sparks: count, colorToken } = PULL_EFFECTS[pull];
   const color = getComputedStyle(canvas).getPropertyValue(colorToken);
+  const context = canvas.getContext("2d");
+  if (!context) return () => {};
+  const ratio = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
+  // Une fois pour toutes : redimensionner à chaque image coûte cher.
+  canvas.width = window.innerWidth * ratio;
+  canvas.height = window.innerHeight * ratio;
+  context.scale(ratio, ratio);
+  context.globalCompositeOperation = "lighter";
   let sparks = createBurst(count, Math.random);
   let last = performance.now();
   let frame = 0;
   const draw = (now: number) => {
     sparks = advanceBurst(sparks, Math.min(MAX_STEP, (now - last) / 1000));
     last = now;
-    paint(canvas, card, sparks, color);
+    paint(context, card, sparks, color);
     if (sparks.length > 0) frame = requestAnimationFrame(draw);
   };
   if (count > 0) frame = requestAnimationFrame(draw);
@@ -75,19 +84,12 @@ function playBurst(
 }
 
 function paint(
-  canvas: HTMLCanvasElement,
+  context: CanvasRenderingContext2D,
   card: DOMRect,
   sparks: readonly Spark[],
   color: string,
 ) {
-  const context = canvas.getContext("2d");
-  if (!context) return;
-  const ratio = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
-  // Changer la taille efface aussi l'image précédente.
-  canvas.width = window.innerWidth * ratio;
-  canvas.height = window.innerHeight * ratio;
-  context.scale(ratio, ratio);
-  context.globalCompositeOperation = "lighter";
+  context.clearRect(0, 0, window.innerWidth, window.innerHeight);
   const radius = (card.width * SPARK_SIZE) / 2;
   for (const { x, y, life, span, isWhite } of sparks) {
     const cx = card.left + card.width * (0.5 + x);

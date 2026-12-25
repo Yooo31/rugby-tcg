@@ -9,6 +9,7 @@ describe("SparkBurst", () => {
     arc.mockClear();
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
       scale: vi.fn(),
+      clearRect: vi.fn(),
       beginPath: vi.fn(),
       fill: vi.fn(),
       arc,

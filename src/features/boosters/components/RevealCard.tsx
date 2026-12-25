@@ -2,8 +2,9 @@
 
 import { motion } from "motion/react";
 import type { Club, PulledCard, PulledSpecialCard, Rarity } from "@/domain";
-import { CardBack, ClubCard, SpecialCard } from "@/features/cards";
+import { ClubCard, SpecialCard } from "@/features/cards";
 import { PULL_EFFECTS, type BestPull } from "../lib/best-pull";
+import { FlipCard } from "./FlipCard";
 
 /** Une carte à révéler : un club dans sa rareté, ou la carte spéciale. */
 export type RevealedCard =
@@ -62,7 +63,7 @@ export function RevealCard({
 
   return (
     <motion.div
-      className="absolute inset-0"
+      className="absolute inset-0 will-change-transform"
       style={{ zIndex: order }}
       animate={{
         x: `${depth * PILE_OFFSET.x}%`,
@@ -88,30 +89,14 @@ export function RevealCard({
         }
         transition={{ duration: CHARGE }}
       >
-        <motion.div
-          className="relative transform-3d"
-          style={{ transformPerspective: 1200 }}
-          initial={false}
-          // La carte s'avance vers le joueur en se retournant.
-          animate={
-            isTurned
-              ? { rotateY: 0, scale: [1, 1.14, 1] }
-              : { rotateY: 180, scale: 1 }
-          }
-          transition={{ delay: charge, duration: flip, ease: "easeInOut" }}
-          onAnimationComplete={() => {
-            if (isTurned) onTurned();
-          }}
-        >
-          <div className="backface-hidden" aria-hidden={!isTurned}>
-            {depth === 0 ? <CardFace revealed={revealed} /> : null}
-          </div>
-          <div className="absolute inset-0 rotate-y-180 backface-hidden">
-            <CardBack />
-          </div>
-          {/* Donne sa taille à la carte tant que sa face n'est pas montée. */}
-          {depth === 0 ? null : <div className="aspect-5/7" />}
-        </motion.div>
+        <FlipCard
+          face={depth === 0 ? <CardFace revealed={revealed} /> : null}
+          isTurned={isTurned}
+          delay={charge}
+          duration={flip}
+          bump={1.14}
+          onTurned={onTurned}
+        />
       </motion.div>
     </motion.div>
   );

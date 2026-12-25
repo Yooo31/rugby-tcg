@@ -2,7 +2,7 @@
 
 import { Check, Gift } from "lucide-react";
 import { AsyncButton } from "@/components/ui/async-button";
-import { RewardLabel } from "@/components/ui/reward";
+import { gainText, RewardLabel } from "@/components/ui/reward";
 import type { GiveawayProgress } from "@/domain";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +41,8 @@ export function GiveawayBanner({ giveaways, onClaim }: GiveawayBannerProps) {
           {status === "claimable" ? (
             <AsyncButton
               onAction={() => onClaim(giveaway.id)}
+              pendingLabel="Récupération…"
+              doneMessage={`Récupéré : ${gainText(giveaway.reward)}`}
               className="w-full sm:w-auto"
             >
               Récupérer

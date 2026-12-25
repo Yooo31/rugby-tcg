@@ -64,3 +64,12 @@ export function RewardLabel({
     </span>
   );
 }
+
+/** Récompense obtenue, en toutes lettres : « +30 lingots et 1 booster ». */
+export function gainText({ ingots, boosters }: Reward): string {
+  const parts = [
+    ingots > 0 ? `${ingots} lingot${ingots > 1 ? "s" : ""}` : null,
+    boosters > 0 ? `${boosters} booster${boosters > 1 ? "s" : ""}` : null,
+  ].filter((part) => part !== null);
+  return `+${parts.join(" et ")}`;
+}

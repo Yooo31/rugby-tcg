@@ -2,7 +2,7 @@
 
 import { Check, Flame } from "lucide-react";
 import { AsyncButton } from "@/components/ui/async-button";
-import { RewardLabel } from "@/components/ui/reward";
+import { gainText, RewardLabel } from "@/components/ui/reward";
 import { streakReward, type StreakProgress } from "@/domain";
 import { cn } from "@/lib/utils";
 
@@ -45,7 +45,12 @@ export function StreakCard({ streak, onClaim }: StreakCardProps) {
         )}
       </div>
       {isClaimable ? (
-        <AsyncButton onAction={onClaim} className="w-full sm:w-auto">
+        <AsyncButton
+          onAction={onClaim}
+          pendingLabel="Récupération…"
+          doneMessage={`Récupéré : ${gainText(streak.reward)}`}
+          className="w-full sm:w-auto"
+        >
           Récupérer
         </AsyncButton>
       ) : (

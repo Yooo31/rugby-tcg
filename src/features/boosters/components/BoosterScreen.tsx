@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { ODDS_PATH } from "@/lib/supabase/routes";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { Button } from "@/components/ui/button";
+import { PendingLabel } from "@/components/ui/pending-label";
+import { useToast } from "@/components/ui/toast";
 import { GameGate, type OpenedBooster, type ReadyGame } from "@/features/game";
 import { BoosterReveal } from "./BoosterReveal";
 import { BoosterStage } from "./BoosterStage";
@@ -36,6 +38,7 @@ export function BoosterScreen() {
 
 function BoosterFlow({ game }: { readonly game: ReadyGame }) {
   const [phase, setPhase] = useState<Phase>({ step: "idle" });
+  const toast = useToast();
   const [hasFailed, setHasFailed] = useState(false);
   const available = game.boosters.free + game.boosters.bonus;
 
@@ -60,8 +63,10 @@ function BoosterFlow({ game }: { readonly game: ReadyGame }) {
       const booster = await openWith();
       const opened = { ...booster, cards: rarestLast(booster.cards) };
       setPhase({ step: "opening", variant, isChained, opened });
-    } catch {
-      setHasFailed(true);
+    } catch (error) {
+      // Le bouton régional est loin du sachet, où s'affiche l'échec.
+      if (variant === "regional") toast.fail(error);
+      else setHasFailed(true);
       setPhase({ step: "idle" });
     }
   };
@@ -110,6 +115,10 @@ function BoosterFlow({ game }: { readonly game: ReadyGame }) {
 
   const isOpening = phase.step === "opening";
   const openedNow = isOpening ? phase.opened : null;
+  /** Sachet en route : son bouton le dit, même loin du sachet à l'écran. */
+  const opening = isOpening ? phase.variant : null;
+  /** Un sachet régional ou VIP ne vient pas de la réserve : elle reste vide. */
+  const isReserveEmpty = available === 0 && opening !== "general";
   const isSpent = available === 0 && !isOpening;
 
   return (
@@ -139,7 +148,7 @@ function BoosterFlow({ game }: { readonly game: ReadyGame }) {
               L&apos;ouverture a échoué. Réessayez.
             </p>
           ) : null}
-          {isSpent ? (
+          {isReserveEmpty ? (
             <h2 className="text-2xl font-bold">Réserve vide</h2>
           ) : (
             <Button
@@ -148,8 +157,13 @@ function BoosterFlow({ game }: { readonly game: ReadyGame }) {
               block
               onClick={() => open()}
               disabled={isOpening}
+              aria-busy={opening === "general"}
             >
-              {isOpening ? "Ouverture…" : "Ouvrir le booster"}
+              {opening === "general" ? (
+                <PendingLabel>Ouverture…</PendingLabel>
+              ) : (
+                "Ouvrir le booster"
+              )}
             </Button>
           )}
 
@@ -160,10 +174,17 @@ function BoosterFlow({ game }: { readonly game: ReadyGame }) {
               variant="secondary"
               onClick={() => open(game.openVipBooster, "vip")}
               disabled={isOpening}
+              aria-busy={opening === "vip"}
               className="border-gold/60 text-gold"
             >
-              <Crown aria-hidden className="size-5" />
-              Ouvrir le booster VIP
+              {opening === "vip" ? (
+                <PendingLabel>Ouverture…</PendingLabel>
+              ) : (
+                <>
+                  <Crown aria-hidden className="size-5" />
+                  Ouvrir le booster VIP
+                </>
+              )}
             </Button>
           ) : null}
 
@@ -176,6 +197,7 @@ function BoosterFlow({ game }: { readonly game: ReadyGame }) {
             clubs={game.clubs}
             ingots={game.ingots}
             disabled={isOpening}
+            isPaying={opening === "regional"}
             onOpen={(region) =>
               open(() => game.openRegionalBooster(region), "regional")
             }

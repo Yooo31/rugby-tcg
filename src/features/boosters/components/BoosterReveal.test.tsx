@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { makeClub } from "@/test/fixtures";
 import { BoosterReveal } from "./BoosterReveal";
@@ -102,6 +102,26 @@ describe("BoosterReveal", () => {
     );
     expect(onDone).not.toHaveBeenCalled();
     await screen.findByRole("button", { name: "Voir le résumé" });
+  });
+
+  it("finit de retourner la carte avant de tout révéler", async () => {
+    const user = userEvent.setup();
+    const onDone = vi.fn();
+    render(
+      <BoosterReveal
+        cards={[cards[0], cards[0]]}
+        clubsById={clubsById}
+        onDone={onDone}
+      />,
+    );
+    await user.click(
+      screen.getByRole("button", { name: "Retourner la carte" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Tout révéler" }));
+    expect(onDone).not.toHaveBeenCalled();
+    await waitFor(() => expect(onDone).toHaveBeenCalledOnce(), {
+      timeout: 4000,
+    });
   });
 
   it("s'en tient aux clubs sans carte spéciale", async () => {

@@ -20,6 +20,12 @@ export const CARD_PLACE =
   "absolute top-[38.5%] left-1/2 aspect-5/7 w-[min(68vw,33dvh)] -translate-x-1/2 -translate-y-1/2";
 
 /**
+ * Fige les reflets animés des cartes (`--card-play`, `ClubCard.module.css`)
+ * pendant qu'elles bougent : les redessiner à chaque image saccade le mouvement.
+ */
+export const STILL_CARDS = "[--card-play:paused]";
+
+/**
  * Après un changement d'étape, un toucher de plus visait l'étape d'avant : on
  * l'ignore, sinon il dépenserait un booster ou quitterait l'écran.
  */

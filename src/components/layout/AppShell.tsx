@@ -72,7 +72,9 @@ export function AppShell({ children, badges = {}, headerEnd }: AppShellProps) {
             aria-hidden
             className="bg-pitch h-5 w-3 -skew-x-12 rounded-[3px]"
           />
-          Rugby <span className="text-pitch">TCG</span>
+          {/* Très petits écrans : la place va au solde et au compte. */}
+          <span className="max-[359px]:sr-only">Rugby</span>{" "}
+          <span className="text-pitch">TCG</span>
         </Link>
         <nav aria-label="Navigation principale" className="hidden md:block">
           <ul className="flex gap-1">

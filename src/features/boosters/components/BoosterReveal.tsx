@@ -10,7 +10,12 @@ import {
 } from "@/domain";
 import { cn } from "@/lib/utils";
 import { bestPull, PULL_EFFECTS, type BestPull } from "../lib/best-pull";
-import { CARD_PLACE, OverlayActions, QuietButton } from "./BoosterOverlay";
+import {
+  CARD_PLACE,
+  OverlayActions,
+  QuietButton,
+  STILL_CARDS,
+} from "./BoosterOverlay";
 import { cascadeEnd } from "./BoosterSummary";
 import { PulledCardBadge } from "./PulledCardBadge";
 import { faceShownAt, RevealCard, type RevealedCard } from "./RevealCard";
@@ -92,13 +97,17 @@ export function BoosterReveal({
   const cardRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [turn, setTurn] = useState<Turn>("back");
+  const [isSkipping, setIsSkipping] = useState(false);
   const pile = toRevealed(cards, special, clubsById);
   const total = pile.length;
   const isLast = index === total - 1;
   const current = pile[index];
   if (!current) return null;
 
-  const faceUp = index + (turn === "back" ? 0 : 1);
+  // En plein retournement, la carte repart de dos : le résumé la retournera.
+  const faceUp = index + (turn === "front" ? 1 : 0);
+  /** « Tout révéler » pendant un retournement : il finit d'abord. */
+  const revealAll = () => (turn === "turning" ? setIsSkipping(true) : onDone());
   const advance = () => {
     if (turn === "back") return setTurn("turning");
     // Un double toucher ne doit pas faire manquer la carte.
@@ -116,7 +125,7 @@ export function BoosterReveal({
     <>
       <div className={cn(CARD_PLACE, "pointer-events-none")}>
         <AnimatePresence>
-          <RevealHalo {...halo} key={halo.key} />
+          <RevealHalo {...halo} key={halo.key} isLight={summary !== null} />
         </AnimatePresence>
       </div>
 
@@ -129,7 +138,11 @@ export function BoosterReveal({
           {/* Raccourci au doigt : toucher n'importe où au-dessus des boutons. */}
           <div className="absolute inset-0 cursor-pointer" onClick={advance} />
 
-          <div ref={cardRef} className={CARD_PLACE} onClick={advance}>
+          <div
+            ref={cardRef}
+            className={cn(CARD_PLACE, turn !== "front" && STILL_CARDS)}
+            onClick={advance}
+          >
             <AnimatePresence initial={false}>
               {pile.map((revealed, position) =>
                 position < index ? null : (
@@ -139,7 +152,10 @@ export function BoosterReveal({
                     depth={position - index}
                     order={total - position}
                     isTurned={position === index && turn !== "back"}
-                    onTurned={() => setTurn("front")}
+                    onTurned={() => {
+                      setTurn("front");
+                      if (isSkipping) onDone();
+                    }}
                   />
                 ),
               )}
@@ -176,7 +192,7 @@ export function BoosterReveal({
             onAction={advance}
             secondary={
               isLast ? null : (
-                <QuietButton onClick={onDone}>Tout révéler</QuietButton>
+                <QuietButton onClick={revealAll}>Tout révéler</QuietButton>
               )
             }
           />
