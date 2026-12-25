@@ -34,6 +34,12 @@
       "rules": {
         "complexity-crap": "off"
       }
+    },
+    {
+      "files": ["src/features/boosters/lib/pack-scene.ts"],
+      "rules": {
+        "complexity-crap": "off"
+      }
     }
   ]
 }

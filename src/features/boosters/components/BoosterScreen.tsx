@@ -1,29 +1,31 @@
 "use client";
 
 import { Crown } from "lucide-react";
-import { motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 import { ODDS_PATH } from "@/lib/supabase/routes";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { Button } from "@/components/ui/button";
 import { GameGate, type OpenedBooster, type ReadyGame } from "@/features/game";
-import { BoosterPack } from "./BoosterPack";
 import { BoosterReveal } from "./BoosterReveal";
+import { BoosterStage } from "./BoosterStage";
 import { BoosterSummary } from "./BoosterSummary";
 import { BoosterOffers } from "./BoosterOffers";
 import { BoosterPips } from "./BoosterPips";
+import type { PackVariant } from "../lib/pack-variant";
 import { RegionalBoosterPanel } from "./RegionalBoosterPanel";
 import { NextBoosterCountdown } from "./NextBoosterCountdown";
 
 type Phase =
   | { readonly step: "idle" }
-  | { readonly step: "opening" }
+  | {
+      readonly step: "opening";
+      readonly variant: PackVariant;
+      /** Tirage du serveur, `null` tant qu'on l'attend. */
+      readonly opened: OpenedBooster | null;
+    }
   | { readonly step: "reveal"; readonly opened: OpenedBooster }
   | { readonly step: "summary"; readonly opened: OpenedBooster };
-
-/** Durée de la secousse du sachet avant la révélation, en millisecondes. */
-const TEAR_DURATION_MS = 700;
 
 export function BoosterScreen() {
   return <GameGate>{(game) => <BoosterFlow game={game} />}</GameGate>;
@@ -36,12 +38,13 @@ function BoosterFlow({ game }: { readonly game: ReadyGame }) {
 
   const open = async (
     openWith: () => Promise<OpenedBooster> = game.openBooster,
+    variant: PackVariant = "general",
   ) => {
     setHasFailed(false);
-    setPhase({ step: "opening" });
+    setPhase({ step: "opening", variant, opened: null });
     try {
-      const [opened] = await Promise.all([openWith(), wait(TEAR_DURATION_MS)]);
-      setPhase({ step: "reveal", opened });
+      const opened = await openWith();
+      setPhase({ step: "opening", variant, opened });
     } catch {
       setHasFailed(true);
       setPhase({ step: "idle" });
@@ -73,6 +76,7 @@ function BoosterFlow({ game }: { readonly game: ReadyGame }) {
   }
 
   const isOpening = phase.step === "opening";
+  const openedNow = isOpening ? phase.opened : null;
   const isSpent = available === 0 && !isOpening;
 
   return (
@@ -82,24 +86,16 @@ function BoosterFlow({ game }: { readonly game: ReadyGame }) {
       </ScreenHeader>
 
       <div className="flex flex-col items-center gap-5 sm:gap-8 sm:pt-2">
-        <motion.div
-          className="w-[min(13rem,26dvh)] sm:w-60"
-          animate={
-            isOpening
-              ? {
-                  rotate: [0, -6, 6, -8, 8, 0],
-                  scale: [1, 1.04, 1.04, 1.08, 1.12, 0.2],
-                  opacity: [1, 1, 1, 1, 1, 0],
-                }
-              : { rotate: 0, scale: 1, opacity: 1 }
-          }
-          transition={{ duration: TEAR_DURATION_MS / 1000, ease: "easeInOut" }}
-        >
-          <BoosterPack
-            spent={isSpent}
-            className={isSpent || isOpening ? undefined : "animate-float"}
-          />
-        </motion.div>
+        <BoosterStage
+          variant={isOpening ? phase.variant : "general"}
+          isSpent={isSpent}
+          isOpening={isOpening}
+          opened={openedNow}
+          onOpen={() => open()}
+          onDone={() => {
+            if (openedNow) setPhase({ step: "reveal", opened: openedNow });
+          }}
+        />
 
         <div className="flex w-full max-w-xs flex-col items-center gap-3 text-center">
           {isSpent ? (
@@ -115,7 +111,7 @@ function BoosterFlow({ game }: { readonly game: ReadyGame }) {
               size="lg"
               block
               variant="secondary"
-              onClick={() => open(game.openVipBooster)}
+              onClick={() => open(game.openVipBooster, "vip")}
               disabled={isOpening}
               className="border-gold/60 text-gold"
             >
@@ -138,7 +134,9 @@ function BoosterFlow({ game }: { readonly game: ReadyGame }) {
             clubs={game.clubs}
             ingots={game.ingots}
             disabled={isOpening}
-            onOpen={(region) => open(() => game.openRegionalBooster(region))}
+            onOpen={(region) =>
+              open(() => game.openRegionalBooster(region), "regional")
+            }
           />
 
           <BoosterOffers game={game} disabled={isOpening} />
@@ -158,8 +156,4 @@ function BoosterFlow({ game }: { readonly game: ReadyGame }) {
       </div>
     </div>
   );
-}
-
-function wait(milliseconds: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
