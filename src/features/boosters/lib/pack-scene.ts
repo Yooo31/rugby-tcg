@@ -29,6 +29,7 @@ import {
 import {
   openingDuration,
   openingPose,
+  SINK_DEPTH,
   type OpeningPlan,
   type OpeningPose,
 } from "./opening-timeline";
@@ -77,6 +78,11 @@ const CARD_RISEN_Y = 9.1;
 const STRIP_VELOCITY = new Vector3(5, 9, 5);
 const STRIP_SPIN = new Vector3(-2.5, 1.5, 4);
 const STRIP_GRAVITY = 26;
+
+/** Au repos, une image sur deux suffit : le téléphone chauffe moins. */
+const IDLE_FRAME_MS = 30;
+/** Marge laissée à la boucle de rendu avant de terminer l'ouverture sans elle. */
+const OPENING_GRACE_MS = 1000;
 
 /** Inclinaison du sachet vers le pointeur, en radians. */
 const POINTER_TILT = { x: 0.22, y: 0.42 };
@@ -205,28 +211,46 @@ function createPack(anisotropy: number) {
     texture.anisotropy = anisotropy;
     return texture;
   };
-  /** Dernier visuel demandé : une réponse en retard ne l'écrase pas. */
-  let wanted: PackVariant | null = null;
+  const dress = async (variant: PackVariant, isWanted: () => boolean) => {
+    const urls = packTextures(variant);
+    const textures = await Promise.all(
+      [urls.art, urls.finish, urls.folds].map(load),
+    );
+    // Un autre sachet a été demandé entre-temps.
+    if (!isWanted()) return textures.forEach((texture) => texture.dispose());
+    const [art, finish, folds] = textures;
+    art.colorSpace = SRGBColorSpace;
+    for (const old of [foil.map, foil.roughnessMap, foil.normalMap])
+      old?.dispose();
+    foil.map = art;
+    foil.roughnessMap = foil.metalnessMap = finish;
+    foil.normalMap = folds;
+    foil.needsUpdate = true;
+  };
+  /** Dernier visuel demandé, avec son chargement. */
+  interface Request {
+    readonly variant: PackVariant;
+    loading: Promise<void>;
+  }
+  let wanted: Request | null = null;
 
   return {
     group,
     strip,
     uniforms,
-    setVariant: async (variant: PackVariant) => {
-      if (variant === wanted) return;
-      wanted = variant;
-      const urls = packTextures(variant);
-      const [art, finish, folds] = await Promise.all(
-        [urls.art, urls.finish, urls.folds].map(load),
+    /** Tenue quand le sachet porte vraiment ce visuel. */
+    setVariant: (variant: PackVariant): Promise<void> => {
+      if (wanted?.variant === variant) return wanted.loading;
+      const request: Request = { variant, loading: Promise.resolve() };
+      wanted = request;
+      request.loading = dress(variant, () => wanted === request).catch(
+        (error: unknown) => {
+          // Un échec ne doit pas empêcher de réessayer.
+          if (wanted === request) wanted = null;
+          throw error;
+        },
       );
-      if (variant !== wanted) return;
-      art.colorSpace = SRGBColorSpace;
-      for (const old of [foil.map, foil.roughnessMap, foil.normalMap])
-        old?.dispose();
-      foil.map = art;
-      foil.roughnessMap = foil.metalnessMap = finish;
-      foil.normalMap = folds;
-      foil.needsUpdate = true;
+      return request.loading;
     },
     tear: (progress: number) => {
       const front = progress > 0 ? tearFront(progress) : -PACK_WIDTH;
@@ -312,7 +336,7 @@ function poseCard(
   );
   const packTurn = new Quaternion().setFromEuler(pack.rotation);
   // Une fois dehors, la carte ne suit plus le sachet qui tombe.
-  const origin = new Vector3(0, Math.max(pack.position.y, -7.4), 0);
+  const origin = new Vector3(0, Math.max(pack.position.y, -SINK_DEPTH), 0);
   const stacked = new Vector3(index * 0.1, 0.75 - index * 0.09, -index * 0.12);
   card.position
     .copy(inPack.applyQuaternion(packTurn).add(origin))
@@ -354,13 +378,30 @@ interface Opening {
 /**
  * Scène du sachet : flotte dans la page, puis s'ouvre en plein écran. Elle ne
  * connaît ni React ni le contenu du booster, seulement une couleur et un
- * nombre de cartes. Lève une erreur sans WebGL 2.
+ * nombre de cartes. Lève une erreur sans WebGL 2. `onLost` : le système a repris
+ * la carte graphique (application en arrière-plan) ; la scène est à recréer.
  */
 export async function createPackScene(
   variant: PackVariant,
   cardBack: HTMLCanvasElement,
+  onLost: () => void,
 ): Promise<PackScene> {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
+  try {
+    return await buildScene(renderer, variant, cardBack, onLost);
+  } catch (error) {
+    renderer.dispose();
+    renderer.forceContextLoss();
+    throw error;
+  }
+}
+
+async function buildScene(
+  renderer: WebGLRenderer,
+  variant: PackVariant,
+  cardBack: HTMLCanvasElement,
+  onLost: () => void,
+): Promise<PackScene> {
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
   const scene = new Scene();
@@ -455,7 +496,7 @@ export async function createPackScene(
     return pose;
   };
 
-  const frame = (time: number) => {
+  const draw = (time: number) => {
     const seconds = Math.min(0.05, (time - lastTime) / 1000);
     lastTime = time;
     const elapsed = opening ? performance.now() - opening.startedAt : 0;
@@ -474,17 +515,31 @@ export async function createPackScene(
     if (current && elapsed >= openingDuration(current.plan)) current.finish();
   };
 
-  // Rien à dessiner quand le sachet a défilé hors de l'écran.
-  const visibility = new IntersectionObserver(([entry]) =>
-    renderer.setAnimationLoop(entry.isIntersecting ? frame : null),
-  );
+  const frame = (time: number) => {
+    const isIdle = !opening && !isWaiting;
+    if (isIdle && time - lastTime < IDLE_FRAME_MS) return;
+    draw(time);
+  };
 
-  try {
-    await pack.setVariant(variant);
-  } catch (error) {
-    renderer.dispose();
-    throw error;
-  }
+  // Rien à dessiner quand le sachet a défilé hors de l'écran. Plusieurs
+  // passages peuvent arriver ensemble : seul le dernier compte.
+  const visibility = new IntersectionObserver((entries) => {
+    const isVisible = entries.at(-1)?.isIntersecting ?? true;
+    renderer.setAnimationLoop(isVisible || opening ? frame : null);
+  });
+
+  await pack.setVariant(variant);
+  // Prépare les cartes et la lumière d'avance : pas d'à-coup à l'ouverture.
+  const sample = makeCard();
+  stage.add(sample);
+  renderer.compile(scene, camera);
+  stage.remove(sample);
+
+  const handleLost = () => {
+    opening?.finish();
+    onLost();
+  };
+  renderer.domElement.addEventListener("webglcontextlost", handleLost);
   visibility.observe(renderer.domElement);
 
   return {
@@ -498,8 +553,8 @@ export async function createPackScene(
       camera.aspect = next.width / next.height;
       camera.updateProjectionMatrix();
       sparks.uniforms.size.value = next.height * renderer.getPixelRatio() * 0.7;
-      placeStage(0);
-      renderer.render(scene, camera);
+      // Changer de taille efface le canvas : on redessine aussitôt.
+      draw(performance.now());
     },
     point: (x, y) => {
       pointer.set(MathUtils.clamp(x, -1, 1), MathUtils.clamp(y, -1, 1));
@@ -514,18 +569,29 @@ export async function createPackScene(
       lamp.color.setStyle(color);
       const cards = Array.from({ length: count }, makeCard);
       stage.add(...cards);
+      const plan = { cards: count, suspense };
       return new Promise((resolve) => {
+        // Si le rendu s'arrête, les cartes sont montrées quand même.
+        const guard = setTimeout(
+          resolve,
+          openingDuration(plan) + OPENING_GRACE_MS,
+        );
         opening = {
-          plan: { cards: count, suspense },
+          plan,
           startedAt: performance.now(),
           cards,
-          finish: resolve,
+          finish: () => {
+            clearTimeout(guard);
+            resolve();
+          },
           hasBurst: false,
         };
+        renderer.setAnimationLoop(frame);
       });
     },
     skip: () => opening?.finish(),
     dispose: () => {
+      renderer.domElement.removeEventListener("webglcontextlost", handleLost);
       opening?.finish();
       visibility.disconnect();
       renderer.setAnimationLoop(null);

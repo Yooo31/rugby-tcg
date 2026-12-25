@@ -149,6 +149,8 @@ export function BoosterReveal({
         <Button
           size="lg"
           block
+          // L'ouverture en plein écran vient de se fermer : le focus reprend ici.
+          autoFocus
           onClick={() => (isLast ? onDone() : setIndex(index + 1))}
         >
           {isLast ? "Voir le résumé" : "Carte suivante"}

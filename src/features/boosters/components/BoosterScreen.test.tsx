@@ -77,3 +77,69 @@ describe("BoosterScreen", () => {
     ).toBeInTheDocument();
   });
 });
+
+describe("BoosterScreen, sachets", () => {
+  const packShown = () =>
+    document.querySelector('img[src^="/boosters/"]')?.getAttribute("src");
+
+  /** Joueur riche et VIP, dont les ouvertures passent toutes par `openBooster`. */
+  async function renderRichPlayer(fails = false) {
+    const repositories = createInMemoryRepositories(createSeededRng(5));
+    const { player } = repositories;
+    await player.setUsername("Testeur");
+    const snapshot = await player.get();
+    const open = async () => {
+      if (fails) throw new Error("serveur injoignable");
+      return player.openBooster();
+    };
+    render(
+      <GameProvider
+        repositories={{
+          ...repositories,
+          player: {
+            ...player,
+            get: async () => ({
+              ...snapshot,
+              ingots: 500,
+              vip: {
+                ...snapshot.vip,
+                booster: { status: "ready", readyAt: null },
+              },
+            }),
+            openRegionalBooster: open,
+            openVipBooster: open,
+          },
+        }}
+      >
+        <BoosterScreen />
+      </GameProvider>,
+    );
+  }
+
+  it.each([
+    [/Ouvrir un booster régional/, "/boosters/regional.webp"],
+    [/Ouvrir le booster VIP/, "/boosters/vip.webp"],
+  ])("%s ouvre son propre sachet", async (name, image) => {
+    const user = userEvent.setup();
+    await renderRichPlayer();
+    await user.click(await screen.findByRole("button", { name }));
+    expect(packShown()).toBe(image);
+    expect(
+      await screen.findByRole(
+        "button",
+        { name: "Tout révéler" },
+        { timeout: 3000 },
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("revient au sachet général et l'explique si le serveur refuse", async () => {
+    const user = userEvent.setup();
+    await renderRichPlayer(true);
+    await user.click(
+      await screen.findByRole("button", { name: /Ouvrir le booster VIP/ }),
+    );
+    expect(await screen.findByRole("alert")).toHaveTextContent(/échoué/);
+    expect(packShown()).toBe("/boosters/general.webp");
+  });
+});

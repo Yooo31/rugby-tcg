@@ -20,6 +20,8 @@ export default defineConfig({
     timezoneId: "Europe/Paris",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
+    // Sans carte graphique (CI), Chromium n'offre WebGL qu'avec cet accord.
+    launchOptions: { args: ["--enable-unsafe-swiftshader"] },
   },
   projects: [
     { name: "mobile", use: { ...devices["Pixel 7"] } },

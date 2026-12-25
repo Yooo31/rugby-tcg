@@ -15,6 +15,8 @@ test("un nouveau joueur s'inscrit, ouvre un booster et entre au classement", asy
   // Ouverture d'un booster gratuit.
   await page.goto("/boosters");
   await page.getByRole("button", { name: "Ouvrir le booster" }).click();
+  // Le bouton « Passer » n'existe qu'en 3D : la scène se lance vraiment.
+  await page.getByRole("button", { name: "Passer" }).click();
   await page.getByRole("button", { name: "Tout révéler" }).click();
   await expect(
     page.getByRole("heading", { name: "Essai transformé" }),

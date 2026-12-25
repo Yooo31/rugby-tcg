@@ -1,9 +1,16 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { PackScene } from "../lib/pack-scene";
 import { BoosterStage } from "./BoosterStage";
 
 const createPackScene = vi.hoisted(() => vi.fn());
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
 vi.mock("../lib/pack-scene", () => ({ createPackScene }));
 vi.mock("../lib/card-back-canvas", () => ({
   drawCardBack: () => document.createElement("canvas"),
@@ -25,7 +32,7 @@ function fakeScene() {
     resize: vi.fn(),
     point: vi.fn(),
     setWaiting: vi.fn(),
-    setVariant: vi.fn(async () => undefined),
+    setVariant: vi.fn<PackScene["setVariant"]>(async () => {}),
     open: vi.fn(() => new Promise<void>((resolve) => (finish = resolve))),
     skip: vi.fn(() => finish()),
     dispose: vi.fn(),
@@ -138,6 +145,67 @@ describe("BoosterStage", () => {
     createPackScene.mockResolvedValue(scene);
     const { onDone } = renderStage({ isOpening: true, opened });
     await waitFor(() => expect(onDone).toHaveBeenCalledOnce());
+  });
+
+  it("n'ouvre jamais le mauvais sachet : ses images tardent, il passe à la révélation", async () => {
+    pretend3D();
+    const scene = fakeScene();
+    scene.setVariant.mockImplementation((variant) =>
+      variant === "vip" ? new Promise(() => {}) : Promise.resolve(),
+    );
+    createPackScene.mockResolvedValue(scene);
+    const { container, onDone } = renderStage({
+      variant: "vip",
+      isOpening: true,
+      opened,
+    });
+    await waitFor(() => expect(onDone).toHaveBeenCalledOnce(), {
+      timeout: 5000,
+    });
+    expect(scene.open).not.toHaveBeenCalled();
+    expect(container.querySelector("img")).toHaveAttribute(
+      "src",
+      "/boosters/vip.webp",
+    );
+  }, 8000);
+
+  it("se passe avec la touche Échap", async () => {
+    pretend3D();
+    const scene = fakeScene();
+    createPackScene.mockResolvedValue(scene);
+    const { onDone } = renderStage({ isOpening: true, opened });
+    await waitFor(() => expect(scene.open).toHaveBeenCalled());
+    fireEvent(screen.getByRole("dialog"), new Event("cancel"));
+    await waitFor(() => expect(onDone).toHaveBeenCalledOnce());
+  });
+
+  it("revient à l'image et recrée la scène si la carte graphique est perdue", async () => {
+    pretend3D();
+    const scenes = [fakeScene(), fakeScene()];
+    createPackScene.mockResolvedValueOnce(scenes[0]);
+    createPackScene.mockResolvedValueOnce(scenes[1]);
+    renderStage();
+    await waitFor(() => expect(scenes[0].canvas.isConnected).toBe(true));
+    const onLost = createPackScene.mock.calls[0][2] as () => void;
+    act(onLost);
+    await waitFor(() => expect(scenes[1].canvas.isConnected).toBe(true));
+    expect(scenes[0].dispose).toHaveBeenCalled();
+  });
+
+  it("abandonne l'ouverture si le joueur quitte l'écran avant qu'elle commence", async () => {
+    pretend3D();
+    const scene = fakeScene();
+    let deliver: (loaded: PackScene) => void = () => {};
+    createPackScene.mockReturnValue(
+      new Promise<PackScene>((resolve) => (deliver = resolve)),
+    );
+    const { onDone, unmount } = renderStage({ isOpening: true, opened });
+    await waitFor(() => expect(createPackScene).toHaveBeenCalled());
+    unmount();
+    deliver(scene);
+    await waitFor(() => expect(scene.dispose).toHaveBeenCalled());
+    expect(scene.open).not.toHaveBeenCalled();
+    expect(onDone).not.toHaveBeenCalled();
   });
 
   it("s'ouvre d'un clic sur le sachet, sauf réserve vide", async () => {

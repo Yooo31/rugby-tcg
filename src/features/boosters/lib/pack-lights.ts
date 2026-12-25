@@ -65,8 +65,8 @@ export function createBeam(tearFront: { value: number }, tearY: number) {
         uniform vec3 color;
         ${LIGHT_OUTPUT}
         void main() {
-          float x = (vPlane.x - .5) * 18.;
-          float y = vPlane.y * 13. - 1.2;
+          float x = (vPlane.x - .5) * ${BEAM.width.toFixed(1)};
+          float y = vPlane.y * ${BEAM.height.toFixed(1)} - ${BEAM.below.toFixed(1)};
           float a = atan(x, y + 6.);
           float rays = .45 + .55 * sin(a * 31. + time * .8) * sin(a * 17. - time * .5)
             + .25 * sin(a * 71. + time);
@@ -74,7 +74,7 @@ export function createBeam(tearFront: { value: number }, tearY: number) {
           float mask = smoothstep(3.6, 2.2, abs(base))
             * smoothstep(-.1, 1.6, tearFront - base);
           float up = max(y, 0.);
-          float strength = mask * smoothstep(13., 6., y + 1.2) * intensity
+          float strength = mask * smoothstep(${BEAM.height.toFixed(1)}, 6., y + ${BEAM.below.toFixed(1)}) * intensity
             * (exp(-up * .34) * (.55 + .6 * rays) + exp(-abs(y) * 1.3) * .9);
           vec3 tint = mix(color, vec3(1.), clamp(exp(-up * .9) * .75, 0., 1.));
           gl_FragColor = light(max(tint * strength, 0.));

@@ -18,7 +18,7 @@ const FADE_LENGTH = 220;
 const CENTER_LENGTH = 450;
 
 /** Distances, en centimètres du sachet. */
-const SINK_DEPTH = 7.4;
+export const SINK_DEPTH = 7.4;
 const FALL_DEPTH = 20;
 
 export interface OpeningPlan {

@@ -214,11 +214,23 @@ function gridIndices(columns: number, rows: number): Uint16Array {
   return Uint16Array.from(indices);
 }
 
+/** Films déjà calculés : la forme ne change jamais, le calcul est long. */
+const SHEETS = new Map<string, PackSheet>();
+
 /**
  * Un film du sachet, coupé d'avance le long de la déchirure : `body` reste,
- * `strip` est la bande qui s'arrache. Les deux se rejoignent exactement.
+ * `strip` est la bande qui s'arrache. Les deux se rejoignent exactement. Partagé : ne pas le modifier.
  */
 export function buildPackSheet(part: PackPart, side: PackSide): PackSheet {
+  const key = `${part}:${side}`;
+  const known = SHEETS.get(key);
+  if (known) return known;
+  const sheet = computePackSheet(part, side);
+  SHEETS.set(key, sheet);
+  return sheet;
+}
+
+function computePackSheet(part: PackPart, side: PackSide): PackSheet {
   const rows = ROWS[part];
   const count = (COLUMNS + 1) * (rows + 1);
   const positions = new Float32Array(count * 3);
