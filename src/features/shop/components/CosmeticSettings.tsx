@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Chip } from "@/components/ui/chip";
+import { PendingLabel } from "@/components/ui/pending-label";
+import { useToast } from "@/components/ui/toast";
 import {
   COSMETIC_KINDS,
   cosmeticsOfKind,
@@ -25,11 +27,14 @@ function CosmeticChoices({ game }: { readonly game: ReadyGame }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState<CosmeticId | null>(null);
 
+  const toast = useToast();
+
   const equip = async (id: CosmeticId) => {
     setPending(id);
     setError(null);
     try {
       await game.equipCosmetic(id);
+      toast.confirm("Cosmétique équipé");
     } catch (caught) {
       setError(gameErrorMessage(caught));
     } finally {
@@ -90,7 +95,11 @@ function KindChoices({
             disabled={pending !== null}
             onClick={() => void onEquip(cosmetic.id)}
           >
-            {cosmetic.name}
+            {pending === cosmetic.id ? (
+              <PendingLabel>{cosmetic.name}</PendingLabel>
+            ) : (
+              cosmetic.name
+            )}
           </Chip>
         ))}
       </div>

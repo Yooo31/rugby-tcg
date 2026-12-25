@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { AsyncButton } from "@/components/ui/async-button";
 import { ProgressBar } from "@/components/ui/progress-bar";
-import { RewardLabel } from "@/components/ui/reward";
+import { gainText, RewardLabel } from "@/components/ui/reward";
 import type { MissionProgress } from "@/domain";
 import { VipBadge } from "@/features/vip";
 import { cn } from "@/lib/utils";
@@ -48,6 +48,8 @@ export function MissionCard({
       {status === "claimable" ? (
         <AsyncButton
           onAction={onClaim}
+          pendingLabel="Récupération…"
+          doneMessage={`Récupéré : ${gainText(mission.reward)}`}
           className="bg-gold hover:bg-chalk shadow-none"
         >
           Récupérer

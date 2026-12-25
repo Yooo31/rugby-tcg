@@ -1,28 +1,42 @@
-import { BOOSTER_SIZE } from "@/domain";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
-import styles from "./BoosterPack.module.css";
+import {
+  PACK_HEIGHT,
+  PACK_WIDTH,
+  packImage,
+  type PackVariant,
+} from "../lib/pack-variant";
+
+/** Largeur de l'image du sachet, en pixels. */
+const IMAGE_WIDTH = 460;
 
 interface BoosterPackProps {
+  readonly variant?: PackVariant;
   /** Sachet grisé : plus de booster disponible. */
   readonly spent?: boolean;
   readonly className?: string;
 }
 
-export function BoosterPack({ spent = false, className }: BoosterPackProps) {
+/** Image du sachet, décorative : le texte autour dit toujours ce qu'il est. */
+export function BoosterPack({
+  variant = "general",
+  spent = false,
+  className,
+}: BoosterPackProps) {
   return (
-    <div
-      className={cn(styles.pack, spent && styles.spent, className)}
-      aria-hidden
-    >
-      <div className={styles.foil}>
-        <span className={styles.ball} />
-        <span className={styles.title}>
-          Rugby
-          <br />
-          TCG
-        </span>
-        <span className={styles.caption}>{BOOSTER_SIZE} cartes</span>
-      </div>
-    </div>
+    <Image
+      src={packImage(variant)}
+      alt=""
+      width={IMAGE_WIDTH}
+      height={Math.round((IMAGE_WIDTH * PACK_HEIGHT) / PACK_WIDTH)}
+      // Déjà au bon format et à la bonne taille : rien à recalculer.
+      unoptimized
+      loading="eager"
+      className={cn(
+        "h-auto w-full",
+        spent && "brightness-50 grayscale-90",
+        className,
+      )}
+    />
   );
 }

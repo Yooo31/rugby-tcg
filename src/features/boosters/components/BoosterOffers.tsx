@@ -1,8 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import { AsyncButton } from "@/components/ui/async-button";
-import { IngotAmount } from "@/components/ui/reward";
-import { BOOSTER_OFFERS, canAfford, offerDiscountPercent } from "@/domain";
+import { gainText, IngotAmount } from "@/components/ui/reward";
+import {
+  BOOSTER_OFFERS,
+  canAfford,
+  offerDiscountPercent,
+  type BoosterOfferId,
+} from "@/domain";
 import type { ReadyGame } from "@/features/game";
 
 /** Boutique : un booster ou un lot de dix, contre des lingots. */
@@ -13,6 +19,16 @@ export function BoosterOffers({
   readonly game: ReadyGame;
   readonly disabled: boolean;
 }) {
+  /** Un seul paiement à la fois : l'autre offre attend. */
+  const [isPaying, setIsPaying] = useState(false);
+  const buy = async (offerId: BoosterOfferId) => {
+    setIsPaying(true);
+    try {
+      await game.buyBoosters(offerId);
+    } finally {
+      setIsPaying(false);
+    }
+  };
   const wallet = { ingots: game.ingots, bonusBoosters: game.boosters.bonus };
 
   return (
@@ -23,8 +39,11 @@ export function BoosterOffers({
           <AsyncButton
             key={offer.id}
             variant="secondary"
-            onAction={() => game.buyBoosters(offer.id)}
-            disabled={disabled || !canAfford(wallet, offer)}
+            onAction={() => buy(offer.id)}
+            pendingLabel="Paiement…"
+            doneLabel="Validé"
+            doneMessage={`Paiement validé : ${gainText({ ingots: 0, boosters: offer.boosters })}`}
+            disabled={disabled || isPaying || !canAfford(wallet, offer)}
             className="relative min-h-16 flex-col gap-0.5 px-2"
           >
             <span className="text-base">

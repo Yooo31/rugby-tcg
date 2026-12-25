@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { PendingLabel } from "@/components/ui/pending-label";
 import { TextField } from "@/components/ui/text-field";
 import {
   USERNAME_MAX_LENGTH,
@@ -62,7 +63,7 @@ export function UsernameForm({
         error={error ?? undefined}
       />
       <Button type="submit" disabled={isPending} aria-busy={isPending}>
-        {submitLabel}
+        {isPending ? <PendingLabel>Enregistrement…</PendingLabel> : submitLabel}
       </Button>
     </form>
   );

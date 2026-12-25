@@ -35,7 +35,11 @@ export function BoosterPips({
         />
       ))}
       {bonus > 0 ? (
-        <span className="text-gold font-display ml-1 text-lg leading-none font-bold">
+        // Nouvelle valeur : elle ressort, le joueur voit son achat arriver.
+        <span
+          key={bonus}
+          className="text-gold font-display ease-out-expo ml-1 inline-block text-lg leading-none font-bold transition duration-500 starting:scale-200"
+        >
           +{bonus}
         </span>
       ) : null}
