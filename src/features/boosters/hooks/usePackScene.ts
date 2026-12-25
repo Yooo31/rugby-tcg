@@ -13,7 +13,7 @@ import { drawCardBack } from "../lib/card-back-canvas";
 import type { PackScene } from "../lib/pack-scene";
 import type { PackVariant } from "../lib/pack-variant";
 
-/** Marge du canvas autour du sachet, en part de sa taille : place pour l'incliner. */
+/** Marge du canvas autour du sachet, en part de sa taille : place pour flotter. */
 const CANVAS_MARGIN = 0.18;
 /** Reprises après une perte de la carte graphique, avant de s'en tenir à l'image. */
 const MAX_RECOVERIES = 3;
@@ -127,39 +127,34 @@ async function loadScene(
   }
 }
 
-/** Garde le canvas autour du sachet et l'incline vers le pointeur. */
+/** Garde le canvas autour du sachet quand sa taille change. */
 function followBox(scene: PackScene, box: HTMLElement): () => void {
+  let size = "";
   const fit = () => {
     // Pendant l'ouverture, le canvas a quitté la page pour le plein écran.
     if (scene.canvas.parentElement !== box) return fillScreen(scene, box);
     const { width, height } = box.getBoundingClientRect();
-    if (width === 0) return;
+    // Sur téléphone, la barre d'adresse qui se replie déclenche des `resize`
+    // en rafale : redessiner pour rien ferait trembler le sachet.
+    if (width === 0 || size === `${width}x${height}`) return;
+    size = `${width}x${height}`;
     const scale = 1 + 2 * CANVAS_MARGIN;
     const offset = `${-CANVAS_MARGIN * 100}%`;
-    const size = `${scale * 100}%`;
-    scene.canvas.style.cssText = `position:absolute;pointer-events:none;max-width:none;left:${offset};top:${offset};width:${size};height:${size}`;
+    const extent = `${scale * 100}%`;
+    scene.canvas.style.cssText = `position:absolute;pointer-events:none;max-width:none;left:${offset};top:${offset};width:${extent};height:${extent}`;
     scene.resize({
       width: width * scale,
       height: height * scale,
       pack: { x: (width * scale) / 2, y: (height * scale) / 2, height },
     });
   };
-  const point = (event: PointerEvent) => {
-    const { left, top, width, height } = box.getBoundingClientRect();
-    scene.point(
-      (event.clientX - left - width / 2) / width,
-      (event.clientY - top - height / 2) / height,
-    );
-  };
   fit();
   const observer = new ResizeObserver(fit);
   observer.observe(box);
   window.addEventListener("resize", fit);
-  window.addEventListener("pointermove", point);
   return () => {
     observer.disconnect();
     window.removeEventListener("resize", fit);
-    window.removeEventListener("pointermove", point);
   };
 }
 

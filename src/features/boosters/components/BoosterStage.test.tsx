@@ -30,7 +30,6 @@ function fakeScene() {
   const scene = {
     canvas: document.createElement("canvas"),
     resize: vi.fn(),
-    point: vi.fn(),
     setWaiting: vi.fn(),
     setVariant: vi.fn<PackScene["setVariant"]>(async () => {}),
     open: vi.fn(() => new Promise<void>((resolve) => (finish = resolve))),

@@ -74,6 +74,7 @@ export function BoosterStage({
       // Certains navigateurs n'ont pas de vibreur (iPhone, ordinateur).
       navigator.vibrate?.([...effect.vibration]);
       dialogRef.current?.showModal();
+      dialogRef.current?.focus();
       screen.append(scene.canvas);
       fillScreen(scene, box);
       await scene.open({
@@ -110,7 +111,8 @@ export function BoosterStage({
   return (
     <div
       className={cn(
-        "relative w-[min(12rem,23dvh)] sm:w-56",
+        // `svh` et non `dvh` : la taille ne bouge pas avec la barre d'adresse.
+        "relative w-[min(12rem,23svh)] touch-manipulation select-none sm:w-56",
         canOpen && "cursor-pointer",
       )}
       // Raccourci au doigt : le bouton « Ouvrir le booster » reste l'accès clavier.
@@ -142,8 +144,9 @@ export function BoosterStage({
       {/* Modal : rien d'autre n'est atteignable pendant l'ouverture. */}
       <dialog
         ref={dialogRef}
+        tabIndex={-1}
         aria-label={`Ouverture du booster. ${announcement}`}
-        className="bg-night fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden transition-opacity duration-300 starting:opacity-0"
+        className="bg-night fixed inset-0 m-0 size-full max-h-none max-w-none overflow-hidden transition-opacity duration-300 outline-none starting:opacity-0"
         onCancel={(event) => {
           event.preventDefault();
           skip();

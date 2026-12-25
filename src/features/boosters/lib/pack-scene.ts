@@ -26,6 +26,7 @@ import {
   type Object3D,
   type Texture,
 } from "three";
+import { floatPose } from "./idle-float";
 import {
   openingDuration,
   openingPose,
@@ -79,13 +80,8 @@ const STRIP_VELOCITY = new Vector3(5, 9, 5);
 const STRIP_SPIN = new Vector3(-2.5, 1.5, 4);
 const STRIP_GRAVITY = 26;
 
-/** Au repos, une image sur deux suffit : le téléphone chauffe moins. */
-const IDLE_FRAME_MS = 30;
 /** Marge laissée à la boucle de rendu avant de terminer l'ouverture sans elle. */
 const OPENING_GRACE_MS = 1000;
-
-/** Inclinaison du sachet vers le pointeur, en radians. */
-const POINTER_TILT = { x: 0.22, y: 0.42 };
 
 interface StageRect {
   readonly width: number;
@@ -107,8 +103,6 @@ export interface PackScene {
   readonly canvas: HTMLCanvasElement;
   /** À appeler quand le canvas ou la place du sachet change de taille. */
   readonly resize: (rect: StageRect) => void;
-  /** Pointeur, de -1 à 1 autour du sachet. */
-  readonly point: (x: number, y: number) => void;
   /** Le sachet frémit en attendant la réponse du serveur. */
   readonly setWaiting: (isWaiting: boolean) => void;
   readonly setVariant: (variant: PackVariant) => Promise<void>;
@@ -306,7 +300,7 @@ function createCards(back: HTMLCanvasElement) {
     map: texture,
     emissiveMap: texture,
     emissive: "#ffffff",
-    emissiveIntensity: 0.55,
+    emissiveIntensity: 0.42,
     roughness: 0.42,
     clearcoat: 0.5,
     clearcoatRoughness: 0.18,
@@ -433,8 +427,8 @@ async function buildScene(
   let opening: Opening | null = null;
   let isWaiting = false;
   let lastTime = 0;
-  const pointer = new Vector2();
-  const tilt = new Vector2();
+  /** Début du flottement : la première image dessinée. */
+  let floatStart: number | null = null;
 
   /** De la place du sachet dans la page (0) au centre de l'écran (1). */
   const placeStage = (center: number) => {
@@ -457,15 +451,15 @@ async function buildScene(
   const posePack = (time: number, pose: OpeningPose | null) => {
     const calm = 1 - (pose?.center ?? 0);
     const shake = isWaiting && !pose ? Math.sin(time * 0.045) * 0.035 : 0;
-    tilt.lerp(pointer, 0.1);
+    floatStart ??= time;
+    const float = floatPose(time - floatStart);
+    const [nod, turn, roll] = float.rotation;
     pack.group.rotation.set(
-      calm * (tilt.y * POINTER_TILT.x + 0.03 * Math.sin(time * 0.0009)) +
-        (pose?.lean ?? 0),
-      calm * (tilt.x * POINTER_TILT.y + 0.16 * Math.sin(time * 0.0006)),
-      calm * 0.02 * Math.sin(time * 0.0008) + shake,
+      calm * nod + (pose?.lean ?? 0),
+      calm * turn,
+      calm * roll + shake,
     );
-    pack.group.position.y =
-      calm * 0.12 * Math.sin(time * 0.0011) + (pose?.packY ?? 0);
+    pack.group.position.y = calm * float.y + (pose?.packY ?? 0);
   };
 
   const sparkle = (pose: OpeningPose, current: Opening) => {
@@ -491,12 +485,11 @@ async function buildScene(
     beam.uniforms.intensity.value = pose.glow;
     lamp.intensity = pose.glow * 50;
     poseStrip(pack.strip, pose.stripMs);
-    renderer.domElement.style.opacity = `${pose.opacity}`;
     sparkle(pose, current);
     return pose;
   };
 
-  const draw = (time: number) => {
+  const frame = (time: number) => {
     const seconds = Math.min(0.05, (time - lastTime) / 1000);
     lastTime = time;
     const elapsed = opening ? performance.now() - opening.startedAt : 0;
@@ -513,12 +506,6 @@ async function buildScene(
     sparks.update(seconds);
     renderer.render(scene, camera);
     if (current && elapsed >= openingDuration(current.plan)) current.finish();
-  };
-
-  const frame = (time: number) => {
-    const isIdle = !opening && !isWaiting;
-    if (isIdle && time - lastTime < IDLE_FRAME_MS) return;
-    draw(time);
   };
 
   // Rien à dessiner quand le sachet a défilé hors de l'écran. Plusieurs
@@ -554,10 +541,7 @@ async function buildScene(
       camera.updateProjectionMatrix();
       sparks.uniforms.size.value = next.height * renderer.getPixelRatio() * 0.7;
       // Changer de taille efface le canvas : on redessine aussitôt.
-      draw(performance.now());
-    },
-    point: (x, y) => {
-      pointer.set(MathUtils.clamp(x, -1, 1), MathUtils.clamp(y, -1, 1));
+      frame(performance.now());
     },
     setWaiting: (next) => {
       isWaiting = next;

@@ -1,5 +1,5 @@
 import { RARITIES, type Rarity } from "@/domain";
-import { bestPull, bestPullLabel, PULL_EFFECTS } from "./best-pull";
+import { bestPull, bestPullLabel, PULL_EFFECTS, rarestLast } from "./best-pull";
 
 const pull = (...rarities: Rarity[]) =>
   rarities.map((rarity, index) => ({
@@ -22,6 +22,19 @@ describe("bestPull", () => {
         special: { id: "equipe-de-france", isNew: true },
       }),
     ).toBe("special");
+  });
+});
+
+describe("rarestLast", () => {
+  it("garde la plus rare pour la fin, sans toucher au tirage", () => {
+    const cards = pull("epic", "common", "rare", "common");
+    expect(rarestLast(cards).map(({ clubId }) => clubId)).toEqual([
+      "club-1",
+      "club-3",
+      "club-2",
+      "club-0",
+    ]);
+    expect(cards[0].rarity).toBe("epic");
   });
 });
 

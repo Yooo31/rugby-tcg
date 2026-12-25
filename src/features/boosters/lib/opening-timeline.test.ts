@@ -12,7 +12,6 @@ describe("openingPose", () => {
       packY: -0,
       rise: [0, 0, 0, 0, 0],
       gather: 0,
-      opacity: 1,
     });
   });
 
@@ -23,7 +22,6 @@ describe("openingPose", () => {
       tear: 1,
       rise: [1, 1, 1, 1, 1],
       gather: 1,
-      opacity: 0,
     });
     expect(pose.glow).toBeCloseTo(0);
     expect(pose.packY).toBeLessThan(-20);

@@ -14,7 +14,6 @@ const RISE_LENGTH = 1050;
 const RISE_STAGGER = 75;
 const SINK_LENGTH = 1250;
 const GATHER_LENGTH = 600;
-const FADE_LENGTH = 220;
 const CENTER_LENGTH = 450;
 
 /** Distances, en centimètres du sachet. */
@@ -44,7 +43,6 @@ export interface OpeningPose {
   readonly rise: readonly number[];
   /** Cartes rassemblées au centre de l'écran (0 à 1). */
   readonly gather: number;
-  readonly opacity: number;
 }
 
 function ease(start: number, length: number, elapsed: number): number {
@@ -86,6 +84,5 @@ export function openingPose(elapsed: number, plan: OpeningPlan): OpeningPose {
       ease(marks.rise + index * RISE_STAGGER, RISE_LENGTH, elapsed),
     ),
     gather: fall,
-    opacity: 1 - ease(marks.end - FADE_LENGTH, FADE_LENGTH, elapsed),
   };
 }

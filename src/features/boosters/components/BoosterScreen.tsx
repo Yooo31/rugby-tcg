@@ -12,6 +12,7 @@ import { BoosterStage } from "./BoosterStage";
 import { BoosterSummary } from "./BoosterSummary";
 import { BoosterOffers } from "./BoosterOffers";
 import { BoosterPips } from "./BoosterPips";
+import { rarestLast } from "../lib/best-pull";
 import type { PackVariant } from "../lib/pack-variant";
 import { RegionalBoosterPanel } from "./RegionalBoosterPanel";
 import { NextBoosterCountdown } from "./NextBoosterCountdown";
@@ -43,7 +44,8 @@ function BoosterFlow({ game }: { readonly game: ReadyGame }) {
     setHasFailed(false);
     setPhase({ step: "opening", variant, opened: null });
     try {
-      const opened = await openWith();
+      const booster = await openWith();
+      const opened = { ...booster, cards: rarestLast(booster.cards) };
       setPhase({ step: "opening", variant, opened });
     } catch {
       setHasFailed(true);

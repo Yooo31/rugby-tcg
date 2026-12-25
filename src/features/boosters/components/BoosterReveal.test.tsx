@@ -9,6 +9,15 @@ const cards = [
   { clubId: "pau", rarity: "rare", isNewClub: true, isNewCard: true },
 ] as const;
 
+/** Retourne la carte du dessus et attend sa face. */
+async function turnCard(
+  user: ReturnType<typeof userEvent.setup>,
+  next: "Carte suivante" | "Voir le résumé",
+) {
+  await user.click(screen.getByRole("button", { name: "Retourner la carte" }));
+  return screen.findByRole("button", { name: next }, { timeout: 4000 });
+}
+
 describe("BoosterReveal", () => {
   it("révèle la carte spéciale en dernier, après les clubs", async () => {
     const user = userEvent.setup();
@@ -24,11 +33,15 @@ describe("BoosterReveal", () => {
     expect(
       screen.getByRole("list", { name: "Carte 1 sur 2" }),
     ).toBeInTheDocument();
+    // De dos, rien ne trahit la carte.
+    expect(screen.queryByRole("article")).not.toBeInTheDocument();
+    const next = await turnCard(user, "Carte suivante");
     expect(
       screen.getByRole("article", { name: /Section Paloise.*carte rare/ }),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Carte suivante" }));
+    await user.click(next);
+    const summary = await turnCard(user, "Voir le résumé");
     expect(
       await screen.findByRole("article", {
         name: "Équipe de France, carte spéciale",
@@ -37,7 +50,7 @@ describe("BoosterReveal", () => {
     expect(screen.getByText("Carte spéciale !")).toBeInTheDocument();
     expect(screen.getByText(/cent mille/)).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Voir le résumé" }));
+    await user.click(summary);
     expect(onDone).toHaveBeenCalled();
   });
 
@@ -51,21 +64,34 @@ describe("BoosterReveal", () => {
         onDone={vi.fn()}
       />,
     );
-    await user.click(screen.getByRole("button", { name: "Carte suivante" }));
+    await user.click(await turnCard(user, "Carte suivante"));
+    await turnCard(user, "Voir le résumé");
     expect(
       await screen.findByText(/un exemplaire de plus/),
     ).toBeInTheDocument();
   });
 
-  it("s'en tient aux clubs sans carte spéciale", () => {
+  it("ignore un double toucher pendant que la carte se retourne", async () => {
+    const user = userEvent.setup();
+    const onDone = vi.fn();
+    render(
+      <BoosterReveal cards={cards} clubsById={clubsById} onDone={onDone} />,
+    );
+    await user.dblClick(
+      screen.getByRole("button", { name: "Retourner la carte" }),
+    );
+    expect(onDone).not.toHaveBeenCalled();
+    await screen.findByRole("button", { name: "Voir le résumé" });
+  });
+
+  it("s'en tient aux clubs sans carte spéciale", async () => {
+    const user = userEvent.setup();
     render(
       <BoosterReveal cards={cards} clubsById={clubsById} onDone={vi.fn()} />,
     );
     expect(
       screen.getByRole("list", { name: "Carte 1 sur 1" }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Voir le résumé" }),
-    ).toBeInTheDocument();
+    await turnCard(user, "Voir le résumé");
   });
 });

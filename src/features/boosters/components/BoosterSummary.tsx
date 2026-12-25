@@ -4,7 +4,12 @@ import { motion } from "motion/react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import type { Club, PulledCard, PulledSpecialCard } from "@/domain";
 import { ClubCard, SpecialCard } from "@/features/cards";
+import { bestPull } from "../lib/best-pull";
 import { PulledCardBadge } from "./PulledCardBadge";
+import { RevealHalo } from "./RevealHalo";
+
+/** Lumière du résumé : présente, sans gêner la lecture. */
+const SUMMARY_GLOW = 0.45;
 
 interface BoosterSummaryProps {
   readonly cards: readonly PulledCard[];
@@ -43,7 +48,14 @@ export function BoosterSummary({
   const newClubs = cards.filter((card) => card.isNewClub).length;
 
   return (
-    <div className="flex flex-col items-center gap-6 sm:gap-8">
+    <div className="relative flex flex-col items-center gap-6 sm:gap-8">
+      {/* Fixe : la lumière ne crée jamais de défilement. */}
+      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <RevealHalo
+          pull={bestPull({ cards, special })}
+          strength={SUMMARY_GLOW}
+        />
+      </div>
       <div className="text-center">
         <h2 className="text-4xl font-extrabold">Essai transformé</h2>
         <p className="text-chalk-muted mt-2 text-sm">
@@ -68,11 +80,16 @@ export function BoosterSummary({
             <motion.li
               key={`${card.clubId}:${card.rarity}`}
               className="flex w-[calc(33.333%-0.5rem)] max-w-36 flex-col items-center gap-2 sm:w-36"
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
+              // Les cartes envolées reviennent ; la dernière quitte le centre.
+              initial={
+                index === cards.length - 1
+                  ? { scale: 1.7 }
+                  : { x: "-110vw", rotate: -20 }
+              }
+              animate={{ x: 0, rotate: 0, scale: 1 }}
               transition={{
                 delay: index * 0.07,
-                duration: 0.4,
+                duration: 0.6,
                 ease: "easeOut",
               }}
             >

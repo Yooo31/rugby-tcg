@@ -1,0 +1,62 @@
+/*
+ * Lumière derrière une carte révélée : un halo et deux couronnes de rayons qui
+ * tournent en sens inverse. `--glow` : couleur de la rareté.
+ */
+@layer components {
+  .halo {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 170vmax;
+    aspect-ratio: 1;
+    margin: -85vmax 0 0 -85vmax;
+    pointer-events: none;
+  }
+
+  .glow,
+  .rays,
+  .raysBack {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+
+  .glow {
+    background: radial-gradient(
+      circle,
+      color-mix(in oklab, var(--glow) 90%, transparent) 0%,
+      color-mix(in oklab, var(--glow) 45%, transparent) 12%,
+      color-mix(in oklab, var(--glow) 14%, transparent) 24%,
+      transparent 38%
+    );
+  }
+
+  .rays,
+  .raysBack {
+    mask-image: radial-gradient(circle, #000 8%, #0006 22%, transparent 42%);
+  }
+
+  .rays {
+    background: repeating-conic-gradient(
+      transparent 0deg 4deg,
+      var(--glow) 9deg,
+      transparent 14deg 24deg
+    );
+    animation: turn 70s linear infinite;
+  }
+
+  .raysBack {
+    background: repeating-conic-gradient(
+      transparent 0deg 10deg,
+      color-mix(in oklab, var(--glow) 60%, #fff) 14deg,
+      transparent 18deg 40deg
+    );
+    animation: turn 90s linear infinite reverse;
+  }
+
+  @keyframes turn {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+}
