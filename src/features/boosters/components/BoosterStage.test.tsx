@@ -192,6 +192,28 @@ describe("BoosterStage", () => {
     expect(scenes[0].dispose).toHaveBeenCalled();
   });
 
+  it("s'en tient à l'image quand la carte graphique est perdue sans cesse", async () => {
+    pretend3D();
+    const scenes: ReturnType<typeof fakeScene>[] = [];
+    createPackScene.mockImplementation(async () => {
+      scenes.push(fakeScene());
+      return scenes.at(-1);
+    });
+    const { onDone, update } = renderStage();
+    // Trois reprises, puis on renonce à la quatrième perte.
+    for (let loss = 0; loss < 4; loss += 1) {
+      await waitFor(() => expect(scenes[loss]?.canvas.isConnected).toBe(true));
+      act(createPackScene.mock.calls[loss][2] as () => void);
+    }
+    await waitFor(() => expect(scenes[3].canvas.isConnected).toBe(false));
+    update({ isOpening: true, opened });
+    await waitFor(() => expect(onDone).toHaveBeenCalledOnce(), {
+      timeout: 2000,
+    });
+    expect(scenes).toHaveLength(4);
+    expect(scenes[3].open).not.toHaveBeenCalled();
+  });
+
   it("abandonne l'ouverture si le joueur quitte l'écran avant qu'elle commence", async () => {
     pretend3D();
     const scene = fakeScene();

@@ -56,7 +56,10 @@ export function usePackScene(
       setIsReady(false);
       recoveries.current += 1;
       if (recoveries.current <= MAX_RECOVERIES)
-        setGeneration((count) => count + 1);
+        return setGeneration((count) => count + 1);
+      // On renonce : la scène morte ne doit plus servir à rien.
+      sceneRef.current = Promise.resolve(null);
+      void pending.then((scene) => scene?.canvas.remove());
     });
     sceneRef.current = pending;
     void pending.then((scene) => {
