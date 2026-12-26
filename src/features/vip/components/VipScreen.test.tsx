@@ -93,7 +93,7 @@ describe("VipBoosterCard", () => {
     );
     expect(screen.getByRole("link", { name: "Ouvrir" })).toHaveAttribute(
       "href",
-      "/boosters",
+      "/",
     );
     rerender(
       <VipBoosterCard

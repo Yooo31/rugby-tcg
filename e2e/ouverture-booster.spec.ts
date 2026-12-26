@@ -3,11 +3,7 @@ import { signUp, uniquePlayer } from "./helpers";
 
 const CARDS = 5;
 
-/** Bouton principal du plein écran : le même du début à la fin. */
-const mainButton = (page: Page) =>
-  page.getByRole("dialog").getByRole("button", {
-    name: /Retourner|Carte suivante|résumé|Ouvrir un autre/,
-  });
+const dialog = (page: Page) => page.getByRole("dialog");
 
 test("l'ouverture se joue d'un seul bouton, qui ne bouge jamais", async ({
   page,
@@ -15,35 +11,40 @@ test("l'ouverture se joue d'un seul bouton, qui ne bouge jamais", async ({
   // Inscription, scène 3D sans carte graphique, puis cinq cartes.
   test.slow();
   await signUp(page, uniquePlayer("Ouvreur"));
-  await page.goto("/boosters");
   await page.getByRole("button", { name: "Ouvrir le booster" }).click();
 
-  const button = mainButton(page);
+  const button = dialog(page).getByRole("button", {
+    name: /Retourner la carte|Carte suivante|Voir le résumé/,
+  });
   await expect(button).toHaveText("Retourner la carte", { timeout: 30_000 });
   const place = await button.boundingBox();
+  await button.click();
 
   for (let card = 1; card <= CARDS; card += 1) {
-    await expect(
-      page.getByRole("list", { name: `Carte ${card} sur ${CARDS}` }),
-    ).toBeVisible();
-    await button.click();
+    // Une seule carte est lisible : celle qui vient de se retourner.
+    await expect(dialog(page).getByRole("article")).toHaveCount(1);
     await expect(button).toHaveText(
       card === CARDS ? "Voir le résumé" : "Carte suivante",
     );
-    // Une seule carte est lisible : celle qu'on vient de retourner.
-    await expect(page.getByRole("dialog").getByRole("article")).toHaveCount(1);
     expect(await button.boundingBox()).toEqual(place);
-    await button.click();
+    const next =
+      card === CARDS
+        ? page.getByRole("dialog", { name: "Résumé du booster" })
+        : page.getByRole("list", { name: `Carte ${card + 1} sur ${CARDS}` });
+    // Un toucher pendant le retournement est ignoré : on insiste.
+    await expect(async () => {
+      await button.click({ timeout: 1000 });
+      await expect(next).toBeVisible({ timeout: 500 });
+    }).toPass();
   }
 
-  await expect(
-    page.getByRole("heading", { name: "Essai transformé" }),
-  ).toBeVisible();
-  await expect(button).toHaveText(/Ouvrir un autre \(2\)/);
-  expect(await button.boundingBox()).toEqual(place);
+  const again = dialog(page).getByRole("button", {
+    name: "Encore un booster (2)",
+  });
+  expect(await again.boundingBox()).toEqual(place);
 
   // Aucune carte du résumé n'est cachée par le bouton, ni hors de l'écran.
-  const cards = page.getByRole("dialog").getByRole("listitem");
+  const cards = dialog(page).getByRole("listitem");
   await expect(cards).toHaveCount(CARDS);
   const { width } = page.viewportSize()!;
   await expect(async () => {
@@ -55,4 +56,28 @@ test("l'ouverture se joue d'un seul bouton, qui ne bouge jamais", async ({
       expect(box.x + box.width).toBeLessThanOrEqual(width);
     }
   }).toPass();
+});
+
+test("l'écran Boosters tient sans défiler, et change de sachet", async ({
+  page,
+}) => {
+  await signUp(page, uniquePlayer("Glisseur"));
+  await expect(
+    page.getByRole("heading", { name: "3 boosters à ouvrir" }),
+  ).toBeVisible();
+  for (const height of [600, 844]) {
+    await page.setViewportSize({ width: 360, height });
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollHeight - window.innerHeight,
+    );
+    expect(overflow).toBeLessThanOrEqual(0);
+    await expect(
+      page.getByRole("button", { name: "Ouvrir le booster" }),
+    ).toBeInViewport({ ratio: 1 });
+  }
+  await page.getByRole("button", { name: "Booster général" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(
+    page.getByRole("link", { name: "Voir le pass VIP" }),
+  ).toBeVisible();
 });

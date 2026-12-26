@@ -1,0 +1,111 @@
+/*
+ * Le classeur : une couverture, des anneaux, des pages de papier crème que l'on
+ * tourne autour de leur bord gauche. Seule la page ouverte se manipule.
+ */
+@layer components {
+  /* Table en bois, sous le classeur. */
+  .table {
+    background:
+      linear-gradient(
+        color-mix(in oklab, var(--color-night) 35%, transparent),
+        transparent 22%
+      ),
+      repeating-linear-gradient(
+        90deg,
+        var(--color-wood) 0 3px,
+        color-mix(in oklab, var(--color-wood) 90%, var(--color-wood-dark)) 3px
+          11px,
+        color-mix(in oklab, var(--color-wood) 92%, var(--color-wood-light)) 11px
+          24px
+      );
+  }
+
+  .cover {
+    perspective: 1600px;
+    touch-action: none;
+  }
+
+  .leaf {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    /* À gauche, la place des anneaux. */
+    padding: 0.625rem 0.5rem 0.875rem 1.375rem;
+    border-radius: 3px 11px 11px 3px;
+    background: linear-gradient(
+      90deg,
+      var(--color-paper-line),
+      var(--color-paper) 8%
+    );
+    container-type: size;
+    transform-origin: 0 50%;
+    backface-visibility: hidden;
+    transition:
+      transform var(--duration-page-turn) var(--ease-page-turn),
+      visibility 0s;
+  }
+
+  .leaf[data-place="turned"] {
+    transform: rotateY(-105deg);
+    visibility: hidden;
+    /* Elle ne disparaît qu'une fois tournée. */
+    transition-delay: 0s, var(--duration-page-turn);
+  }
+
+  /* Pages cachées : leurs cartes légendaires ne s'animent pas pour rien. */
+  .leaf:not([data-place="open"]) {
+    --card-play: paused;
+  }
+
+  /*
+   * Trois rangées de cartes 5:7 : la page prend la largeur, ou la hauteur si
+   * elle manque. La hauteur est réservée même à moitié pleine.
+   */
+  .grid {
+    --gap-x: 0.5625rem;
+    --gap-y: 1rem;
+    --width: min(
+      100cqw,
+      calc((100cqh - 2 * var(--gap-y)) * 5 / 7 + 2 * var(--gap-x))
+    );
+
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-content: start;
+    gap: var(--gap-y) var(--gap-x);
+    width: var(--width);
+    height: calc((var(--width) - 2 * var(--gap-x)) * 7 / 5 + 2 * var(--gap-y));
+  }
+
+  .rings {
+    position: absolute;
+    z-index: 30;
+    top: 0;
+    bottom: 0;
+    left: -0.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    pointer-events: none;
+  }
+
+  .rings > i {
+    width: 1.6875rem;
+    height: 0.875rem;
+    border-radius: 0.5rem;
+    background: linear-gradient(
+      var(--color-chalk),
+      var(--color-chalk-faint) 45%,
+      var(--color-chalk) 60%,
+      var(--color-chalk-faint)
+    );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .leaf,
+    .leaf[data-place="turned"] {
+      transition: none;
+    }
+  }
+}

@@ -1,10 +1,12 @@
 "use client";
 
-import { Lock } from "lucide-react";
+import { Check, Lock } from "lucide-react";
+import { useLayoutEffect, useRef } from "react";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { AsyncButton } from "@/components/ui/async-button";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
+import { PaperSection } from "@/components/ui/paper-section";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { gainText, RewardLabel } from "@/components/ui/reward";
 import {
@@ -14,7 +16,6 @@ import {
   SEASON_XP_PER_TIER,
   type Reward,
   type RewardStatus,
-  type Promotion,
   type SeasonProgress,
 } from "@/domain";
 import { GameGate, type ReadyGame } from "@/features/game";
@@ -35,30 +36,109 @@ function Season({ game }: { readonly game: ReadyGame }) {
   const progress = game.season;
   if (!progress) {
     return (
-      <div className="flex flex-col gap-6">
-        <ScreenHeader eyebrow="Passe de saison" title="Hors saison" />
+      <div className="mx-auto flex max-w-lg flex-col gap-4">
+        <ScreenHeader title="Hors saison" back="/club" />
         <EmptyState
           title="Pas de saison en cours"
-          description="La prochaine saison sera annoncée sur l'accueil. En attendant, les missions du jour continuent."
-          action={<ButtonLink href="/missions">Missions du jour</ButtonLink>}
+          description="La prochaine saison s'affichera dans Mon club. En attendant, les missions du jour continuent."
+          action={<ButtonLink href="/">Mes boosters</ButtonLink>}
         />
       </div>
     );
   }
   return (
-    <div className="flex flex-col gap-6">
-      <ScreenHeader eyebrow="Passe de saison" title={progress.season.title} />
-      <SeasonSummary progress={progress} promotion={game.promotion} />
-      <ol aria-label="Paliers de la saison" className="flex flex-col gap-2">
-        {progress.tiers.map((entry) => (
+    <div className="mx-auto flex max-w-2xl flex-col gap-4">
+      <ScreenHeader title={progress.season.title} back="/club" />
+      <SeasonSummary progress={progress} />
+      <SeasonTrackRow game={game} progress={progress} />
+      {progress.hasPremium ? null : (
+        <PaperSection title="Voie payante">
+          <p className="text-sm text-pretty">
+            La voie payante ajoute ses récompenses à chaque palier, y compris
+            ceux déjà atteints. Achat unique, pour toute la saison.
+          </p>
+          <CheckoutButton
+            product={{ kind: "season-pass", id: progress.season.id }}
+            promotion={game.promotion}
+            variant="primary"
+          />
+        </PaperSection>
+      )}
+    </div>
+  );
+}
+
+function SeasonSummary({ progress }: { readonly progress: SeasonProgress }) {
+  const isMaxed = progress.tier >= SEASON_TIERS;
+  const intoTier = progress.xp - progress.tier * SEASON_XP_PER_TIER;
+  return (
+    <PaperSection
+      title={`Palier ${progress.tier} / ${SEASON_TIERS}`}
+      aside={`jusqu'au ${DATE_FORMAT.format(new Date(progress.season.endsAt - 1))}`}
+    >
+      <ProgressBar
+        ratio={isMaxed ? 1 : intoTier / SEASON_XP_PER_TIER}
+        complete={isMaxed}
+        label={`Avancement vers le palier ${Math.min(progress.tier + 1, SEASON_TIERS)}`}
+        onPaper
+        className="h-3"
+      />
+      <p className="text-sm text-pretty">
+        {isMaxed
+          ? "Dernier palier atteint, bravo !"
+          : `${progress.xpToNextTier} points avant le palier suivant.`}{" "}
+        <span className="text-ink-muted">
+          Un booster ouvert rapporte {SEASON_XP_PER_BOOSTER} points, une mission
+          récupérée {SEASON_XP_PER_MISSION}.
+        </span>
+      </p>
+    </PaperSection>
+  );
+}
+
+/** Les trente paliers, de gauche à droite, ouverts sur le palier courant. */
+function SeasonTrackRow({
+  game,
+  progress,
+}: {
+  readonly game: ReadyGame;
+  readonly progress: SeasonProgress;
+}) {
+  const trackRef = useRef<HTMLOListElement>(null);
+  // Une fois, à l'arrivée : récupérer un palier ne déplace pas la rangée.
+  useLayoutEffect(() => {
+    const track = trackRef.current;
+    const current = track?.querySelector<HTMLElement>("[aria-current]");
+    if (!track || !current) return;
+    track.scrollLeft =
+      current.offsetLeft - (track.clientWidth - current.offsetWidth) / 2;
+  }, []);
+
+  return (
+    <ol
+      ref={trackRef}
+      aria-label="Paliers de la saison"
+      // Au clavier, les flèches font glisser la rangée.
+      tabIndex={0}
+      // `relative` : la place d'un palier se mesure depuis la rangée. À la
+      // souris, il faut une barre de défilement.
+      className="relative -mx-4 flex gap-2 overflow-x-auto overscroll-x-contain px-4 max-md:scrollbar-none sm:mx-0 sm:rounded-2xl md:pb-2"
+    >
+      {progress.tiers.map((entry) => {
+        const isReached = entry.tier <= progress.tier;
+        return (
           <li
             key={entry.tier}
-            className={cn(
-              "panel grid grid-cols-[3rem_1fr_1fr] items-start gap-3 p-3",
-              entry.tier > progress.tier && "opacity-70",
-            )}
+            aria-current={entry.tier === progress.tier ? "step" : undefined}
+            className="flex w-28 shrink-0 flex-col gap-1.5"
           >
-            <span className="font-display self-center text-center text-2xl font-bold tabular-nums">
+            <span
+              className={cn(
+                "font-display rounded-xl py-0.5 text-center text-xl font-bold tabular-nums",
+                isReached ? "bg-pitch text-night" : "bg-turf",
+              )}
+            >
+              <span className="sr-only">Palier </span>
               {entry.tier}
             </span>
             <TrackCell
@@ -66,6 +146,7 @@ function Season({ game }: { readonly game: ReadyGame }) {
               reward={entry.free.reward}
               status={entry.free.status}
               onClaim={() => game.claimSeasonTier(entry.tier, "free")}
+              className="bg-paper text-ink"
             />
             <TrackCell
               label="Payant"
@@ -73,64 +154,12 @@ function Season({ game }: { readonly game: ReadyGame }) {
               status={entry.premium.status}
               locked={!progress.hasPremium}
               onClaim={() => game.claimSeasonTier(entry.tier, "premium")}
+              className="bg-night text-gold-light"
             />
           </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
-function SeasonSummary({
-  progress,
-  promotion,
-}: {
-  readonly progress: SeasonProgress;
-  readonly promotion: Promotion | null;
-}) {
-  const isMaxed = progress.tier >= SEASON_TIERS;
-  const intoTier = progress.xp - progress.tier * SEASON_XP_PER_TIER;
-  return (
-    <section
-      aria-labelledby="avancement"
-      className="panel flex flex-col gap-3 p-4"
-    >
-      <div className="flex items-baseline justify-between gap-3">
-        <h2 id="avancement" className="text-2xl font-bold">
-          Palier {progress.tier} / {SEASON_TIERS}
-        </h2>
-        <p className="text-chalk-muted text-sm">
-          jusqu&apos;au{" "}
-          {DATE_FORMAT.format(new Date(progress.season.endsAt - 1))}
-        </p>
-      </div>
-      <ProgressBar
-        ratio={isMaxed ? 1 : intoTier / SEASON_XP_PER_TIER}
-        complete={isMaxed}
-        label={`Avancement vers le palier ${Math.min(progress.tier + 1, SEASON_TIERS)}`}
-      />
-      <p className="text-chalk-muted text-sm text-pretty">
-        {isMaxed
-          ? "Dernier palier atteint, bravo !"
-          : `${progress.xpToNextTier} points avant le palier suivant.`}{" "}
-        Un booster ouvert rapporte {SEASON_XP_PER_BOOSTER} points, une mission
-        récupérée {SEASON_XP_PER_MISSION}.
-      </p>
-      {progress.hasPremium ? null : (
-        <div className="flex flex-col gap-2">
-          <p className="text-chalk-muted text-sm text-pretty">
-            La voie payante ajoute ses récompenses à chaque palier, y compris
-            ceux déjà atteints. Achat unique, pour toute la saison.
-          </p>
-          <CheckoutButton
-            product={{ kind: "season-pass", id: progress.season.id }}
-            promotion={promotion}
-            variant="primary"
-            className="sm:w-auto sm:self-start"
-          />
-        </div>
-      )}
-    </section>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -140,31 +169,45 @@ function TrackCell({
   status,
   locked = false,
   onClaim,
+  className,
 }: {
   readonly label: string;
   readonly reward: Reward;
   readonly status: RewardStatus;
   readonly locked?: boolean;
   readonly onClaim: () => Promise<void>;
+  readonly className: string;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <span className="eyebrow flex items-center gap-1">
+    <div
+      className={cn(
+        "flex h-32 flex-col items-center gap-1 rounded-2xl p-2 text-center",
+        className,
+      )}
+    >
+      <span className="flex items-center gap-1 text-xs font-semibold">
         {locked ? <Lock aria-hidden className="size-3" /> : null}
         {label}
       </span>
-      <RewardLabel reward={reward} className="text-base" />
+      <RewardLabel
+        reward={reward}
+        className="my-auto flex-col gap-0 text-xl leading-tight text-current"
+      />
       {status === "claimable" ? (
         <AsyncButton
           onAction={onClaim}
+          pendingLabel="…"
           doneMessage={`Récupéré : ${gainText(reward)}`}
-          className="min-h-11 px-3 text-sm"
+          className="min-h-11 w-full px-1 text-base"
           aria-label={`Récupérer la récompense ${label.toLowerCase()}`}
         >
           Récupérer
         </AsyncButton>
       ) : status === "claimed" ? (
-        <span className="text-pitch text-sm">Récupérée</span>
+        <span className="flex items-center gap-1 text-sm font-semibold">
+          <Check aria-hidden className="size-4" />
+          Récupérée
+        </span>
       ) : null}
     </div>
   );

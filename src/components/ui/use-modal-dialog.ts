@@ -12,14 +12,19 @@ export function useModalDialog(isOpen: boolean, onClose: () => void) {
 
   useEffect(() => {
     const dialog = ref.current;
-    if (!dialog) return;
-    if (isOpen && !dialog.open) dialog.showModal();
-    if (!isOpen && dialog.open) dialog.close();
+    if (!dialog || !isOpen) return;
+    if (!dialog.open) dialog.showModal();
+    // Aussi quand Next.js met l'écran de côté (`<Activity>`) : une fenêtre
+    // cachée mais restée modale rendrait la page suivante inerte.
+    return () => dialog.close();
   }, [isOpen]);
 
   return {
     ref,
-    onClose,
+    onClose: () => {
+      // « close » arrive en différé : la fenêtre a pu être rouverte entre-temps.
+      if (!ref.current?.open) onClose();
+    },
     onClick: (event: MouseEvent<HTMLDialogElement>) => {
       // Un clic sur le fond (le <dialog> lui-même) ferme la fenêtre.
       if (event.target === event.currentTarget) onClose();

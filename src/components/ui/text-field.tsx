@@ -31,8 +31,9 @@ export function TextField({
         aria-describedby={message ? messageId : undefined}
         className={cn(
           "border-line-strong bg-night text-chalk placeholder:text-chalk-faint rounded-control min-h-12 border px-4 text-base transition",
-          "focus-visible:border-pitch focus-visible:outline-none",
-          error && "border-danger",
+          "on-paper:border-ink-muted on-paper:bg-paper-tile on-paper:text-ink",
+          "focus-visible:border-pitch on-paper:focus-visible:border-turf on-paper:focus-visible:ring-2 on-paper:focus-visible:ring-turf focus-visible:outline-none",
+          error && "border-danger on-paper:border-danger-ink",
           className,
         )}
         {...props}
@@ -40,7 +41,12 @@ export function TextField({
       {message ? (
         <p
           id={messageId}
-          className={cn("text-sm", error ? "text-danger" : "text-chalk-muted")}
+          className={cn(
+            "text-sm",
+            error
+              ? "text-danger on-paper:text-danger-ink"
+              : "text-chalk-muted on-paper:text-ink-muted",
+          )}
         >
           {message}
         </p>

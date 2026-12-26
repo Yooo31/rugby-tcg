@@ -9,7 +9,7 @@ description: Vérifier qu'un changement de Rugby TCG est prêt à être livré. 
 2. `pnpm test:db` si `prisma/`, `src/data/server` ou une requête SQL a changé (Docker requis).
 3. `pnpm e2e` si un parcours, une page ou l'authentification a changé (pile Supabase locale : voir `docs/exploitation.md`).
 4. Pour tout changement visible, lancer `pnpm dev` et parcourir dans un navigateur, en 390 px puis en grand écran :
-   - accueil → ouvrir un booster → révélation → résumé → collection → un album ;
+   - ouvrir un booster → révélation → résumé → classeur → un album ;
    - recharger : les cartes sont toujours là ;
    - pas de défilement horizontal, pas d'erreur dans la console ;
    - « réduire les animations » activé : rien ne bouge, tout reste utilisable.

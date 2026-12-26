@@ -26,6 +26,7 @@ import {
   type Object3D,
   type Texture,
 } from "three";
+import { createFrameBudget } from "./frame-budget";
 import { floatPose } from "./idle-float";
 import {
   openingDuration,
@@ -110,6 +111,8 @@ export interface PackScene {
   readonly resize: (rect: StageRect) => void;
   /** Le sachet frémit en attendant la réponse du serveur. */
   readonly setWaiting: (isWaiting: boolean) => void;
+  /** Ne dessine plus rien : sachet couvert, écran quitté, cartes sorties. */
+  readonly setPaused: (isPaused: boolean) => void;
   readonly setVariant: (variant: PackVariant) => Promise<void>;
   /** Joue l'ouverture ; la promesse se tient quand les cartes sont sorties. */
   readonly open: (options: OpeningOptions) => Promise<void>;
@@ -441,6 +444,11 @@ async function buildScene(
   };
   let opening: Opening | null = null;
   let isWaiting = false;
+  let isPaused = false;
+  /** Appareil trop lent pour flotter : une image fixe, et l'écran reste vif. */
+  let isStill = false;
+  const budget = createFrameBudget();
+  let isVisible = false;
   /** Sachet arrivé directement en plein écran, sans quitter la page. */
   let isCentered = false;
   let arrivedAt = -ARRIVAL_MS;
@@ -549,10 +557,22 @@ async function buildScene(
   // Rien à dessiner quand le sachet a défilé hors de l'écran. Plusieurs
   // passages peuvent arriver ensemble : seul le dernier compte.
   const visibility = new IntersectionObserver((entries) => {
-    const isVisible = entries.at(-1)?.isIntersecting ?? true;
-    const isPlaying = opening !== null && !opening.isOver;
-    renderer.setAnimationLoop(isVisible || isPlaying ? frame : null);
+    isVisible = entries.at(-1)?.isIntersecting ?? true;
+    runLoop();
   });
+  /** Dessine une image et surveille le rythme du flottement seul. */
+  const idle = (time: number) => {
+    frame(time);
+    const isFloating = opening === null && !isCentered && !isWaiting;
+    if (!isFloating || isStill || !budget.isTooSlow(time)) return;
+    isStill = true;
+    runLoop();
+  };
+  const runLoop = () => {
+    const isPlaying = opening !== null && !opening.isOver;
+    const isNeeded = isPlaying || (isVisible && !isPaused && !isStill);
+    renderer.setAnimationLoop(isNeeded ? idle : null);
+  };
 
   await pack.setVariant(variant);
   // Prépare les cartes et la lumière d'avance : pas d'à-coup à l'ouverture.
@@ -585,7 +605,15 @@ async function buildScene(
     setWaiting: (next) => {
       isWaiting = next;
     },
-    setVariant: pack.setVariant,
+    setPaused: (next) => {
+      isPaused = next;
+      runLoop();
+    },
+    setVariant: async (next) => {
+      await pack.setVariant(next);
+      // Sachet immobile : rien d'autre ne le redessinerait avec son visuel.
+      if (isStill) idle(performance.now());
+    },
     open: ({ color, cards: count, suspense }) => {
       beam.uniforms.color.value.setStyle(color, "");
       sparks.uniforms.color.value.setStyle(color, "");

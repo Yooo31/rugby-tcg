@@ -1,19 +1,18 @@
 "use client";
 
-import { X } from "lucide-react";
 import { motion } from "motion/react";
 import { useRef, useState, type ReactNode } from "react";
-import { ButtonLink } from "@/components/ui/button";
-import type { Club, PulledCard, PulledSpecialCard } from "@/domain";
+import { Button } from "@/components/ui/button";
+import {
+  DUPLICATES_PER_BOOSTER,
+  type Club,
+  type PulledCard,
+  type PulledSpecialCard,
+} from "@/domain";
 import { cn } from "@/lib/utils";
 import { dealDuration, useDealFrom } from "../hooks/useDealFrom";
 import { PULL_EFFECTS } from "../lib/best-pull";
-import {
-  CARD_PLACE,
-  OverlayActions,
-  QUIET_ACTION,
-  STILL_CARDS,
-} from "./BoosterOverlay";
+import { CARD_PLACE, OverlayActions, STILL_CARDS } from "./BoosterOverlay";
 import { FlipCard } from "./FlipCard";
 import { PulledCardBadge } from "./PulledCardBadge";
 import { CardFace, type RevealedCard } from "./RevealCard";
@@ -37,32 +36,44 @@ export function cascadeEnd(total: number, faceUp: number): number {
   return cascadeStart(total - 1, total, faceUp) + CASCADE_FLIP / 2;
 }
 
+const STORE_LABEL = "Ranger dans leur région";
+
 interface BoosterSummaryProps {
   readonly cards: readonly PulledCard[];
   readonly special?: PulledSpecialCard | null;
   readonly clubsById: ReadonlyMap<string, Club>;
   /** Cartes déjà retournées pendant la révélation, les premières. */
   readonly faceUp?: number;
-  readonly remaining: number;
-  readonly onOpenAnother: () => void;
-  /** Retour à l'écran des boosters (réserve, boutique). */
-  readonly onBack: () => void;
+  /** Bouton « Encore un » ; `null` quand ce booster n'est plus possible. */
+  readonly again: ReactNode;
+  readonly onAgain: () => void;
+  /** Range les cartes et quitte le plein écran. */
+  readonly onStore: () => void;
 }
 
-/** Phrase du résumé : nouveaux clubs, carte spéciale, ou doublons. */
+const plural = (count: number, mark = "s") => (count > 1 ? mark : "");
+
+/** Titre du résumé : ce que ce booster apporte à la collection. */
+function summaryTitle(cards: readonly PulledCard[]): string {
+  const clubs = cards.filter((card) => card.isNewClub).length;
+  if (clubs > 0)
+    return `${clubs} nouveau${plural(clubs, "x")} club${plural(clubs)}`;
+  const rarities = cards.filter((card) => card.isNewCard).length;
+  return rarities > 0
+    ? `${rarities} nouvelle${plural(rarities)} rareté${plural(rarities)}`
+    : "Que des doublons";
+}
+
+/** Phrase sous le titre : la carte spéciale, ou à quoi servent les doublons. */
 function summaryMessage(
-  newClubs: number,
+  cards: readonly PulledCard[],
   special: PulledSpecialCard | null,
-): string {
-  const clubs =
-    newClubs > 0
-      ? `${newClubs} nouveau${newClubs > 1 ? "x" : ""} club${newClubs > 1 ? "s" : ""} dans votre collection.`
-      : null;
+): string | null {
   if (special?.isNew)
-    return clubs
-      ? `${clubs} Et une carte spéciale, une chance sur cent mille !`
-      : "Une carte spéciale, une chance sur cent mille !";
-  return clubs ?? "Que des doublons cette fois : ils serviront bientôt.";
+    return "Et une carte spéciale, une chance sur cent mille !";
+  return cards.some((card) => card.isNewCard)
+    ? null
+    : `${DUPLICATES_PER_BOOSTER} doublons font un booster.`;
 }
 
 /** Toutes les cartes du booster d'un coup d'œil, dans `BoosterOverlay`. */
@@ -71,16 +82,16 @@ export function BoosterSummary({
   special = null,
   clubsById,
   faceUp = Infinity,
-  remaining,
-  onOpenAnother,
-  onBack,
+  again,
+  onAgain,
+  onStore,
 }: BoosterSummaryProps) {
   const pileRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
   /** Cartes en vol : leurs reflets animés attendent (`STILL_CARDS`). */
   const [isMoving, setIsMoving] = useState(true);
   useDealFrom(pileRef, listRef);
-  const newClubs = cards.filter((card) => card.isNewClub).length;
+  const message = summaryMessage(cards, special);
   const shown: RevealedCard[] = cards.flatMap((card) => {
     const club = clubsById.get(card.clubId);
     return club ? [{ pull: card.rarity, card, club }] : [];
@@ -94,27 +105,18 @@ export function BoosterSummary({
     <>
       <div ref={pileRef} aria-hidden className={cn(CARD_PLACE, "invisible")} />
 
-      <button
-        type="button"
-        onClick={onBack}
-        aria-label="Fermer et revenir aux boosters"
-        className="text-chalk-muted hover:text-chalk absolute top-[max(0.5rem,env(safe-area-inset-top))] right-2 z-30 grid size-11 place-items-center"
-      >
-        <X aria-hidden className="size-6" />
-      </button>
-
-      <div className="absolute inset-x-0 top-0 bottom-[calc(7rem+max(0.75rem,env(safe-area-inset-bottom)))] flex flex-col items-center justify-center gap-[2.5dvh] px-3 pt-[max(1.5rem,env(safe-area-inset-top))]">
+      <div className="absolute inset-x-0 top-0 bottom-[calc(7.75rem+max(0.75rem,env(safe-area-inset-bottom)))] flex flex-col items-center justify-center gap-[2.5dvh] px-3 pt-[max(1.5rem,env(safe-area-inset-top))]">
         <Settled
           at={settledAt}
           className="px-9 text-center"
           onShown={() => setIsMoving(false)}
         >
-          <h2 className="text-[min(1.9rem,5dvh)] font-extrabold sm:text-[min(2.25rem,8dvh)]">
-            Essai transformé
+          <h2 className="text-[min(1.9rem,5dvh)] font-extrabold normal-case sm:text-[min(2.25rem,8dvh)]">
+            {summaryTitle(cards)}
           </h2>
-          <p className="text-chalk-muted mt-1.5 text-sm text-balance">
-            {summaryMessage(newClubs, special)}
-          </p>
+          {message ? (
+            <p className="mt-1.5 text-sm text-balance">{message}</p>
+          ) : null}
         </Settled>
 
         <ul
@@ -143,22 +145,16 @@ export function BoosterSummary({
       </div>
 
       <OverlayActions
-        // Plus de booster : on retourne à la réserve, jamais d'impasse.
         isGuarded
-        label={
-          remaining > 0
-            ? `Ouvrir un autre (${remaining})`
-            : "Retour aux boosters"
-        }
-        onAction={remaining > 0 ? onOpenAnother : onBack}
+        label={again ?? STORE_LABEL}
+        onAction={again ? onAgain : onStore}
         secondary={
-          <ButtonLink
-            href="/collection"
-            variant="ghost"
-            className={QUIET_ACTION}
-          >
-            Ma collection
-          </ButtonLink>
+          // Aussi visible que « Encore un » : s'arrêter là est un choix normal.
+          again ? (
+            <Button variant="secondary" block onClick={onStore}>
+              {STORE_LABEL}
+            </Button>
+          ) : null
         }
       />
     </>

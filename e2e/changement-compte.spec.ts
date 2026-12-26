@@ -1,5 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { PASSWORD, signIn, signUp, uniquePlayer } from "./helpers";
+import {
+  claimFirstStreak,
+  gameTabs,
+  openAccount,
+  PASSWORD,
+  signIn,
+  signUp,
+  uniquePlayer,
+} from "./helpers";
 
 test("un second compte sur le même navigateur ne voit rien du premier", async ({
   page,
@@ -7,18 +15,14 @@ test("un second compte sur le même navigateur ne voit rien du premier", async (
   // Compte A : récupère la série (10 lingots) et ouvre un booster.
   const first = uniquePlayer("Premier");
   await signUp(page, first);
-  await page
-    .getByRole("region", { name: "Jour 1" })
-    .getByRole("button", { name: "Récupérer" })
-    .click();
+  await claimFirstStreak(page);
   await expect(
     page.getByRole("link", { name: "Boutique : 10 lingots" }),
   ).toBeVisible();
-  await page.goto("/boosters");
   await page.getByRole("button", { name: "Ouvrir le booster" }).click();
   await page.getByRole("button", { name: "Tout révéler" }).click();
   await expect(
-    page.getByRole("heading", { name: "Essai transformé" }),
+    page.getByRole("dialog", { name: "Résumé du booster" }),
   ).toBeVisible();
 
   // Déconnexion depuis le compte.
@@ -33,11 +37,9 @@ test("un second compte sur le même navigateur ne voit rien du premier", async (
     page.getByRole("link", { name: "Boutique : 0 lingots" }),
   ).toBeVisible();
   await expect(
-    page
-      .getByRole("region", { name: "Jour 1" })
-      .getByRole("button", { name: "Récupérer" }),
+    page.getByRole("button", { name: "Récompenses, 1 à récupérer" }),
   ).toBeVisible();
-  await page.goto("/collection");
+  await page.goto("/classeur");
   await expect(page.getByRole("button", { name: /, carte / })).toHaveCount(0);
   await page.goto("/compte");
   await expect(page.getByText(second.username)).toBeVisible();
@@ -57,10 +59,7 @@ test("se connecter à un compte existant après un autre ne montre que le sien",
   // Compte A joue sur ce navigateur.
   const first = uniquePlayer("Joueur");
   await signUp(page, first);
-  await page
-    .getByRole("region", { name: "Jour 1" })
-    .getByRole("button", { name: "Récupérer" })
-    .click();
+  await claimFirstStreak(page);
   await expect(
     page.getByRole("link", { name: "Boutique : 10 lingots" }),
   ).toBeVisible();
@@ -89,29 +88,27 @@ test("changer de compte sans recharger la page ne montre que le second", async (
 
   const first = uniquePlayer("Avec");
   await signUp(page, first);
-  await page
-    .getByRole("region", { name: "Jour 1" })
-    .getByRole("button", { name: "Récupérer" })
-    .click();
+  await claimFirstStreak(page);
   await expect(
     page.getByRole("link", { name: "Boutique : 10 lingots" }),
   ).toBeVisible();
 
   // Tout en navigation interne, comme un joueur : aucun rechargement.
-  await page.getByRole("link", { name: "Mon compte" }).click();
+  await openAccount(page);
   await page.getByRole("button", { name: "Se déconnecter" }).click();
   await expect(page.getByRole("heading", { name: "Connexion" })).toBeVisible();
   await page.getByLabel("Adresse e-mail").fill(second.email);
   await page.getByLabel("Mot de passe").fill(PASSWORD);
   await page.getByRole("button", { name: "Se connecter" }).click();
 
-  await expect(
-    page.getByRole("heading", { name: "Jour de match" }),
-  ).toBeVisible();
+  await expect(gameTabs(page)).toBeVisible();
   await expect(
     page.getByRole("link", { name: "Boutique : 0 lingots" }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Mon compte" }).click();
-  await expect(page.getByText(second.username)).toBeVisible();
+  await openAccount(page);
+  // Next.js garde l'écran Mon club, caché : on ne regarde que ce qui se voit.
+  await expect(
+    page.getByText(second.username).filter({ visible: true }),
+  ).toBeVisible();
   await expect(page.getByText(first.username)).toHaveCount(0);
 });

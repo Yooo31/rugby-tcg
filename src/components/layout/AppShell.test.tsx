@@ -1,9 +1,10 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState, type ComponentProps } from "react";
 import { AppShell } from "./AppShell";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/boosters" }));
+const pathname = vi.hoisted(() => ({ current: "/" }));
+vi.mock("next/navigation", () => ({ usePathname: () => pathname.current }));
 vi.mock("next/link", () => ({
   default: ({ href, onClick, children, ...props }: ComponentProps<"a">) => (
     <a
@@ -29,39 +30,70 @@ function Counter() {
   );
 }
 
-describe("AppShell", () => {
-  it("remet l'écran à zéro quand on touche l'onglet déjà ouvert", async () => {
-    const user = userEvent.setup();
-    render(
-      <AppShell>
-        <Counter />
-      </AppShell>,
-    );
-    await user.click(screen.getByRole("button", { name: "Compteur 0" }));
-    expect(
-      screen.getByRole("button", { name: "Compteur 1" }),
-    ).toBeInTheDocument();
+function renderAt(path: string, boosters = 0, newCards = 0) {
+  pathname.current = path;
+  render(
+    <AppShell boosters={boosters} newCards={newCards} hud={<p>Solde</p>}>
+      <Counter />
+    </AppShell>,
+  );
+}
 
-    // Onglet de la barre du bas (le dernier lien « Boosters » de la page).
-    const tabs = screen.getAllByRole("link", { name: "Boosters" });
-    await user.click(tabs[tabs.length - 1]);
+const tabs = () => within(screen.getByRole("navigation")).getAllByRole("link");
+
+describe("AppShell, onglets", () => {
+  it("en montre trois, Boosters au centre et à la racine", () => {
+    renderAt("/", 5);
+    expect(
+      tabs().map((tab) => [tab.textContent, tab.getAttribute("href")]),
+    ).toEqual([
+      ["Le Tour", "/tour"],
+      ["Boosters 5 à ouvrir", "/"],
+      ["Mon club", "/club"],
+    ]);
+  });
+
+  it.each([
+    ["/", "Boosters", "page"],
+    ["/tour", "Le Tour", "page"],
+    ["/club", "Mon club", "page"],
+    // Ce que l'on ouvre depuis Mon club en fait partie, sans être sa page.
+    ["/classement", "Mon club", "true"],
+    ["/compte/mot-de-passe", "Mon club", "true"],
+  ])("sur %s, annonce %s", (path, name, current) => {
+    renderAt(path);
+    const active = tabs().filter((tab) => tab.hasAttribute("aria-current"));
+    expect(active).toHaveLength(1);
+    expect(active[0]).toHaveAccessibleName(name);
+    expect(active[0]).toHaveAttribute("aria-current", current);
+  });
+
+  it("compte les nouvelles cartes sur Mon club", () => {
+    renderAt("/", 0, 3);
+    expect(tabs()[2]).toHaveAccessibleName("Mon club 3 nouvelles cartes");
+  });
+
+  it("laisse tout l'écran au classeur", () => {
+    renderAt("/classeur/france");
+    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+    expect(screen.queryByText("Solde")).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Compteur 0" }),
     ).toBeInTheDocument();
   });
+});
 
-  it("garde l'écran quand on touche un autre onglet", async () => {
+describe("AppShell, retour à l'onglet", () => {
+  it.each([
+    ["remet l'écran à zéro quand on touche l'onglet déjà ouvert", 1, 0],
+    ["garde l'écran quand on touche un autre onglet", 0, 1],
+  ])("%s", async (_title, tab, expected) => {
     const user = userEvent.setup();
-    render(
-      <AppShell>
-        <Counter />
-      </AppShell>,
-    );
+    renderAt("/");
     await user.click(screen.getByRole("button", { name: "Compteur 0" }));
-    const tabs = screen.getAllByRole("link", { name: "Missions" });
-    await user.click(tabs[tabs.length - 1]);
+    await user.click(tabs()[tab]!);
     expect(
-      screen.getByRole("button", { name: "Compteur 1" }),
+      screen.getByRole("button", { name: `Compteur ${expected}` }),
     ).toBeInTheDocument();
   });
 });

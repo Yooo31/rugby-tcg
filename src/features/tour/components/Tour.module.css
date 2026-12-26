@@ -1,0 +1,266 @@
+/*
+ * Le Tour : la France est la pelouse, au milieu du stade. Aucun filtre SVG, et
+ * aucune transition dans le dessin : seul le zoom s'anime, en `transform`.
+ */
+@layer components {
+  /* Du centre au bord : pelouse éclairée, puis tribunes qui apparaissent. */
+  .stadium {
+    background: var(--color-turf-deep);
+  }
+
+  .crowd {
+    opacity: 0.75;
+  }
+
+  .field {
+    background:
+      radial-gradient(
+        34% 20% at 0 9%,
+        color-mix(in srgb, var(--color-chalk) 24%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        34% 20% at 100% 9%,
+        color-mix(in srgb, var(--color-chalk) 20%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        max(66cqw, 24rem) 52% at 50% 47%,
+        var(--color-field-glow),
+        var(--color-field-night) 62%,
+        color-mix(in srgb, var(--color-field-night) 80%, transparent) 72%,
+        transparent 100%
+      );
+  }
+
+  .map {
+    transform-origin: 0 0;
+    transition: transform 480ms var(--ease-out-expo);
+  }
+
+  .soil {
+    fill: var(--color-soil);
+    stroke: var(--color-soil);
+    stroke-width: 5;
+  }
+
+  .turfEdge {
+    fill: var(--color-field-night);
+    stroke: var(--color-field-night);
+    stroke-width: 5;
+  }
+
+  .shadow {
+    fill: var(--color-night);
+    opacity: 0.45;
+  }
+
+  .mow {
+    fill: var(--mow);
+    pointer-events: none;
+  }
+
+  .region {
+    cursor: pointer;
+    outline: none;
+    /* Une carte s'y pose : la région palpite sur place. */
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .edge {
+    fill: none;
+    stroke: var(--color-chalk);
+    stroke-width: 5;
+    stroke-linejoin: round;
+  }
+
+  .region[data-selected] .edge {
+    stroke: var(--color-gold-light);
+    stroke-width: 3.5;
+  }
+
+  .department {
+    stroke: color-mix(in srgb, var(--color-chalk) 27%, transparent);
+    stroke-width: 0.6;
+  }
+
+  .touch {
+    fill: transparent;
+  }
+
+  .department[data-shade="empty"] {
+    fill: var(--empty);
+  }
+  .department[data-shade="dark"] {
+    fill: var(--color-field-dark);
+  }
+  .department[data-shade="dim"] {
+    fill: var(--color-field-dim);
+  }
+  .department[data-shade="lit"] {
+    fill: var(--color-field-lit);
+  }
+  .department[data-shade="bright"] {
+    fill: var(--color-field-bright);
+  }
+  .department[data-shade="blazing"] {
+    fill: var(--color-field-blazing);
+  }
+  .department[data-shade="complete"] {
+    fill: var(--color-gold);
+  }
+
+  .picked {
+    fill: none;
+    stroke: var(--color-gold-light);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  /* Focus au clavier : dessiné par-dessus, les régions voisines le rogneraient. */
+  .focus {
+    display: none;
+    fill: none;
+    stroke: var(--color-gold-light);
+    stroke-width: 6;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  .map:has(.region:focus-visible) .focus {
+    display: inline;
+  }
+
+  .label {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-anchor: middle;
+    dominant-baseline: central;
+    fill: var(--color-chalk);
+    stroke: var(--color-tabs);
+    stroke-width: 5;
+    stroke-linejoin: round;
+    paint-order: stroke;
+    pointer-events: none;
+  }
+
+  .label[data-small] {
+    font-size: 21px;
+  }
+
+  .label[data-near] {
+    fill: var(--color-gold-light);
+  }
+
+  /* Une région ouverte : elle seule reste éclairée, ses départements se lisent. */
+  .map[data-zoomed] .region:not([data-selected]) {
+    opacity: 0.22;
+  }
+
+  .map[data-zoomed] .department {
+    stroke: color-mix(in srgb, var(--color-chalk) 63%, transparent);
+    stroke-width: 1;
+  }
+
+  .map[data-zoomed] .touch,
+  .map[data-zoomed] .label {
+    display: none;
+  }
+
+  /* La rangée ne glisse qu'à l'horizontale, au doigt comme à la molette. */
+  .row {
+    position: relative;
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior: contain;
+    touch-action: pan-x;
+    scrollbar-width: none;
+  }
+
+  /*
+   * Une région au complet aligne une centaine de cartes : celles hors de vue ne
+   * se dessinent pas. La marge intérieure laisse leur place à l'ombre et au
+   * focus, que `content-visibility` rognerait.
+   */
+  .item {
+    --room: 0.5rem;
+
+    box-sizing: content-box;
+    flex: none;
+    width: var(--card);
+    padding: var(--room);
+    margin: calc(-1 * var(--room));
+    content-visibility: auto;
+    contain-intrinsic-height: calc(var(--card) * 1.4);
+  }
+
+  /* À la souris, sans barre, la suite de la rangée serait hors d'atteinte. */
+  @media (pointer: fine) {
+    .row {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-paper-line) transparent;
+    }
+  }
+
+  /* Fête : voile en haut et en bas, le territoire reste visible au milieu. */
+  .feast {
+    background: linear-gradient(
+      color-mix(in srgb, var(--color-tabs) 94%, transparent),
+      transparent 30% 55%,
+      color-mix(in srgb, var(--color-tabs) 96%, transparent) 80%
+    );
+  }
+
+  /* Une division ou la France : pas de région à montrer, le stade s'allume. */
+  .feast[data-whole] {
+    background: radial-gradient(
+      var(--color-stadium-heart),
+      var(--color-tabs) 80%
+    );
+  }
+
+  .pop {
+    animation: pop 600ms calc(500ms + var(--order, 0) * 80ms) backwards
+      var(--ease-out-expo);
+  }
+
+  .confetti {
+    position: absolute;
+    top: -1.25rem;
+    width: 0.5625rem;
+    height: 0.9375rem;
+    animation: fall 3.4s linear 5 backwards;
+  }
+
+  @keyframes pop {
+    from {
+      transform: scale(0.3);
+      opacity: 0;
+    }
+  }
+
+  @keyframes fall {
+    to {
+      transform: translate(var(--drift), calc(100dvh + 2rem)) rotate(900deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .map {
+      transition: none;
+    }
+
+    .pop {
+      animation: none;
+    }
+
+    .confetti {
+      display: none;
+    }
+  }
+}
