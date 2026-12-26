@@ -1,166 +1,293 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { ToastProvider } from "@/components/ui/toast";
 import { createInMemoryRepositories } from "@/data";
-import { BOOSTER_SIZE, MAX_FREE_BOOSTERS } from "@/domain";
-import { GameProvider } from "@/features/game";
+import { BOOSTER_SIZE, MAX_FREE_BOOSTERS, type PlayerSnapshot } from "@/domain";
+import { gameErrorMessage, GameProvider } from "@/features/game";
 import { createSeededRng } from "@/lib/rng";
+import { BoosterOpeningProvider } from "./BoosterOpening";
 import { BoosterScreen } from "./BoosterScreen";
 
-async function renderScreen() {
-  const repositories = createInMemoryRepositories(createSeededRng(5));
-  await repositories.player.setUsername("Testeur");
-  render(
-    <GameProvider repositories={repositories}>
-      <BoosterScreen />
-    </GameProvider>,
-  );
-  return repositories;
+const HOUR_MS = 60 * 60 * 1000;
+
+interface Setup {
+  /** Boosters gratuits déjà ouverts avant d'arriver. */
+  readonly alreadyOpened?: number;
+  /** Ce qui change dans l'état du joueur lu à l'arrivée. */
+  readonly arrival?: (snapshot: PlayerSnapshot) => Partial<PlayerSnapshot>;
 }
 
+async function renderScreen({ alreadyOpened = 0, arrival }: Setup = {}) {
+  const repositories = createInMemoryRepositories(createSeededRng(5));
+  const { player } = repositories;
+  await player.setUsername("Testeur");
+  for (let opening = 0; opening < alreadyOpened; opening += 1)
+    await player.openBooster();
+  const snapshot = await player.get();
+  const openLocalBooster = vi.fn(player.openBooster);
+  const openVipBooster = vi.fn(player.openBooster);
+  const openBooster = vi.fn(player.openBooster);
+  render(
+    <GameProvider
+      repositories={{
+        ...repositories,
+        player: {
+          ...player,
+          get: async () => ({ ...snapshot, ...arrival?.(snapshot) }),
+          openBooster,
+          openLocalBooster,
+          openVipBooster,
+        },
+      }}
+    >
+      <ToastProvider describeError={gameErrorMessage}>
+        <BoosterOpeningProvider>
+          <BoosterScreen />
+        </BoosterOpeningProvider>
+      </ToastProvider>
+    </GameProvider>,
+  );
+  const shelf = await screen.findByRole("group", { name: "Choix du booster" });
+  return { player, shelf, openBooster, openLocalBooster, openVipBooster };
+}
+
+/** Plus rien à prendre : ni série, ni mission. */
+const nothingToClaim = (snapshot: PlayerSnapshot) => ({
+  streak: { ...snapshot.streak, status: "claimed" as const },
+  missions: [],
+});
+const pick = (name: string) => screen.getByRole("button", { name });
+const findReveal = () =>
+  screen.findByRole("button", { name: "Tout révéler" }, { timeout: 3000 });
+
 describe("BoosterScreen", () => {
-  it("ouvre un booster, révèle ses cartes puis les range dans la collection", async () => {
+  it("arrive sur le booster général : ouvrir, révéler, ranger", async () => {
     const user = userEvent.setup();
-    const repositories = await renderScreen();
-
-    await user.click(
-      await screen.findByRole("button", { name: "Ouvrir le booster" }),
-    );
+    const { player } = await renderScreen();
+    expect(pick("Booster général")).toHaveAttribute("aria-pressed", "true");
     expect(
-      await screen.findByRole(
-        "list",
-        { name: `Carte 1 sur ${BOOSTER_SIZE}` },
-        { timeout: 3000 },
-      ),
-    ).toBeInTheDocument();
-
-    await user.click(screen.getByRole("button", { name: "Tout révéler" }));
-
-    expect(
-      await screen.findByRole("heading", { name: "Essai transformé" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", {
-        name: `Ouvrir un autre (${MAX_FREE_BOOSTERS - 1})`,
+      screen.getByRole("heading", {
+        name: `${MAX_FREE_BOOSTERS} boosters à ouvrir`,
       }),
     ).toBeInTheDocument();
-    expect((await repositories.player.get()).collection).toHaveLength(
-      BOOSTER_SIZE,
+    expect(screen.getByText("Réserve pleine")).toBeInTheDocument();
+
+    await user.click(pick("Ouvrir le booster"));
+    await user.click(await findReveal());
+    await user.click(
+      await screen.findByRole("button", { name: "Ranger mes cartes" }),
     );
+    expect(
+      await screen.findByRole("heading", {
+        name: `${MAX_FREE_BOOSTERS - 1} boosters à ouvrir`,
+      }),
+    ).toBeInTheDocument();
+    expect((await player.get()).collection).toHaveLength(BOOSTER_SIZE);
   });
 
-  it("ramène à la boutique après le dernier booster, sans impasse", async () => {
+  it("change de sachet au toucher d'un voisin et aux flèches du clavier", async () => {
     const user = userEvent.setup();
-    const repositories = await renderScreen();
-    // Il ne reste qu'un booster gratuit à ouvrir dans l'écran.
-    for (let opening = 1; opening < MAX_FREE_BOOSTERS; opening += 1)
-      await repositories.player.openBooster();
-
-    await user.click(
-      await screen.findByRole("button", { name: "Ouvrir le booster" }),
-    );
-    await user.click(
-      await screen.findByRole(
-        "button",
-        { name: "Tout révéler" },
-        { timeout: 3000 },
-      ),
-    );
-    await user.click(
-      await screen.findByRole("button", { name: "Retour aux boosters" }),
-    );
-
+    const { openBooster } = await renderScreen();
+    await user.click(pick("Booster régional"));
     expect(
-      await screen.findByRole("heading", { name: "Réserve vide" }),
+      screen.getByRole("heading", { name: "Booster régional" }),
     ).toBeInTheDocument();
+    await user.keyboard("{ArrowRight}");
+    expect(pick("Booster général")).toHaveFocus();
+    await user.keyboard("{ArrowRight}{ArrowRight}");
     expect(
-      screen.getByRole("button", { name: /\+1 booster/ }),
+      screen.getByRole("heading", { name: "Booster VIP" }),
     ).toBeInTheDocument();
+    expect(openBooster).not.toHaveBeenCalled();
   });
-});
 
-describe("BoosterScreen, sachets", () => {
-  const packShown = () =>
-    document.querySelector('img[src^="/boosters/"]')?.getAttribute("src");
-
-  /** Joueur riche et VIP, dont les ouvertures passent toutes par `openBooster`. */
-  async function renderRichPlayer(fails = false) {
-    const repositories = createInMemoryRepositories(createSeededRng(5));
-    const { player } = repositories;
-    await player.setUsername("Testeur");
-    const snapshot = await player.get();
-    const open = async () => {
-      if (fails) throw new Error("serveur injoignable");
-      return player.openBooster();
+  it("suit le doigt : le sachet le plus proche du centre est choisi", async () => {
+    // jsdom ne met rien en page : trois sachets de 200 px dans une rangée de 200.
+    const PACK_PX = 200;
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(
+      PACK_PX,
+    );
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(PACK_PX);
+    vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(
+      function (this: HTMLElement) {
+        return (
+          [...(this.parentElement?.children ?? [])].indexOf(this) * PACK_PX
+        );
+      },
+    );
+    const user = userEvent.setup();
+    const { shelf, openBooster } = await renderScreen();
+    const dragTo = (scrollLeft: number) => {
+      shelf.scrollLeft = scrollLeft;
+      fireEvent.scroll(shelf);
     };
-    render(
-      <GameProvider
-        repositories={{
-          ...repositories,
-          player: {
-            ...player,
-            get: async () => ({
-              ...snapshot,
-              ingots: 500,
-              vip: {
-                ...snapshot.vip,
-                booster: { status: "ready", readyAt: null },
-              },
-            }),
-            openLocalBooster: open,
-            openVipBooster: open,
-          },
-        }}
-      >
-        <BoosterScreen />
-      </GameProvider>,
-    );
-  }
-
-  it.each([
-    [/Ouvrir un booster régional/, "/boosters/regional.webp"],
-    [/Ouvrir le booster VIP/, "/boosters/vip.webp"],
-  ])("%s ouvre son propre sachet", async (name, image) => {
-    const user = userEvent.setup();
-    await renderRichPlayer();
-    await user.click(await screen.findByRole("button", { name }));
-    expect(packShown()).toBe(image);
-    expect(
-      await screen.findByRole(
-        "button",
-        { name: "Tout révéler" },
-        { timeout: 3000 },
-      ),
-    ).toBeInTheDocument();
-  });
-
-  it("ignore un toucher en trop à l'arrivée du résumé", async () => {
-    const user = userEvent.setup();
-    await renderRichPlayer();
-    await user.click(
-      await screen.findByRole("button", { name: "Ouvrir le booster" }),
-    );
-    await user.click(
-      await screen.findByRole(
-        "button",
-        { name: "Tout révéler" },
-        { timeout: 3000 },
-      ),
-    );
-    // `inert` : ni le doigt ni le clavier n'atteignent le bouton, jsdom si.
-    const again = await screen.findByRole("button", {
-      name: /Ouvrir un autre/,
+    dragTo(1.2 * PACK_PX);
+    expect(pick("Booster général")).toHaveAttribute("aria-pressed", "true");
+    // Rangée retenue entre deux sachets : un toucher n'ouvre rien.
+    await user.click(pick("Booster général"));
+    expect(openBooster).not.toHaveBeenCalled();
+    dragTo(1.8 * PACK_PX);
+    expect(pick("Booster VIP")).toHaveAttribute("aria-pressed", "true");
+    dragTo(PACK_PX);
+    await waitFor(async () => {
+      await user.click(pick("Booster général"));
+      expect(openBooster).toHaveBeenCalledOnce();
     });
-    expect(again.closest("[inert]")).not.toBeNull();
-    await waitFor(() => expect(again.closest("[inert]")).toBeNull());
+    vi.restoreAllMocks();
   });
 
-  it("revient au sachet général et l'explique si le serveur refuse", async () => {
+  it("ouvre d'un toucher sur le sachet choisi, sauf s'il coûte des lingots", async () => {
     const user = userEvent.setup();
-    await renderRichPlayer(true);
-    await user.click(
-      await screen.findByRole("button", { name: /Ouvrir le booster VIP/ }),
-    );
-    expect(await screen.findByRole("alert")).toHaveTextContent(/échoué/);
-    expect(packShown()).toBe("/boosters/general.webp");
+    const { openBooster, openLocalBooster } = await renderScreen({
+      arrival: () => ({ ingots: 500 }),
+    });
+    await user.click(pick("Booster régional"));
+    await user.click(pick("Booster régional"));
+    expect(openLocalBooster).not.toHaveBeenCalled();
+    await user.click(pick("Booster général"));
+    await user.click(pick("Booster général"));
+    expect(openBooster).toHaveBeenCalledOnce();
+  });
+
+  describe("réserve vide", () => {
+    const empty = { alreadyOpened: MAX_FREE_BOOSTERS };
+
+    it("propose d'abord les récompenses à prendre", async () => {
+      const user = userEvent.setup();
+      await renderScreen({ ...empty, arrival: () => ({ ingots: 500 }) });
+      expect(
+        screen.getByRole("heading", { name: "Réserve vide" }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("timer")).toBeInTheDocument();
+      await user.click(
+        screen.getByRole("button", { name: /Prendre mes récompenses/ }),
+      );
+      expect(
+        screen.getByRole("dialog", { name: "Récompenses" }),
+      ).toBeInTheDocument();
+    });
+
+    it("puis l'échange de lingots, prix affiché", async () => {
+      await renderScreen({
+        ...empty,
+        arrival: (snapshot) => ({ ...nothingToClaim(snapshot), ingots: 100 }),
+      });
+      expect(
+        screen.getByRole("button", { name: /1 booster contre 100 ?lingots/ }),
+      ).toBeEnabled();
+    });
+
+    it("sinon les missions", async () => {
+      const user = userEvent.setup();
+      await renderScreen({
+        ...empty,
+        arrival: (snapshot) => ({ ...nothingToClaim(snapshot), ingots: 0 }),
+      });
+      await user.click(
+        screen.getByRole("button", { name: "Gagner des lingots" }),
+      );
+      expect(
+        screen.getByRole("dialog", { name: "Missions du jour" }),
+      ).toBeInTheDocument();
+    });
+  });
+
+  describe("booster régional", () => {
+    it("ouvre un booster du département choisi, à son prix", async () => {
+      const user = userEvent.setup();
+      const { openLocalBooster } = await renderScreen({
+        arrival: () => ({ ingots: 500 }),
+      });
+      await user.click(pick("Booster régional"));
+      expect(
+        screen.getByRole("button", { name: /Ouvrir.*150 ?lingots/ }),
+      ).toBeEnabled();
+
+      await user.click(screen.getByRole("button", { name: /^Territoire/ }));
+      const picker = screen.getByRole("dialog", { name: "Quel territoire ?" });
+      await user.click(
+        within(picker).getByRole("button", { name: /^Département/ }),
+      );
+      await user.click(
+        within(picker).getByRole("button", { name: /^Haute-Garonne/ }),
+      );
+      expect(
+        screen.getByRole("heading", { name: "Booster départemental" }),
+      ).toBeInTheDocument();
+      await user.click(
+        screen.getByRole("button", { name: /Ouvrir.*200 ?lingots/ }),
+      );
+      expect(openLocalBooster).toHaveBeenCalledWith({
+        kind: "department",
+        id: "31",
+      });
+      await findReveal();
+    });
+
+    it("dit combien de lingots il manque", async () => {
+      const user = userEvent.setup();
+      const { openLocalBooster } = await renderScreen({
+        arrival: () => ({ ingots: 40 }),
+      });
+      await user.click(pick("Booster régional"));
+      const button = screen.getByRole("button", {
+        name: "Encore 110 lingots",
+      });
+      expect(button).toBeDisabled();
+      expect(openLocalBooster).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("booster VIP", () => {
+    const vip = (booster: PlayerSnapshot["vip"]["booster"]) => ({
+      arrival: (snapshot: PlayerSnapshot) => ({
+        vip: { ...snapshot.vip, booster },
+      }),
+    });
+
+    it("prêt : s'ouvre", async () => {
+      const user = userEvent.setup();
+      const { openVipBooster } = await renderScreen(
+        vip({ status: "ready", readyAt: null }),
+      );
+      await user.click(pick("Booster VIP"));
+      await user.click(pick("Ouvrir le booster VIP"));
+      expect(openVipBooster).toHaveBeenCalledOnce();
+      await findReveal();
+    });
+
+    it("en attente : dit quand revenir", async () => {
+      const user = userEvent.setup();
+      await renderScreen(
+        vip({ status: "waiting", readyAt: Date.now() + 5 * HOUR_MS }),
+      );
+      await user.click(pick("Booster VIP"));
+      await waitFor(() =>
+        expect(screen.getByRole("timer")).toHaveTextContent(/^[45]:/),
+      );
+      expect(pick("Ouvrir le booster VIP")).toBeDisabled();
+    });
+
+    it("sans pass : montre le pass, sans rien ouvrir", async () => {
+      const user = userEvent.setup();
+      await renderScreen();
+      await user.click(pick("Booster VIP"));
+      expect(
+        screen.getByRole("link", { name: "Voir le pass VIP" }),
+      ).toHaveAttribute("href", "/vip");
+    });
+  });
+
+  it("mène aux probabilités du tirage", async () => {
+    await renderScreen();
+    expect(
+      screen.getByRole("link", { name: "Probabilités du tirage" }),
+    ).toHaveAttribute("href", "/probabilites");
   });
 });

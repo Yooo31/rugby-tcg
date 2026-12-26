@@ -18,7 +18,7 @@ test("un nouveau joueur s'inscrit, ouvre un booster et entre au classement", asy
   await expect(page.getByRole("button", { name: "Passer" })).toBeVisible();
   await page.getByRole("button", { name: "Tout révéler" }).click();
   await expect(
-    page.getByRole("heading", { name: "Essai transformé" }),
+    page.getByRole("dialog", { name: "Résumé du booster" }),
   ).toBeVisible();
 
   // Les cartes sont rangées dans le classeur.
