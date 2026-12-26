@@ -1,11 +1,12 @@
-# Publication d'une version : après une CI verte sur main, semantic-release lit
+# Publication d'une version : une fois main en ligne (CI verte, migrations et
+# déploiement par production.yml), semantic-release lit
 # les commits conventionnels, choisit le numéro (feat → mineure, fix → corrective,
 # BREAKING CHANGE → majeure), pose le tag et publie les notes de version.
 name: Release
 
 on:
   workflow_run:
-    workflows: [CI]
+    workflows: [Production]
     types: [completed]
     branches: [main]
 
@@ -15,7 +16,9 @@ permissions:
 jobs:
   release:
     name: Version et notes
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    # Une version n'est publiée que si elle est en ligne ; un redéploiement
+    # manuel (workflow_dispatch) ne republie rien.
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'workflow_run'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

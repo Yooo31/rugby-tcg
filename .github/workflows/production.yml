@@ -1,0 +1,97 @@
+# Mise en production de `main`, une fois sa CI verte : les migrations Prisma
+# d'abord, puis le déploiement Vercel. Vercel ne déploie plus `main` de lui-même
+# (`git.deploymentEnabled` dans vercel.json) : sans cet ordre, le nouveau code
+# servait des joueurs avant que la base ne l'accepte (v0.7.0). release.yml
+# attend ce workflow pour publier la version.
+name: Production
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  # Redéployer à la main (Vercel en panne, hook régénéré…) : sans CI, à réserver
+  # à un commit de `main` déjà vérifié.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Deux fusions rapprochées ne migrent ni ne déploient en même temps.
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+env:
+  # Le commit vérifié par la CI (ou la tête de `main` pour un lancement manuel).
+  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+jobs:
+  migrate:
+    name: Migrations
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Les secrets de la base ne sont lisibles que dans cet environnement,
+    # réservé à la branche `main`.
+    environment: production
+    steps:
+      - name: Secret présent
+        env:
+          VALUE: ${{ secrets.DIRECT_URL }}
+        run: |
+          if [ -z "$VALUE" ]; then
+            echo "::error::Secret DIRECT_URL absent de l'environnement production (voir docs/exploitation.md, Mise en production)."
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.SHA }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # N'applique que les migrations absentes de `_prisma_migrations` : sans
+      # migration nouvelle, ne change rien.
+      - name: Appliquer les migrations
+        run: pnpm db:deploy
+        env:
+          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+
+  deploy:
+    name: Déploiement Vercel
+    needs: migrate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: production
+    steps:
+      - name: Secret présent
+        env:
+          VALUE: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$VALUE" ]; then
+            echo "::error::Secret VERCEL_DEPLOY_HOOK absent de l'environnement production (voir docs/exploitation.md, Mise en production)."
+            exit 1
+          fi
+      # Le hook déploie la tête de `main`, pas un commit précis : si `main` a
+      # avancé, ce code n'est pas celui qu'on vient de migrer. On laisse alors
+      # le run suivant (en attente derrière `concurrency`) migrer puis déployer.
+      - name: Toujours la tête de main
+        id: head
+        run: |
+          head=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
+          if [ "$head" = "$SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::main a avancé ($head) : le run suivant déploiera."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+      # L'avancement du déploiement se suit dans le tableau de bord Vercel.
+      - name: Déclencher le déploiement
+        if: steps.head.outputs.current == 'true'
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: curl --fail --silent --show-error --request POST "$HOOK"

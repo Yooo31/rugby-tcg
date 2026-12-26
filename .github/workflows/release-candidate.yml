@@ -3,8 +3,9 @@
 # commits de develop (mêmes règles que semantic-release), pose la release
 # candidate (tag vX.Y.Z-rc.N, pré-release GitHub), puis ouvre ou met à jour la
 # PR « chore(release): vX.Y.Z » develop → main, fusionnée automatiquement par un
-# commit de fusion quand toute la CI passe. Sur main, release.yml publie
-# ensuite vX.Y.Z et Vercel déploie. Voir docs/exploitation.md (Mise en production).
+# commit de fusion quand toute la CI passe. Sur main, production.yml applique
+# les migrations puis déploie, et release.yml publie vX.Y.Z. Voir
+# docs/exploitation.md (Mise en production).
 name: Release candidate
 
 on:
