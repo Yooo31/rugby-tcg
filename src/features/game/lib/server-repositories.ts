@@ -1,21 +1,17 @@
-import { createCatalogRepositories, type Repositories } from "@/data";
 import {
-  buyBoosters,
-  buyCosmetic,
-  claimAlbumReward,
-  claimGiveaway,
-  claimMission,
-  claimSeasonTier,
-  claimStreak,
-  openRegionalBooster,
-  openVipBooster,
-  equipCosmetic,
-  getLeaderboard,
-  getPlayer,
-  openBooster,
-  setUsername,
-} from "../server/actions";
+  createCatalogRepositories,
+  type PlayerRepository,
+  type Repositories,
+} from "@/data";
+import { getLeaderboard, playerCommand } from "../server/actions";
 import { unwrap } from "./action-result";
+import { PLAYER_METHODS, type PlayerMethod } from "./player-command";
+
+/** Une méthode du dépôt, envoyée au serveur sous forme de commande. */
+function remote<M extends PlayerMethod>(method: M) {
+  return async (...parameters: Parameters<PlayerRepository[M]>) =>
+    unwrap(await playerCommand(method, parameters));
+}
 
 /**
  * Dépôts du navigateur : le catalogue est local, l'état du joueur passe par
@@ -23,28 +19,14 @@ import { unwrap } from "./action-result";
  * comme avec le mock.
  */
 export function createServerRepositories(): Repositories {
+  // Chaque méthode du dépôt devient une commande : la liste vient de
+  // `PLAYER_METHODS`, qui ne peut en oublier aucune.
+  const player = Object.fromEntries(
+    PLAYER_METHODS.map((method) => [method, remote(method)]),
+  ) as unknown as PlayerRepository;
   return {
     ...createCatalogRepositories(),
-    player: {
-      get: async () => unwrap(await getPlayer()),
-      openBooster: async () => unwrap(await openBooster()),
-      buyBoosters: async (offerId) => unwrap(await buyBoosters(offerId)),
-      claimMission: async (missionId) => unwrap(await claimMission(missionId)),
-      claimAlbumReward: async (albumId) =>
-        unwrap(await claimAlbumReward(albumId)),
-      claimGiveaway: async (giveawayId) =>
-        unwrap(await claimGiveaway(giveawayId)),
-      claimSeasonTier: async (tier, track) =>
-        unwrap(await claimSeasonTier(tier, track)),
-      claimStreak: async () => unwrap(await claimStreak()),
-      openVipBooster: async () => unwrap(await openVipBooster()),
-      openRegionalBooster: async (region) =>
-        unwrap(await openRegionalBooster(region)),
-      buyCosmetic: async (cosmeticId) => unwrap(await buyCosmetic(cosmeticId)),
-      equipCosmetic: async (cosmeticId) =>
-        unwrap(await equipCosmetic(cosmeticId)),
-      setUsername: async (username) => unwrap(await setUsername(username)),
-    },
+    player,
     leaderboard: {
       get: async (region) => unwrap(await getLeaderboard(region)),
     },

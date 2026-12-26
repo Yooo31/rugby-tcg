@@ -1,5 +1,9 @@
 import { Gift } from "lucide-react";
-import { WELCOME_OFFER } from "@/domain";
+import {
+  VIP_MAX_FREE_BOOSTERS,
+  VIP_MISSION_COUNT,
+  WELCOME_OFFER,
+} from "@/domain";
 import { CheckoutButton } from "./CheckoutButton";
 
 /**
@@ -25,8 +29,8 @@ export function WelcomeOfferCard({
         </h2>
         <p className="text-chalk-muted mt-1 text-sm text-pretty">
           {WELCOME_OFFER.ingots} lingots et {WELCOME_OFFER.vipDays} jours de
-          pass VIP : 5 boosters en réserve, un booster VIP, deux missions de
-          plus.
+          pass VIP : {VIP_MAX_FREE_BOOSTERS} boosters en réserve, un booster
+          VIP, {VIP_MISSION_COUNT} missions de plus.
         </p>
       </div>
       <CheckoutButton

@@ -9,19 +9,7 @@ vi.mock("@/features/game/server/actions", () => {
     );
   };
   return {
-    getPlayer: vi.fn(unavailable),
-    openBooster: vi.fn(unavailable),
-    buyBoosters: vi.fn(unavailable),
-    claimMission: vi.fn(unavailable),
-    claimAlbumReward: vi.fn(unavailable),
-    claimGiveaway: vi.fn(unavailable),
-    claimSeasonTier: vi.fn(unavailable),
-    claimStreak: vi.fn(unavailable),
-    openVipBooster: vi.fn(unavailable),
-    openRegionalBooster: vi.fn(unavailable),
-    buyCosmetic: vi.fn(unavailable),
-    equipCosmetic: vi.fn(unavailable),
-    setUsername: vi.fn(unavailable),
+    playerCommand: vi.fn(unavailable),
     getLeaderboard: vi.fn(unavailable),
   };
 });

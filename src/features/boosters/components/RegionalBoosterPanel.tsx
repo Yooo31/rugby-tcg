@@ -10,6 +10,7 @@ import {
   regionalChoices,
   type Club,
   type RegionId,
+  BOOSTER_SIZE,
 } from "@/domain";
 
 interface RegionalBoosterPanelProps {
@@ -47,7 +48,8 @@ export function RegionalBoosterPanel({
         </h2>
       </div>
       <p className="text-chalk-muted text-sm text-pretty">
-        5 clubs de la région choisie, avec les probabilités habituelles.
+        {BOOSTER_SIZE} clubs de la région choisie, avec les probabilités
+        habituelles.
       </p>
       <label htmlFor={selectId} className="sr-only">
         Région

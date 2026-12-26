@@ -10,7 +10,7 @@ import {
   usernameSchema,
 } from "@/domain";
 import type { ReadyGame } from "../GameProvider";
-import { gameErrorMessage } from "../lib/messages";
+import { gameErrorMessage } from "../lib/action-result";
 
 interface UsernameFormProps {
   readonly game: ReadyGame;

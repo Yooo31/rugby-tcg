@@ -83,7 +83,7 @@ export function drawVipBooster(clubs: readonly Club[], rng: Rng): Card[] {
 
 /** Nombre de boosters gratuits que la réserve d'un joueur peut contenir. */
 export const MAX_FREE_BOOSTERS = 3;
-/** Réserve des joueurs premium (offre à venir, hors V1). */
+/** Réserve des joueurs VIP (`VIP_MAX_FREE_BOOSTERS`, `vip.ts`). */
 export const PREMIUM_MAX_FREE_BOOSTERS = 5;
 const HOUR_MS = 60 * 60 * 1000;
 /**

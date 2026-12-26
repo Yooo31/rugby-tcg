@@ -1,26 +1,14 @@
 "use server";
 
 import type { z } from "zod";
-import type {
-  BoosterOpening,
-  LeaderboardRepository,
-  PlayerRepository,
-} from "@/data";
+import type { LeaderboardRepository, PlayerRepository } from "@/data";
 import {
   createServerLeaderboard,
   createServerPlayerRepository,
   createServerRateLimiter,
   referralData,
 } from "@/data/server";
-import {
-  cosmeticIdSchema,
-  regionIdSchema,
-  seasonTrackSchema,
-  usernameSchema,
-  type Leaderboard,
-  type PlayerSnapshot,
-  type SeasonTrack,
-} from "@/domain";
+import type { Leaderboard } from "@/domain";
 import { requireAuthUser } from "@/features/auth/server";
 import {
   gameErrorCode,
@@ -31,12 +19,13 @@ import {
 import {
   ACTION_WINDOW_MS,
   ACTIONS_PER_WINDOW,
-  giveawayIdSchema,
   leaderboardRegionSchema,
-  offerIdSchema,
-  rewardIdSchema,
-  seasonTierSchema,
 } from "../lib/inputs";
+import {
+  executePlayerCommand,
+  type PlayerMethod,
+  type PlayerResult,
+} from "../lib/player-command";
 
 /**
  * Actions du joueur, arbitrées par le serveur. Chacune est un point d'entrée
@@ -83,101 +72,22 @@ function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   return parsed.data;
 }
 
-export async function getPlayer(): Promise<ActionResult<PlayerSnapshot>> {
-  return run(({ player }) => player.get());
-}
-
-export async function openBooster(): Promise<ActionResult<BoosterOpening>> {
-  return run(async ({ player, userId }) => {
-    const opening = await player.openBooster();
-    // Le parrainage ne doit jamais faire échouer l'ouverture : il sera
-    // retenté à la prochaine.
-    await referralData.settle(userId).catch((error: unknown) => {
-      console.error("Récompense de parrainage reportée", error);
-    });
-    return opening;
-  });
-}
-
-export async function buyBoosters(
-  offerId: unknown,
-): Promise<ActionResult<PlayerSnapshot>> {
-  return run(({ player }) => player.buyBoosters(parse(offerIdSchema, offerId)));
-}
-
-export async function claimMission(
-  missionId: unknown,
-): Promise<ActionResult<PlayerSnapshot>> {
-  return run(({ player }) =>
-    player.claimMission(parse(rewardIdSchema, missionId)),
-  );
-}
-
-export async function claimAlbumReward(
-  albumId: unknown,
-): Promise<ActionResult<PlayerSnapshot>> {
-  return run(({ player }) =>
-    player.claimAlbumReward(parse(rewardIdSchema, albumId)),
-  );
-}
-
-export async function claimGiveaway(
-  giveawayId: unknown,
-): Promise<ActionResult<PlayerSnapshot>> {
-  return run(({ player }) =>
-    player.claimGiveaway(parse(giveawayIdSchema, giveawayId)),
-  );
-}
-
-export async function claimSeasonTier(
-  tier: number,
-  track: SeasonTrack,
-): Promise<ActionResult<PlayerSnapshot>> {
-  return run(({ player }) =>
-    player.claimSeasonTier(
-      parse(seasonTierSchema, tier),
-      parse(seasonTrackSchema, track),
-    ),
-  );
-}
-
-export async function claimStreak(): Promise<ActionResult<PlayerSnapshot>> {
-  return run(({ player }) => player.claimStreak());
-}
-
-export async function openRegionalBooster(
-  region: unknown,
-): Promise<ActionResult<BoosterOpening>> {
-  return run(({ player }) =>
-    player.openRegionalBooster(parse(regionIdSchema, region)),
-  );
-}
-
-export async function openVipBooster(): Promise<ActionResult<BoosterOpening>> {
-  return run(({ player }) => player.openVipBooster());
-}
-
-export async function buyCosmetic(
-  cosmeticId: unknown,
-): Promise<ActionResult<PlayerSnapshot>> {
-  return run(({ player }) =>
-    player.buyCosmetic(parse(cosmeticIdSchema, cosmeticId)),
-  );
-}
-
-export async function equipCosmetic(
-  cosmeticId: unknown,
-): Promise<ActionResult<PlayerSnapshot>> {
-  return run(({ player }) =>
-    player.equipCosmetic(parse(cosmeticIdSchema, cosmeticId)),
-  );
-}
-
-export async function setUsername(
-  username: unknown,
-): Promise<ActionResult<PlayerSnapshot>> {
-  return run(({ player }) =>
-    player.setUsername(parse(usernameSchema, username)),
+/**
+ * Toute action sur l'état du joueur : une méthode de `PlayerRepository` et
+ * ses paramètres, validés par `executePlayerCommand`. Les types ne servent
+ * qu'au navigateur : le serveur revalide tout ce qu'il reçoit.
+ */
+export async function playerCommand<M extends PlayerMethod>(
+  method: M,
+  parameters: Parameters<PlayerRepository[M]>,
+): Promise<ActionResult<PlayerResult<M>>> {
+  return run(
+    ({ player, userId }) =>
+      executePlayerCommand(player, method, parameters, {
+        afterOpening: async () => {
+          await referralData.settle(userId);
+        },
+      }) as Promise<PlayerResult<M>>,
   );
 }
 
