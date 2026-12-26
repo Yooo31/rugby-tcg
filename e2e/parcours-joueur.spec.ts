@@ -44,6 +44,20 @@ test("un nouveau joueur s'inscrit, ouvre un booster et entre au classement", asy
   expect(data.player.boosterOpenings).toHaveLength(1);
 });
 
+test("l'offre de bienvenue s'ouvre depuis l'écran Boosters, et l'on en revient", async ({
+  page,
+}) => {
+  await signUp(page, uniquePlayer());
+  await page.getByRole("link", { name: "Offre de bienvenue" }).click();
+  await expect(
+    page.getByRole("region", { name: "Offre de bienvenue" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Retour aux boosters" }).click();
+  await expect(
+    page.getByRole("button", { name: "Ouvrir le booster" }),
+  ).toBeVisible();
+});
+
 test("un visiteur sans compte est renvoyé vers la connexion", async ({
   page,
 }) => {
