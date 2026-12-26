@@ -39,6 +39,9 @@ const nextConfig: NextConfig = {
     "/*": ["./node_modules/.pnpm/prisma@*/**/*"],
   },
   redirects: async () => [...LEGACY_REDIRECTS],
+  // Certains navigateurs et outils demandent /favicon.ico sans lire la page :
+  // on leur sert l'icône du site plutôt qu'une erreur 404 en console.
+  rewrites: async () => [{ source: "/favicon.ico", destination: "/icon.svg" }],
   async headers() {
     return [
       { source: "/(.*)", headers: SECURITY_HEADERS },
