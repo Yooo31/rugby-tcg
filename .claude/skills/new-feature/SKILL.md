@@ -6,7 +6,7 @@ description: Créer une nouvelle feature ou un nouvel écran de Rugby TCG en res
 # Créer une feature
 
 1. **Règles du jeu d'abord.** Toute règle nouvelle (calcul, validation, tri métier) va dans `src/domain/<sujet>.ts`, pure, avec son test, et s'exporte par `src/domain/index.ts`. Aléa et date sont des paramètres.
-2. **Données ensuite.** Si la feature lit ou écrit des données : ajouter la méthode au contrat dans `src/data/repositories.ts`, l'implémenter dans `src/data/mock/repositories.ts`, la tester dans `repositories.test.ts`.
+2. **Données ensuite.** Si la feature lit ou change l'état du joueur : suivre le skill `player-action`. Un produit payé : le skill `paid-product`. Une table ou une colonne : le skill `db-migration`. Une page réservée à l'admin : appeler `requireAdmin()` dans la page **et** dans chaque action.
 3. **État partagé.** Si plusieurs écrans en ont besoin, l'exposer par `GameProvider` (`src/features/game`). Sinon, état local à l'écran.
 4. **La feature.**
    ```
@@ -16,9 +16,9 @@ description: Créer une nouvelle feature ou un nouvel écran de Rugby TCG en res
      lib/…                            fonctions pures propres à la feature (+ tests)
      index.ts                         exports publics uniquement
    ```
-5. **La route.** `src/app/(game)/<route>/page.tsx` : exporte `metadata` et rend l'écran, rien d'autre. Un paramètre d'URL se lit sous `<Suspense>` (voir `albums/[albumId]/page.tsx`).
+5. **La route.** `src/app/(game)/<route>/page.tsx` : exporte `metadata` et rend l'écran, rien d'autre. Un paramètre d'URL, comme la session, se lit sous `<Suspense>` **dans la page elle-même** (voir `albums/[albumId]/page.tsx`) : celui d'un layout ne couvre pas la navigation.
 6. **La navigation.** Si l'écran mérite un onglet, l'ajouter à `NAV_ITEMS` dans `src/components/layout/AppShell.tsx` (4 à 5 onglets au plus).
-7. **Vérifier.** Largeur 390 px dans un navigateur, puis `pnpm check`.
+7. **Vérifier.** Le skill `quality-gate`.
 
 ## À ne pas faire
 
