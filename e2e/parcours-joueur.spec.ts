@@ -1,5 +1,24 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { claimFirstStreak, signUp, uniquePlayer } from "./helpers";
+
+/**
+ * Attend le bouton « Passer », qui n'existe qu'en 3D : la scène se lance vraiment.
+ * Sans carte graphique, il peut disparaître entre deux regards de Playwright ;
+ * un observateur posé avant le clic, lui, ne le manque pas.
+ */
+const watchOpening3D = (page: Page) =>
+  page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        new MutationObserver((_, observer) => {
+          const buttons = [...document.querySelectorAll("button")];
+          if (!buttons.some(({ textContent }) => textContent === "Passer"))
+            return;
+          observer.disconnect();
+          resolve();
+        }).observe(document.body, { childList: true, subtree: true });
+      }),
+  );
 
 test("un nouveau joueur s'inscrit, ouvre un booster et entre au classement", async ({
   page,
@@ -11,11 +30,10 @@ test("un nouveau joueur s'inscrit, ouvre un booster et entre au classement", asy
   await claimFirstStreak(page);
 
   // Ouverture d'un booster gratuit.
-  await expect(page.locator("canvas")).toBeVisible();
+  await expect(page.locator('[data-scene="live"] canvas')).toBeVisible();
+  const played = watchOpening3D(page);
   await page.getByRole("button", { name: "Ouvrir le booster" }).click();
-  // Le bouton « Passer » n'existe qu'en 3D : la scène se lance vraiment.
-  // On ne clique pas : sans carte graphique, l'ouverture se termine avant.
-  await expect(page.getByRole("button", { name: "Passer" })).toBeVisible();
+  await played;
   await page.getByRole("button", { name: "Tout révéler" }).click();
   await expect(
     page.getByRole("dialog", { name: "Résumé du booster" }),
@@ -59,7 +77,7 @@ test("l'offre de bienvenue s'ouvre depuis l'écran Boosters, et l'on en revient"
   await expect(
     page.getByRole("region", { name: "Offre de bienvenue" }),
   ).toBeVisible();
-  await page.getByRole("link", { name: "Retour aux boosters" }).click();
+  await page.getByRole("button", { name: "Retour" }).click();
   await expect(
     page.getByRole("button", { name: "Ouvrir le booster" }),
   ).toBeVisible();
