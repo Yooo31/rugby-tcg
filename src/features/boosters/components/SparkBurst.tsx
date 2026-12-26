@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 import { PULL_EFFECTS, type BestPull } from "../lib/best-pull";
 import { advanceBurst, createBurst, type Spark } from "../lib/spark-burst";
 
@@ -43,12 +44,6 @@ export function SparkBurst({
       aria-hidden
       className="pointer-events-none absolute inset-0 z-20 size-full"
     />
-  );
-}
-
-function prefersReducedMotion(): boolean {
-  return (
-    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? true
   );
 }
 

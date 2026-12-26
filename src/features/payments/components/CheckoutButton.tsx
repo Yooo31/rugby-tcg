@@ -45,18 +45,21 @@ export function CheckoutButton({
   variant = "secondary",
 }: CheckoutButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [visit, setVisit] = useState(0);
+  const open = () => {
+    setVisit((count) => count + 1);
+    setIsOpen(true);
+  };
   return (
     <>
-      <Button
-        variant={variant}
-        block
-        onClick={() => setIsOpen(true)}
-        className={className}
-      >
+      <Button variant={variant} block onClick={open} className={className}>
         <span className="sr-only">Acheter {productLabel(product)} pour</span>{" "}
         <PriceTag product={product} promotion={promotion} />
       </Button>
       <CheckoutDialog
+        // Une fenêtre neuve à chaque ouverture : la renonciation est un
+        // consentement exprès, sa case ne reste jamais cochée.
+        key={visit}
         product={product}
         promotion={promotion}
         isOpen={isOpen}

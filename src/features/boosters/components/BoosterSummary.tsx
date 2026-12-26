@@ -111,7 +111,7 @@ export function BoosterSummary({
           className="px-9 text-center"
           onShown={() => setIsMoving(false)}
         >
-          <h2 className="text-[min(1.9rem,5dvh)] font-extrabold normal-case sm:text-[min(2.25rem,8dvh)]">
+          <h2 className="text-summary font-extrabold normal-case">
             {summaryTitle(cards)}
           </h2>
           {message ? (

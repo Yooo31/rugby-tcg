@@ -1,4 +1,3 @@
-import { Gift } from "lucide-react";
 import { PaperSection } from "@/components/ui/paper-section";
 import {
   VIP_MAX_FREE_BOOSTERS,
@@ -19,9 +18,8 @@ export function WelcomeOfferCard({
   if (!isAvailable) return null;
   return (
     <PaperSection title={WELCOME_OFFER.label} aside="Une seule fois">
-      <div className="flex flex-wrap items-center gap-3">
-        <Gift aria-hidden className="text-turf size-8 shrink-0" />
-        <p className="min-w-48 flex-1 text-sm text-pretty">
+      <div className="flex items-center gap-3">
+        <p className="min-w-0 flex-1 text-sm text-pretty">
           {WELCOME_OFFER.ingots} lingots et {WELCOME_OFFER.vipDays} jours de
           pass VIP : {VIP_MAX_FREE_BOOSTERS} boosters en réserve, un booster
           VIP, {VIP_MISSION_COUNT} missions de plus.
@@ -29,7 +27,7 @@ export function WelcomeOfferCard({
         <CheckoutButton
           product={{ kind: "welcome", id: WELCOME_OFFER.id }}
           variant="primary"
-          className="sm:w-auto"
+          className="w-auto shrink-0"
         />
       </div>
     </PaperSection>

@@ -66,7 +66,8 @@ export function BinderPages({
             data-place={isOpen ? "open" : index < page ? "turned" : "under"}
             aria-hidden={!isOpen}
             inert={!isOpen}
-            className={styles.leaf}
+            // `bg-paper` : le contour de focus y prend sa couleur de papier.
+            className={`${styles.leaf} bg-paper`}
             // La page tournée passe au-dessus de celle qu'elle découvre.
             style={{ zIndex: page + 1 - index + 1 }}
           >

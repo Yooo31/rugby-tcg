@@ -28,7 +28,7 @@ export function PriceTag({
     >
       {/* Lu « 4,79 € au lieu de 5,99 € », vu dans l'ordre inverse. */}
       <span>{formatEuros(priceCents)}</span>{" "}
-      <s className="text-[0.7em] font-medium">
+      <s className="text-struck font-medium">
         <span className="sr-only">au lieu de</span> {formatEuros(regularCents)}
       </s>
     </span>

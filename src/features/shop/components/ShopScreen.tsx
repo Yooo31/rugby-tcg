@@ -37,6 +37,8 @@ function Shop({ game }: { readonly game: ReadyGame }) {
 
       <WelcomeOfferCard isAvailable={game.welcomeOffer} />
 
+      <VipBand isVip={game.vip.isActive} />
+
       <PaperSection title="Échanger des lingots">
         <BoosterOffers game={game} disabled={false} />
       </PaperSection>
@@ -65,8 +67,6 @@ function Shop({ game }: { readonly game: ReadyGame }) {
         </p>
       </PaperSection>
 
-      <VipBand isVip={game.vip.isActive} />
-
       <CosmeticShop game={game} />
     </div>
   );
@@ -79,12 +79,12 @@ function VipBand({ isVip }: { readonly isVip: boolean }) {
       aria-labelledby="vip"
       className="bg-night border-gold rounded-sheet flex items-center gap-3 border-2 p-4"
     >
-      <Crown aria-hidden className="text-gold size-8 shrink-0" />
       <div className="min-w-0 flex-1">
         <h2
           id="vip"
-          className="text-gold-light text-[1.375rem] font-bold normal-case"
+          className="text-gold-light text-section flex items-center gap-2 font-bold normal-case"
         >
+          <Crown aria-hidden className="text-gold size-6 shrink-0" />
           {isVip ? "Vous êtes VIP" : "Pass VIP"}
         </h2>
         <p className="mt-1 text-sm text-pretty">

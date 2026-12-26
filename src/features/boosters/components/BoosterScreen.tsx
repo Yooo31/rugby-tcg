@@ -1,8 +1,7 @@
 "use client";
 
-import { Info } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
-import { RoundLink } from "@/components/ui/round-button";
 import { areaName, pendingRewards, type LocalArea } from "@/domain";
 import { GameGate, type ReadyGame } from "@/features/game";
 import { WelcomeOfferLink } from "@/features/payments";
@@ -61,9 +60,9 @@ function Boosters({ game }: { readonly game: ReadyGame }) {
         return (
           <LocalActions
             game={game}
-            request={request}
+            area={area}
             areaName={areaName(area)}
-            onOpen={start}
+            onShowPanel={setPanel}
             onChooseArea={() => setIsPicking(true)}
           />
         );
@@ -88,15 +87,16 @@ function Boosters({ game }: { readonly game: ReadyGame }) {
       />
       <div className="relative">{actions()}</div>
 
-      <RoundLink
-        icon={Info}
-        label="Probabilités du tirage"
+      {/* Obligation d'information : discret, mais à un geste de tout achat. */}
+      <Link
         href={ODDS_PATH}
-        className="absolute top-[calc(var(--hud-height)+0.375rem)] left-3"
-      />
+        className="absolute top-(--hud-height) left-[max(0.75rem,env(safe-area-inset-left))] flex min-h-11 items-center text-sm underline underline-offset-4"
+      >
+        Probabilités <span className="sr-only">du tirage</span>
+      </Link>
       <WelcomeOfferLink
         isAvailable={game.welcomeOffer}
-        className="absolute top-[calc(var(--hud-height)+4.125rem)] left-1"
+        className="absolute top-[calc(var(--hud-height)+3rem)] left-0"
       />
       <PanelButtons
         game={game}

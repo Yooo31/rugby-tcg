@@ -60,7 +60,8 @@
 
   /*
    * Trois rangées de cartes 5:7 : la page prend la largeur, ou la hauteur si
-   * elle manque. La hauteur est réservée même à moitié pleine.
+   * elle manque. Chacune dans sa pochette ; les rangées se partagent toute la
+   * hauteur, même à moitié pleines.
    */
   .grid {
     --gap-x: 0.5625rem;
@@ -71,11 +72,19 @@
     );
 
     display: grid;
+    grid-template-rows: repeat(3, 1fr);
     grid-template-columns: repeat(3, 1fr);
-    align-content: start;
     gap: var(--gap-y) var(--gap-x);
     width: var(--width);
-    height: calc((var(--width) - 2 * var(--gap-x)) * 7 / 5 + 2 * var(--gap-y));
+    height: 100%;
+  }
+
+  .pocket {
+    position: relative;
+    display: grid;
+    align-items: center;
+    border-radius: 0.5rem;
+    background: color-mix(in oklab, var(--color-paper-line) 40%, transparent);
   }
 
   .rings {

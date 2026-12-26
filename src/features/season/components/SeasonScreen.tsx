@@ -50,20 +50,23 @@ function Season({ game }: { readonly game: ReadyGame }) {
     <div className="mx-auto flex max-w-2xl flex-col gap-4">
       <ScreenHeader title={progress.season.title} back="/club" />
       <SeasonSummary progress={progress} />
-      <SeasonTrackRow game={game} progress={progress} />
       {progress.hasPremium ? null : (
-        <PaperSection title="Voie payante">
-          <p className="text-sm text-pretty">
-            La voie payante ajoute ses récompenses à chaque palier, y compris
-            ceux déjà atteints. Achat unique, pour toute la saison.
-          </p>
-          <CheckoutButton
-            product={{ kind: "season-pass", id: progress.season.id }}
-            promotion={game.promotion}
-            variant="primary"
-          />
+        <PaperSection title="Voie payante" aside="Achat unique">
+          <div className="flex items-center gap-3">
+            <p className="min-w-0 flex-1 text-sm text-pretty">
+              Des récompenses en plus à chaque palier, y compris ceux déjà
+              atteints, pour toute la saison.
+            </p>
+            <CheckoutButton
+              product={{ kind: "season-pass", id: progress.season.id }}
+              promotion={game.promotion}
+              variant="primary"
+              className="w-auto shrink-0"
+            />
+          </div>
         </PaperSection>
       )}
+      <SeasonTrackRow game={game} progress={progress} />
     </div>
   );
 }
@@ -88,8 +91,7 @@ function SeasonSummary({ progress }: { readonly progress: SeasonProgress }) {
           ? "Dernier palier atteint, bravo !"
           : `${progress.xpToNextTier} points avant le palier suivant.`}{" "}
         <span className="text-ink-muted">
-          Un booster ouvert rapporte {SEASON_XP_PER_BOOSTER} points, une mission
-          récupérée {SEASON_XP_PER_MISSION}.
+          {`Booster ouvert\u00a0:\u00a0${SEASON_XP_PER_BOOSTER}, mission récupérée\u00a0:\u00a0${SEASON_XP_PER_MISSION}.`}
         </span>
       </p>
     </PaperSection>
@@ -196,7 +198,7 @@ function TrackCell({
       {status === "claimable" ? (
         <AsyncButton
           onAction={onClaim}
-          pendingLabel="…"
+          pendingLabel="Un instant…"
           doneMessage={`Récupéré : ${gainText(reward)}`}
           className="min-h-11 w-full px-1 text-base"
           aria-label={`Récupérer la récompense ${label.toLowerCase()}`}

@@ -70,7 +70,7 @@ export function RegionSheet({
         <div aria-live="polite" className="min-w-0 flex-1">
           <h2
             id={titleId}
-            className="text-[1.5625rem] leading-none font-extrabold normal-case"
+            className="text-panel leading-none font-extrabold normal-case"
           >
             {shown.name}
           </h2>

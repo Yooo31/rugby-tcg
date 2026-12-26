@@ -3,11 +3,13 @@
 import { AsyncButton } from "@/components/ui/async-button";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { gainText } from "@/components/ui/reward";
-import { duplicateCount, DUPLICATES_PER_BOOSTER } from "@/domain";
+import {
+  duplicateCount,
+  DUPLICATES_PER_BOOSTER,
+  RECYCLING_REWARD,
+} from "@/domain";
 import type { ReadyGame } from "@/features/game";
-
-const duplicatesText = (count: number) =>
-  `${count} doublon${count > 1 ? "s" : ""}`;
+import { duplicatesText } from "../lib/duplicates-text";
 
 /**
  * Échange de doublons contre un booster bonus. Contenu seul, sans titre ni
@@ -40,7 +42,7 @@ export function RecycleDuplicates({ game }: { readonly game: ReadyGame }) {
       <AsyncButton
         onAction={game.recycleDuplicates}
         pendingLabel="Échange…"
-        doneMessage={`Doublons recyclés : ${gainText({ ingots: 0, boosters: 1 })}`}
+        doneMessage={`Doublons recyclés : ${gainText(RECYCLING_REWARD)}`}
         disabled={!isReady}
       >
         Recycler {DUPLICATES_PER_BOOSTER} doublons

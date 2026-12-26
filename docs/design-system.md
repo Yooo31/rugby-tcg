@@ -27,7 +27,8 @@ Un match en nocturne : la nuit autour, la pelouse éclairée, la craie des ligne
 - **Vert pelouse** : l'action principale et la progression. **Or** : ce qui se gagne (nouveauté, album terminé, légendaire). Ne pas les intervertir.
 - Typographie : **Barlow Condensed** (titres, chiffres, boutons ; capitales pour les titres de page seulement) et **Geist** (texte courant).
 - Utilitaires maison : `paper` (bloc de papier crème), `pitch-ground` (décor des pages), `panel` (bloc sombre : administration, connexion, pages légales), `eyebrow` (sur-titre), `skeleton`, `scrollbar-none`.
-- Un composant qui sert sur papier et sur fond sombre se décline par la variante `on-paper:` (voir `TextField`).
+- Tailles de texte entre deux crans de l'échelle : `text-tab`, `-section`, `-panel`, `-feast`, `-summary`, `-struck`. En ajouter une se fait dans `globals.css` **et** dans `cn` (`lib/utils.ts`), sinon elle passe pour une couleur.
+- Un composant qui sert sur papier et sur fond sombre se décline par la variante `on-paper:` (voir `TextField`). Est papier tout ce qui porte `paper` ou `bg-paper` : le contour de focus y devient vert sombre.
 
 ## La carte
 
@@ -52,7 +53,8 @@ La carte s'incline vers le doigt ou la souris, avec un reflet de lumière. Déta
 - Le Tour : la pelouse s'éclaire par paliers avec l'avancement, or au complet, hachures sans club ; le chiffre dit toujours la même chose que la couleur.
 - Rangement : après toute ouverture, les cartes volent vers leur région sur Le Tour ; le compteur monte à leur arrivée. Une région ou un panneau touché abrège le vol.
 - Fête d'un album au complet (région, division, France ; jamais un département) : seulement ceux que l'ouverture vient de terminer, l'un après l'autre, jamais par-dessus autre chose. Fermée, la récompense attend dans Récompenses.
-- Classeur : couverture de cuir (ou thème d'album équipé), pages de papier crème de neuf cartes ; trois pages montées au plus.
+- Boosters : deux ronds au plus (Récompenses, Missions) ; l'offre de bienvenue est une étiquette accrochée au bord gauche, avec son prix ; « Probabilités » est un lien discret, toujours visible (obligation d'information).
+- Classeur : couverture de cuir (ou thème d'album équipé), pages de papier crème de neuf pochettes qui remplissent la hauteur ; trois pages montées au plus. Les étiquettes (« Nouveau », exemplaires) se posent sous la carte.
 - Sur le papier, une jauge est `onPaper` (ni le vert vif ni l'or n'y ont assez de contraste).
 - Panneau : `PaperSheet`, papier crème et liseré pointillé ; il monte du bas, ou se pose au centre sur grand écran.
 - Une page (boutique, saison, VIP, classement, compte) défile sur la pelouse : un `ScreenHeader` (bouton Retour et titre), puis des blocs `PaperSection`. Ce qui se compte en dizaines glisse à l'horizontale (paliers, cosmétiques). Une telle rangée est `relative`, sinon ses textes `sr-only` élargissent la page. Le pass VIP est le seul bloc nuit et or.

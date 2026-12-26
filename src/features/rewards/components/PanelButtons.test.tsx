@@ -110,6 +110,18 @@ describe("Panneau Récompenses", () => {
 });
 
 describe("Panneau Missions", () => {
+  it("se ferme quand on part voir le pass VIP : l'écran reste en mémoire", async () => {
+    const user = userEvent.setup();
+    await renderButtons(0);
+    await user.click(await screen.findByRole("button", { name: /^Missions/ }));
+    const link = screen.getByRole("link", { name: /pass VIP/ });
+    link.addEventListener("click", (event) => event.preventDefault());
+    await user.click(link);
+    expect(
+      screen.queryByRole("dialog", { name: "Missions du jour" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("montre l'avancement de chaque mission et récupère celles qui sont réussies", async () => {
     const user = userEvent.setup();
     const player = await renderButtons(3);

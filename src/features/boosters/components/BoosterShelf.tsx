@@ -118,6 +118,8 @@ export function BoosterShelf({
       <div
         ref={standRef}
         aria-hidden
+        // Repère des tests de bout en bout : la 3D est dessinée, à sa place.
+        data-scene={isLive ? "live" : undefined}
         className={cn(
           PACK_SIZE,
           "pointer-events-none absolute top-1/2 left-1/2 -translate-1/2",

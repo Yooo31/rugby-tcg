@@ -7,6 +7,7 @@ import {
   useState,
 } from "react";
 import type { CosmeticIdOf } from "@/domain";
+import { prefersReducedMotion, REDUCED_MOTION } from "@/lib/motion";
 import { drawCardBack } from "../lib/card-back-canvas";
 import type { PackScene } from "../lib/pack-scene";
 import type { PackVariant } from "../lib/pack-variant";
@@ -16,14 +17,9 @@ const CANVAS_MARGIN = 0.18;
 /** Reprises après une perte de la carte graphique, avant de s'en tenir à l'image. */
 const MAX_RECOVERIES = 3;
 
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
-
 /** L'appareil et le joueur veulent-ils de la 3D ? */
 export function canPlay3D(): boolean {
-  return (
-    "WebGL2RenderingContext" in window &&
-    !window.matchMedia(REDUCED_MOTION).matches
-  );
+  return "WebGL2RenderingContext" in window && !prefersReducedMotion();
 }
 
 /** Place prêtée par un écran : la scène y pose ce sachet au repos. */

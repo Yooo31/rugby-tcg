@@ -5,8 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { EntryContext } from "./BackButton";
 import { CountBadge } from "@/components/ui/count-badge";
-import { newCardsText } from "@/components/ui/new-cards";
 import { cn } from "@/lib/utils";
 
 interface Tab {
@@ -78,12 +78,17 @@ const MAIN: Record<Layout, string> = {
   page: "mx-auto max-w-6xl px-4 pt-4 pb-[calc(var(--tabs-height)+1.5rem)] sm:px-6 md:pb-16",
 };
 
+interface ClubNews {
+  readonly count: number;
+  readonly text: string;
+}
+
 interface AppShellProps {
   readonly children: ReactNode;
   /** Boosters à ouvrir, affichés sous le sachet de l'onglet central. */
   readonly boosters?: number;
-  /** Cartes pas encore vues dans le classeur : pastille de Mon club. */
-  readonly newCards?: number;
+  /** Ce qui attend dans Mon club : le nombre en pastille, le texte pour la voix. */
+  readonly clubNews?: ClubNews;
   /** Barre du haut : progression à gauche, lingots à droite. */
   readonly hud?: ReactNode;
 }
@@ -92,7 +97,7 @@ interface AppShellProps {
 export function AppShell({
   children,
   boosters = 0,
-  newCards = 0,
+  clubNews,
   hud,
 }: AppShellProps) {
   const pathname = usePathname();
@@ -101,6 +106,9 @@ export function AppShell({
   // applications mobiles) : on remonte le contenu, ce qui efface son état
   // (par exemple le récapitulatif d'un booster).
   const [screenKey, setScreenKey] = useState(0);
+  const screen = layout === "book" ? BOOK_PATH : pathname;
+  /** Premier écran depuis le chargement : avant lui, rien où revenir. */
+  const [entry] = useState(screen);
 
   return (
     <div
@@ -117,7 +125,7 @@ export function AppShell({
       {layout === "book" ? null : (
         <header
           className={cn(
-            "pointer-events-none top-0 z-30 flex h-(--hud-height) items-end justify-between gap-2 pr-[max(0.75rem,env(safe-area-inset-right))] pb-1.5 pl-[max(0.75rem,env(safe-area-inset-left))] *:pointer-events-auto",
+            "pointer-events-none top-0 z-30 flex h-(--hud-height) items-end justify-between gap-2 pr-[max(0.75rem,env(safe-area-inset-right))] pb-1.5 pl-[max(0.75rem,env(safe-area-inset-left))] *:pointer-events-auto in-data-[hud=hidden]:invisible",
             layout === "page"
               ? "from-scene sticky bg-linear-to-b from-70% to-transparent"
               : "absolute inset-x-0",
@@ -128,14 +136,15 @@ export function AppShell({
       )}
 
       <main key={screenKey} className={MAIN[layout]}>
-        {children}
+        <EntryContext value={screen === entry}>{children}</EntryContext>
       </main>
 
       {layout === "book" ? null : (
         <TabBar
           pathname={pathname}
+          isScene={layout === "scene"}
           boosters={boosters}
-          newCards={newCards}
+          clubNews={clubNews}
           onReselect={() => setScreenKey((key) => key + 1)}
         />
       )}
@@ -146,33 +155,36 @@ export function AppShell({
 /** Onglets : en bas sur téléphone, au milieu de la barre du haut sur grand écran. */
 function TabBar({
   pathname,
+  isScene,
   boosters,
-  newCards,
+  clubNews,
   onReselect,
 }: {
   readonly pathname: string;
+  /** Rien ne défile derrière la barre : le sachet peut en dépasser. */
+  readonly isScene: boolean;
   readonly boosters: number;
-  readonly newCards: number;
+  readonly clubNews: ClubNews | undefined;
   /** L'onglet déjà ouvert vient d'être touché. */
   readonly onReselect: () => void;
 }) {
   return (
     <nav
       aria-label="Navigation principale"
-      className="bg-tabs fixed inset-x-0 bottom-0 z-40 h-(--tabs-height) pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_0_var(--color-line)] max-md:in-data-[tabs=hidden]:invisible md:inset-x-auto md:top-0 md:bottom-auto md:left-1/2 md:h-(--hud-height) md:-translate-x-1/2 md:bg-transparent md:pt-[max(0.75rem,env(safe-area-inset-top))] md:pb-1.5 md:shadow-none"
+      className="bg-tabs fixed inset-x-0 bottom-0 z-40 h-(--tabs-height) pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_0_var(--color-line)] max-md:in-data-[tabs=hidden]:invisible md:inset-x-auto md:top-0 md:bottom-auto md:left-1/2 md:h-(--hud-height) md:-translate-x-1/2 md:bg-transparent md:pt-[max(0.75rem,env(safe-area-inset-top))] md:pb-1.5 md:shadow-none md:in-data-[hud=hidden]:invisible"
     >
       <ul className="md:bg-hud mx-auto grid h-full max-w-lg grid-cols-3 md:rounded-full md:px-2">
         {TABS.map((tab) => {
           const { href, label, icon: Icon } = tab;
           const count = href === BOOSTERS_PATH ? boosters : 0;
-          const unseen = href === CLUB_PATH ? newCards : 0;
+          const news = href === CLUB_PATH ? clubNews : undefined;
           return (
             <li key={href}>
               <Link
                 href={href}
                 onClick={pathname === href ? onReselect : undefined}
                 aria-current={currentState(pathname, tab)}
-                className="group font-display text-chalk-muted aria-[current]:text-chalk relative flex h-full flex-col items-center justify-center gap-1 text-[1.0625rem] leading-none font-bold transition-colors md:flex-row md:gap-2 md:px-6"
+                className="group font-display text-chalk-muted aria-[current]:text-chalk text-tab relative flex h-full flex-col items-center justify-center gap-1 leading-none font-bold transition-colors md:flex-row md:gap-2 md:px-6"
               >
                 <span
                   aria-hidden
@@ -181,7 +193,10 @@ function TabBar({
                 {Icon ? (
                   <span className="relative">
                     <Icon aria-hidden className="size-7 md:size-5" />
-                    <CountBadge count={unseen} className="-top-1.5 -right-4" />
+                    <CountBadge
+                      count={news?.count ?? 0}
+                      className="-top-1.5 -right-4"
+                    />
                   </span>
                 ) : (
                   <Image
@@ -189,7 +204,11 @@ function TabBar({
                     alt=""
                     unoptimized
                     loading="eager"
-                    className="relative -mt-8 h-auto w-9 -rotate-6 drop-shadow-lg md:mt-0 md:w-4.5"
+                    className={cn(
+                      "relative h-auto w-4.5 -rotate-6 drop-shadow-lg",
+                      // Sur une page, il masquerait le texte qui défile dessous.
+                      isScene && "max-md:-mt-8 max-md:w-9",
+                    )}
                   />
                 )}
                 <span className="whitespace-nowrap">
@@ -203,10 +222,10 @@ function TabBar({
                       <span className="sr-only">à ouvrir</span>
                     </>
                   ) : null}
-                  {unseen > 0 ? (
+                  {news && news.count > 0 ? (
                     <>
                       {" "}
-                      <span className="sr-only">{newCardsText(unseen)}</span>
+                      <span className="sr-only">{news.text}</span>
                     </>
                   ) : null}
                 </span>

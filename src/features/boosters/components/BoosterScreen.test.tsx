@@ -238,17 +238,39 @@ describe("BoosterScreen", () => {
       await findReveal();
     });
 
-    it("dit combien de lingots il manque", async () => {
+    it("sans assez de lingots, dit combien il manque et où en gagner", async () => {
       const user = userEvent.setup();
       const { openLocalBooster } = await renderScreen({
         arrival: () => ({ ingots: 40 }),
       });
       await user.click(pick("Booster régional"));
-      const button = screen.getByRole("button", {
-        name: "Encore 110 lingots",
+      const start = screen.getByRole("button", {
+        name: /Ouvrir.*150 ?lingots/,
       });
-      expect(button).toBeDisabled();
+      await user.click(start);
       expect(openLocalBooster).not.toHaveBeenCalled();
+      const shortage = screen.getByRole("dialog", {
+        name: "Il manque 110 lingots",
+      });
+      expect(
+        within(shortage).getByRole("button", { name: "Voir mes missions" }),
+      ).toBeInTheDocument();
+
+      // L'écran quitté reste en mémoire : son panneau ne doit pas l'attendre.
+      const shop = within(shortage).getByRole("link", {
+        name: "Voir la boutique",
+      });
+      shop.addEventListener("click", (event) => event.preventDefault());
+      await user.click(shop);
+      expect(shortage).not.toHaveAttribute("open");
+
+      await user.click(start);
+      await user.click(
+        screen.getByRole("button", { name: /^Prendre mes récompenses/ }),
+      );
+      expect(
+        screen.getByRole("dialog", { name: "Récompenses" }),
+      ).toBeInTheDocument();
     });
   });
 
@@ -279,6 +301,7 @@ describe("BoosterScreen", () => {
       await waitFor(() =>
         expect(screen.getByRole("timer")).toHaveTextContent(/^[45]:/),
       );
+      expect(screen.getByText("Prêt dans")).toBeInTheDocument();
       expect(pick("Ouvrir le booster VIP")).toBeDisabled();
     });
 

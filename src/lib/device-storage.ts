@@ -8,6 +8,26 @@
 const unsaved = new Map<string, string>();
 const listeners = new Set<() => void>();
 
+const PREFIX = "rugby-tcg:";
+
+/** Clé d'un réglage propre à ce joueur. */
+export const deviceKey = (name: string, username: string) =>
+  `${PREFIX}${name}:${username.toLowerCase()}`;
+
+/** Efface de l'appareil tous les réglages de ce joueur (compte supprimé). */
+export function forgetPlayer(username: string): void {
+  const isTheirs = (key: string) =>
+    key.startsWith(PREFIX) && key.endsWith(`:${username.toLowerCase()}`);
+  [...unsaved.keys()].filter(isTheirs).forEach((key) => unsaved.delete(key));
+  try {
+    Object.keys(window.localStorage)
+      .filter(isTheirs)
+      .forEach((key) => window.localStorage.removeItem(key));
+  } catch {
+    // Stockage refusé : rien n'y a été écrit.
+  }
+}
+
 export function readDeviceValue(key: string): string | null {
   const kept = unsaved.get(key);
   if (kept !== undefined) return kept;

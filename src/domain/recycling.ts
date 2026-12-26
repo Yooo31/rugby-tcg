@@ -1,9 +1,13 @@
 import { rarityRank } from "./card";
 import { duplicateCount, type Collection, type OwnedCard } from "./collection";
+import type { Reward } from "./reward";
 import { grantReward, type Wallet } from "./wallet";
 
 /** Doublons qu'il faut recycler pour recevoir un booster bonus. */
 export const DUPLICATES_PER_BOOSTER = 20;
+
+/** Ce que rapporte un recyclage. */
+export const RECYCLING_REWARD: Reward = { ingots: 0, boosters: 1 };
 
 interface Recycling {
   readonly collection: Collection;
@@ -41,7 +45,7 @@ export function recycleDuplicates(
   return {
     // L'ordre de la collection ne change pas.
     collection: collection.map((card) => reduced.get(card) ?? card),
-    wallet: grantReward(wallet, { ingots: 0, boosters: 1 }),
+    wallet: grantReward(wallet, RECYCLING_REWARD),
   };
 }
 

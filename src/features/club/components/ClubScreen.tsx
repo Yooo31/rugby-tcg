@@ -5,12 +5,11 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { CountBadge } from "@/components/ui/count-badge";
-import { newCardsText } from "@/components/ui/new-cards";
 import { PaperSheet } from "@/components/ui/paper-sheet";
 import { RoundLink } from "@/components/ui/round-button";
 import { duplicateCount, SEASON_TIERS, type SeasonProgress } from "@/domain";
-import { useNewCards } from "@/features/cards";
-import { RecycleDuplicates } from "@/features/collection";
+import { newCardsText, useNewCards } from "@/features/cards";
+import { duplicatesText, RecycleDuplicates } from "@/features/collection";
 import { GameGate, type ReadyGame } from "@/features/game";
 import { cn } from "@/lib/utils";
 import { useRank, type Rank } from "../hooks/useRank";
@@ -163,7 +162,7 @@ function RankBoard({ rank }: { readonly rank: Rank }) {
 function DuplicatesCrate({ game }: { readonly game: ReadyGame }) {
   const [isOpen, setIsOpen] = useState(false);
   const duplicates = duplicateCount(game.collection);
-  const text = `${duplicates} doublon${duplicates > 1 ? "s" : ""}`;
+  const text = duplicatesText(duplicates);
 
   return (
     <>
