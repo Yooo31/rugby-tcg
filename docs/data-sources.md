@@ -36,6 +36,14 @@ Le contenu de Wikipédia est réutilisable à condition de citer la source et la
 
 Aucune source ouverte ne donne leur composition. `src/data/catalog/clubs.regional.ts` contient une poignée de clubs saisis à la main : ils existent, mais leur division n'est pas vérifiée. Ils disparaissent d'eux-mêmes si l'import apporte un club de la même ville.
 
+## Contours de la carte de France
+
+Le Tour dessine les départements à partir de « Map of France departments », du paquet npm `@svg-maps/france.departments` 2.0.0 (Victor Cazanave, projet svg-maps), sous licence **CC BY 4.0** : l'auteur, la licence et les modifications sont cités dans les mentions légales.
+
+- Fichier : `src/features/tour/data/outlines.ts`, copié une fois pour toutes (aucune dépendance ajoutée), chargé seulement sur l'écran du Tour.
+- Modifications : coordonnées arrondies au dixième, et premier point de chaque tracé en absolu. Dans la source il est relatif (`m`) : mis bout à bout, les tracés partiraient les uns à la suite des autres.
+- Le rattachement d'un département à sa région vient du domaine (`domain/geo.ts`), pas de cette source.
+
 ## FFR
 
 Accord de la FFR pour les données des clubs ; les résultats officiels restent exclus tant que la demande est en cours.

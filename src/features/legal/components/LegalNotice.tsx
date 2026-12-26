@@ -4,7 +4,7 @@ import { LegalPage } from "./LegalPage";
 /** Mentions légales (LCEN, article 6). */
 export function LegalNotice() {
   return (
-    <LegalPage title="Mentions légales" updatedOn="29 octobre 2026">
+    <LegalPage title="Mentions légales" updatedOn="26 décembre 2026">
       <section>
         <h2>Éditeur</h2>
         <p>
@@ -46,6 +46,14 @@ export function LegalNotice() {
           Les données des clubs proviennent de Wikipédia (licence CC BY-SA 4.0)
           et de Wikidata (CC0), relues à la main club par club. Les divisions
           régionales ne sont pas encore proposées.
+        </p>
+        <p>
+          Carte de France : contours tirés de « Map of France departments »
+          (svg-maps), de Victor Cazanave, sous licence{" "}
+          <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">
+            CC BY 4.0
+          </a>
+          , simplifiés et mis en couleurs par le jeu.
         </p>
       </section>
 

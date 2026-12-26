@@ -125,6 +125,19 @@ Un élément d'apparence (dos de carte, cadre, thème d'album) qui ne change rie
 **Parrain**, **filleul** :
 Le joueur qui invite par son code, et celui qui s'inscrit avec.
 
+## Le Tour
+
+**Le Tour** :
+La carte de France du joueur, où chaque région s'éclaire avec les clubs possédés.
+
+**Territoire** :
+Une région ou un département, suivi par son album.
+_À éviter_ : zone, secteur
+
+**Objectif** :
+La région incomplète la plus proche de la fin, la seule proposée au joueur (5 clubs au moins).
+_À éviter_ : mission (réservé aux missions du jour)
+
 ## Joueurs
 
 **Joueur** :
