@@ -27,7 +27,7 @@ export function ObjectiveButton({
         </span>
       ) : null}
       <span className="min-w-0 flex-1">
-        <span className="font-display block text-[1.3125rem] leading-tight font-extrabold">
+        <span className="font-display text-section block leading-tight font-extrabold">
           {objective.name} : encore {missing} club{missing > 1 ? "s" : ""}
         </span>{" "}
         <span className="text-ink-muted block text-sm">

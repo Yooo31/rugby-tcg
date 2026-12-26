@@ -19,10 +19,7 @@ export function InstallAppCard() {
       <div className="flex items-start gap-3">
         <Smartphone aria-hidden className="text-turf size-8 shrink-0" />
         <div className="min-w-0 flex-1">
-          <h2
-            id="install-title"
-            className="text-[1.375rem] font-bold normal-case"
-          >
+          <h2 id="install-title" className="text-section font-bold normal-case">
             Installer l&apos;application
           </h2>
           <p className="text-ink-muted mt-1 text-sm text-pretty">

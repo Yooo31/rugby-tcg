@@ -34,14 +34,14 @@ export function PaperSheet({
     <dialog
       {...dialogProps}
       aria-labelledby={titleId}
-      className="text-ink ease-out-expo m-0 mx-auto mt-auto max-h-none w-full max-w-lg overflow-visible bg-transparent transition duration-300 backdrop:bg-black/65 md:my-auto starting:open:translate-y-full md:starting:open:translate-y-8 md:starting:open:opacity-0"
+      className="text-ink ease-out-expo m-0 mx-auto mt-auto max-h-none w-full max-w-lg overflow-visible bg-transparent text-left transition duration-300 backdrop:bg-black/65 md:my-auto starting:open:translate-y-full md:starting:open:translate-y-8 md:starting:open:opacity-0"
     >
       {isOpen ? (
         <div className="bg-paper rounded-t-sheet md:rounded-b-sheet flex max-h-[88dvh] flex-col">
           <header className="border-paper-line mx-5 flex items-center gap-3 border-b-2 border-dashed pt-4 pb-3">
             <h2
               id={titleId}
-              className="flex-1 text-[1.625rem] font-bold normal-case"
+              className="text-panel flex-1 font-bold normal-case"
             >
               {title}
             </h2>

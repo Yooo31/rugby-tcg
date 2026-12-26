@@ -29,6 +29,13 @@ export const COSMETIC_KIND_LABELS: Record<CosmeticKind, string> = {
   "album-theme": "Thèmes d'album",
 };
 
+/** Rayon ouvert : son nom court tient sur un petit téléphone. */
+const TAB_LABELS: Record<CosmeticKind, string> = {
+  "card-back": "Dos",
+  "card-frame": "Cadres",
+  "album-theme": "Thèmes",
+};
+
 function unlockLabel(unlock: CosmeticUnlock): string {
   switch (unlock.type) {
     case "streak":
@@ -66,38 +73,40 @@ export function CosmeticShop({ game }: { readonly game: ReadyGame }) {
     }
   };
   const purchase: Purchase = { isPaying, buy };
+  const [kind, setKind] = useState<CosmeticKind>(COSMETIC_KINDS[0]);
   const [previewed, setPreviewed] = useState<Cosmetic | null>(null);
   return (
     <PaperSection title="Cosmétiques" aside="Sans effet sur le jeu">
-      {COSMETIC_KINDS.map((kind) => (
-        <section
-          key={kind}
-          aria-labelledby={`cosmetiques-${kind}`}
-          className="flex flex-col gap-2"
-        >
-          <h3
-            id={`cosmetiques-${kind}`}
-            className="text-lg font-bold normal-case"
+      <div className="grid grid-cols-3 gap-2">
+        {COSMETIC_KINDS.map((entry) => (
+          <Button
+            key={entry}
+            variant={entry === kind ? "primary" : "secondary"}
+            aria-pressed={entry === kind}
+            onClick={() => setKind(entry)}
+            className="px-1 text-base"
           >
-            {COSMETIC_KIND_LABELS[kind]}
-          </h3>
-          {/* Il glisse jusqu'aux bords du papier. `relative` : sans lui, les
+            {TAB_LABELS[entry]}
+          </Button>
+        ))}
+      </div>
+      <section key={kind} aria-label={COSMETIC_KIND_LABELS[kind]}>
+        {/* Il glisse jusqu'aux bords du papier. `relative` : sans lui, les
               textes `sr-only` hors champ élargiraient la page. */}
-          <ul className="relative -mx-4 flex snap-x scroll-px-4 scrollbar-none gap-3 overflow-x-auto overscroll-x-contain px-4">
-            {cosmeticsOfKind(kind).map((cosmetic) => (
-              <li key={cosmetic.id} className="w-34 shrink-0 snap-start">
-                <CosmeticOffer
-                  cosmetic={cosmetic}
-                  game={game}
-                  purchase={purchase}
-                  sample={sample}
-                  onPreview={() => setPreviewed(cosmetic)}
-                />
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+        <ul className="relative -mx-4 flex snap-x scroll-px-4 scrollbar-none gap-3 overflow-x-auto overscroll-x-contain px-4">
+          {cosmeticsOfKind(kind).map((cosmetic) => (
+            <li key={cosmetic.id} className="w-34 shrink-0 snap-start">
+              <CosmeticOffer
+                cosmetic={cosmetic}
+                game={game}
+                purchase={purchase}
+                sample={sample}
+                onPreview={() => setPreviewed(cosmetic)}
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
       <CosmeticPreviewDialog
         cosmetic={previewed}
         game={game}

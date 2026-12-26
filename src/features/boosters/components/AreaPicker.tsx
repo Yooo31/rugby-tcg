@@ -52,7 +52,7 @@ export function AreaPicker({
             variant={entry.kind === kind ? "primary" : "secondary"}
             aria-pressed={entry.kind === kind}
             onClick={() => setKind(entry.kind)}
-            className="px-2"
+            className="px-1 text-base"
           >
             {entry.label}{" "}
             <IngotAmount amount={LOCAL_BOOSTER_PRICES[entry.kind]} />
@@ -83,7 +83,8 @@ export function AreaPicker({
                       ratio={owned / total}
                       label="Clubs collectionnés"
                       complete={owned === total}
-                      className="bg-ink/15 mt-1"
+                      onPaper
+                      className="mt-1"
                     />
                   </span>
                 </span>{" "}

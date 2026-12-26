@@ -3,6 +3,7 @@
 import { useModalDialog } from "@/components/ui/use-modal-dialog";
 import { X } from "lucide-react";
 import { useState } from "react";
+import { RoundButton } from "@/components/ui/round-button";
 import {
   clubRegion,
   computePower,
@@ -40,7 +41,7 @@ export function CardDialog({ selection, onClose }: CardDialogProps) {
     <dialog
       {...dialogProps}
       aria-label={selection ? `Carte ${selection.club.name}` : undefined}
-      className="text-chalk m-auto w-full max-w-sm bg-transparent p-4 backdrop:bg-black/80 backdrop:backdrop-blur-sm"
+      className="text-chalk m-auto w-full max-w-md bg-transparent p-4 backdrop:bg-black/80 backdrop:backdrop-blur-sm"
     >
       {selection ? (
         // Nouvelle carte ouverte : la rareté choisie repart de celle demandée.
@@ -66,12 +67,16 @@ function CardDetail({
 
   return (
     <div className="flex flex-col items-center gap-3">
+      {/* À droite de la carte, dont la largeur lui laisse la place. */}
+      <div className="sticky top-0 z-10 -mb-3 h-0 self-end">
+        <RoundButton icon={X} label="Fermer" onClick={onClose} />
+      </div>
       {/* Sur un petit écran, la carte laisse voir les actions sans défiler. */}
       <ClubCard
         club={club}
         rarity={rarity}
         interactive
-        className="max-w-[min(18rem,29dvh)]"
+        className="max-w-[min(18rem,29dvh,100%-6.5rem)]"
       />
       <RarityPicker copies={copies} selected={rarity} onSelect={setRarity} />
       <div className="grid w-full gap-2.5">
@@ -79,14 +84,6 @@ function CardDetail({
         <ShareCardButton club={club} rarity={rarity} />
       </div>
       <ClubFacts club={club} />
-      <button
-        type="button"
-        onClick={onClose}
-        className="border-line-strong bg-surface-raised hover:bg-surface-hover sticky bottom-0 grid size-12 shrink-0 place-items-center rounded-full border transition"
-      >
-        <X aria-hidden className="size-5" />
-        <span className="sr-only">Fermer</span>
-      </button>
     </div>
   );
 }

@@ -36,7 +36,7 @@ export function BinderCell({
   );
 }
 
-/** Étiquettes au pied de la carte : « Nouveau » à gauche, exemplaires à droite. */
+/** Étiquettes sous la carte, sans cacher ses losanges : « Nouveau » à gauche, exemplaires à droite. */
 function Marks({
   count,
   isNew,
@@ -77,7 +77,7 @@ function Mark({
     <>
       <span
         aria-hidden
-        className={`font-display absolute -bottom-2 z-10 rounded-md px-1.5 text-sm leading-tight font-bold ${className}`}
+        className={`font-display absolute top-full z-10 -mt-0.5 rounded-md px-1.5 text-sm leading-tight font-bold ${className}`}
       >
         {text}
       </span>

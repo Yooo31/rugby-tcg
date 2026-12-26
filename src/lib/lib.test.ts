@@ -117,6 +117,12 @@ describe("cn", () => {
   it("fusionne les classes et résout les conflits Tailwind", () => {
     expect(cn("p-2", false && "hidden", "p-4")).toBe("p-4");
   });
+
+  it("ne prend pas une taille de texte du jeu pour une couleur", () => {
+    expect(cn("text-ink text-xl", "text-section")).toBe(
+      "text-ink text-section",
+    );
+  });
 });
 
 describe("formatCountdown", () => {

@@ -4,8 +4,11 @@
  * Design system « Stade de nuit » — voir docs/design-system.md.
  * Toute couleur, typo, rayon ou durée utilisée dans l'app vient d'un token ci-dessous.
  */
-/* Composant posé sur du papier, quand il sert aussi sur fond sombre. */
-@custom-variant on-paper (.paper &);
+/*
+ * Composant posé sur du papier, quand il sert aussi sur fond sombre. Le papier
+ * se reconnaît à son fond : bloc `paper`, ou toute surface `bg-paper`.
+ */
+@custom-variant on-paper (:is(.paper, .bg-paper) &);
 
 @theme {
   /* Surfaces : la nuit autour du stade, du plus profond au plus proche. */
@@ -98,6 +101,16 @@
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
+
+  /* Tailles propres au jeu, entre deux crans de l'échelle (voir aussi `cn`). */
+  --text-tab: 1.0625rem;
+  --text-section: 1.375rem;
+  --text-panel: 1.625rem;
+  --text-feast: 2.5rem;
+  /* Titre du résumé : il cède la place aux cartes sur un écran bas. */
+  --text-summary: min(1.9rem, 5dvh);
+  /* Ancien prix, barré à côté du nouveau. */
+  --text-struck: 0.7em;
 
   --radius-panel: 1.25rem;
   --radius-control: 0.875rem;
@@ -206,7 +219,7 @@
   }
 
   /* Le vert vif ne se voit pas sur le crème. */
-  .paper :focus-visible {
+  :is(.paper, .bg-paper) :focus-visible {
     outline-color: var(--color-turf);
   }
 
