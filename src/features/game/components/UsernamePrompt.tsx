@@ -8,14 +8,14 @@ export function UsernamePrompt({ game }: { readonly game: ReadyGame }) {
   return (
     <section
       aria-labelledby="username-prompt"
-      className="panel mx-auto flex w-full max-w-md flex-col gap-5 p-6"
+      className="paper mx-auto flex w-full max-w-md flex-col gap-5 p-6"
     >
       <div>
-        <p className="eyebrow text-pitch">Avant le coup d&apos;envoi</p>
+        <p className="eyebrow text-ink-muted">Avant le coup d&apos;envoi</p>
         <h1 id="username-prompt" className="mt-1 text-4xl font-extrabold">
           Choisissez votre pseudo
         </h1>
-        <p className="text-chalk-muted mt-2 text-sm text-pretty">
+        <p className="text-ink-muted mt-2 text-sm text-pretty">
           Il vous représente dans les classements. Votre adresse e-mail n&apos;y
           apparaît jamais.
         </p>

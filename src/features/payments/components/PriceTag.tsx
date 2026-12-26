@@ -20,12 +20,17 @@ export function PriceTag({
   if (priceCents === regularCents)
     return <span className={className}>{formatEuros(priceCents)}</span>;
   return (
-    <span className={cn("inline-flex items-baseline gap-2", className)}>
-      <s className="text-chalk-muted text-[0.7em] font-medium">
-        <span className="sr-only">au lieu de </span>
-        {formatEuros(regularCents)}
+    <span
+      className={cn(
+        "inline-flex flex-row-reverse items-baseline justify-end gap-2",
+        className,
+      )}
+    >
+      {/* Lu « 4,79 € au lieu de 5,99 € », vu dans l'ordre inverse. */}
+      <span>{formatEuros(priceCents)}</span>{" "}
+      <s className="text-[0.7em] font-medium">
+        <span className="sr-only">au lieu de</span> {formatEuros(regularCents)}
       </s>
-      <span>{formatEuros(priceCents)}</span>
     </span>
   );
 }

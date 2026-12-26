@@ -14,15 +14,18 @@ export function InstallAppCard() {
   return (
     <section
       aria-labelledby="install-title"
-      className="panel flex flex-col gap-3 p-5"
+      className="paper flex flex-col gap-3 p-4"
     >
       <div className="flex items-start gap-3">
-        <Smartphone aria-hidden className="text-pitch size-8 shrink-0" />
+        <Smartphone aria-hidden className="text-turf size-8 shrink-0" />
         <div className="min-w-0 flex-1">
-          <h2 id="install-title" className="text-2xl font-extrabold">
+          <h2
+            id="install-title"
+            className="text-[1.375rem] font-bold normal-case"
+          >
             Installer l&apos;application
           </h2>
-          <p className="text-chalk-muted mt-1 text-sm text-pretty">
+          <p className="text-ink-muted mt-1 text-sm text-pretty">
             Le jeu en plein écran depuis votre écran d&apos;accueil, et les
             notifications quand vos boosters sont prêts.
           </p>
@@ -33,22 +36,19 @@ export function InstallAppCard() {
           Installer
         </Button>
       ) : (
-        <ol className="text-chalk-muted flex flex-col gap-2 text-sm">
+        <ol className="text-ink-muted flex flex-col gap-2 text-sm">
           <li className="flex items-center gap-2">
-            <span className="text-chalk font-bold">1.</span>
+            <span className="text-ink font-bold">1.</span>
             Dans Safari, touchez
-            <Share
-              aria-label="Partager"
-              className="text-chalk size-5 shrink-0"
-            />
+            <Share aria-label="Partager" className="text-ink size-5 shrink-0" />
           </li>
           <li className="flex items-center gap-2">
-            <span className="text-chalk font-bold">2.</span>
+            <span className="text-ink font-bold">2.</span>
             Choisissez « Sur l&apos;écran d&apos;accueil »
-            <SquarePlus aria-hidden className="text-chalk size-5 shrink-0" />
+            <SquarePlus aria-hidden className="text-ink size-5 shrink-0" />
           </li>
           <li className="flex items-center gap-2">
-            <span className="text-chalk font-bold">3.</span>
+            <span className="text-ink font-bold">3.</span>
             Ouvrez Rugby TCG depuis son icône.
           </li>
         </ol>

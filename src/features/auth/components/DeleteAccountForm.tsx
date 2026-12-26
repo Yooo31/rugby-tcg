@@ -9,11 +9,11 @@ import { AuthForm } from "./AuthForm";
 export function DeleteAccountForm() {
   return (
     <details className="group">
-      <summary className="text-danger cursor-pointer text-sm font-medium">
+      <summary className="text-danger-ink flex min-h-11 cursor-pointer items-center text-sm font-medium">
         Supprimer mon compte
       </summary>
-      <div className="mt-4 flex flex-col gap-4">
-        <p className="text-chalk-muted text-sm text-pretty">
+      <div className="mt-2 flex flex-col gap-4">
+        <p className="text-ink-muted text-sm text-pretty">
           Votre compte, votre collection, vos lingots et tout votre historique
           seront effacés définitivement. Rien ne pourra être récupéré.
         </p>

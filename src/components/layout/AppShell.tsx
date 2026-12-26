@@ -111,12 +111,15 @@ export function AppShell({
           : "bg-scene fixed inset-x-0 top-0 h-dvh overflow-hidden"
       }
     >
+      {layout === "page" ? (
+        <div aria-hidden className="pitch-ground fixed inset-0 -z-10" />
+      ) : null}
       {layout === "book" ? null : (
         <header
           className={cn(
             "pointer-events-none top-0 z-30 flex h-(--hud-height) items-end justify-between gap-2 pr-[max(0.75rem,env(safe-area-inset-right))] pb-1.5 pl-[max(0.75rem,env(safe-area-inset-left))] *:pointer-events-auto",
             layout === "page"
-              ? "from-night sticky bg-linear-to-b from-70% to-transparent"
+              ? "from-scene sticky bg-linear-to-b from-70% to-transparent"
               : "absolute inset-x-0",
           )}
         >

@@ -4,6 +4,9 @@
  * Design system « Stade de nuit » — voir docs/design-system.md.
  * Toute couleur, typo, rayon ou durée utilisée dans l'app vient d'un token ci-dessous.
  */
+/* Composant posé sur du papier, quand il sert aussi sur fond sombre. */
+@custom-variant on-paper (.paper &);
+
 @theme {
   /* Surfaces : la nuit autour du stade, du plus profond au plus proche. */
   --color-night: #05090d;
@@ -20,8 +23,6 @@
 
   /* Accents : la pelouse sous les projecteurs, l'or du Bouclier. */
   --color-pitch: #37d67f;
-  --color-pitch-strong: #1fae5f;
-  --color-pitch-deep: #0c3b24;
   --color-gold: #f2c14e;
   --color-gold-deep: #a9781f;
   --color-gold-light: #ffe9a3;
@@ -30,6 +31,7 @@
   --color-france-white: #f5f5f5;
   --color-france-red: #e1000f;
   --color-danger: #ff6b6b;
+  --color-danger-ink: #a3182a;
 
   /* Pastille de nombre : ce qui attend le joueur. */
   --color-alert: #d92a41;
@@ -203,6 +205,11 @@
     border-radius: 6px;
   }
 
+  /* Le vert vif ne se voit pas sur le crème. */
+  .paper :focus-visible {
+    outline-color: var(--color-turf);
+  }
+
   ::selection {
     background: var(--color-pitch);
     color: var(--color-night);
@@ -220,6 +227,24 @@
   box-shadow: var(--shadow-panel);
 }
 
+/* Bloc de papier crème des pages du jeu, comme les panneaux (`PaperSheet`). */
+@utility paper {
+  border-radius: var(--radius-sheet);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+/* Décor des pages : la nuit du stade en haut, la pelouse tondue en bas. */
+@utility pitch-ground {
+  background:
+    linear-gradient(var(--color-scene) 4rem, transparent),
+    repeating-linear-gradient(
+      90deg,
+      var(--color-lawn-deep) 0 4rem,
+      var(--color-lawn) 4rem 8rem
+    );
+}
+
 /* Petite étiquette en capitales espacées (sur-titres, légendes de chiffres). */
 @utility eyebrow {
   font-size: 0.6875rem;
@@ -233,9 +258,9 @@
   border-radius: var(--radius-control);
   background: linear-gradient(
     90deg,
-    #ffffff0a 25%,
-    #ffffff17 50%,
-    #ffffff0a 75%
+    color-mix(in oklab, currentColor 5%, transparent) 25%,
+    color-mix(in oklab, currentColor 12%, transparent) 50%,
+    color-mix(in oklab, currentColor 5%, transparent) 75%
   );
   background-size: 200% 100%;
   animation: var(--animate-shimmer);

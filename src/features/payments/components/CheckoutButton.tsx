@@ -1,10 +1,9 @@
 "use client";
 
-import { useModalDialog } from "@/components/ui/use-modal-dialog";
 import Link from "next/link";
-import { X } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { PaperSheet } from "@/components/ui/paper-sheet";
 import { PendingLabel } from "@/components/ui/pending-label";
 import {
   productLabel,
@@ -46,16 +45,15 @@ export function CheckoutButton({
   variant = "secondary",
 }: CheckoutButtonProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const price = formatEuros(productPrice(product, promotion).priceCents);
   return (
     <>
       <Button
         variant={variant}
         block
         onClick={() => setIsOpen(true)}
-        aria-label={`Acheter ${productLabel(product)} pour ${price}`}
         className={className}
       >
+        <span className="sr-only">Acheter {productLabel(product)} pour</span>{" "}
         <PriceTag product={product} promotion={promotion} />
       </Button>
       <CheckoutDialog
@@ -79,7 +77,6 @@ function CheckoutDialog({
   readonly isOpen: boolean;
   readonly onClose: () => void;
 }) {
-  const dialogProps = useModalDialog(isOpen, onClose);
   const checkboxId = useId();
   const [waives, setWaives] = useState(false);
   const [isPending, setIsPending] = useState(false);
@@ -115,77 +112,64 @@ function CheckoutDialog({
   };
 
   return (
-    <dialog
-      {...dialogProps}
-      aria-label={`Acheter : ${label}`}
-      className="text-chalk m-auto w-full max-w-sm bg-transparent p-4 backdrop:bg-black/80 backdrop:backdrop-blur-sm"
+    <PaperSheet
+      title={`Acheter : ${label}`}
+      isOpen={isOpen}
+      onClose={onClose}
+      footer={
+        <Button
+          size="lg"
+          block
+          onClick={pay}
+          disabled={!waives || isPending}
+          aria-busy={isPending}
+        >
+          {isPending ? (
+            <PendingLabel>Ouverture du paiement…</PendingLabel>
+          ) : (
+            `Payer ${price}`
+          )}
+        </Button>
+      }
     >
-      {isOpen ? (
-        <div className="panel flex flex-col gap-4 p-5">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <p className="eyebrow">Paiement sécurisé par Stripe</p>
-              <h2 className="text-2xl font-bold">{label}</h2>
-              <p className="font-display text-3xl font-bold tabular-nums">
-                <PriceTag product={product} promotion={promotion} />
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="border-line-strong bg-surface-raised hover:bg-surface-hover grid size-11 shrink-0 place-items-center rounded-full border transition"
+      <div className="flex flex-col gap-4 text-left">
+        <p className="font-display text-4xl font-bold tabular-nums">
+          <PriceTag product={product} promotion={promotion} />
+        </p>
+        <label
+          htmlFor={checkboxId}
+          className="bg-paper-tile flex items-start gap-3 rounded-2xl p-3 text-sm text-pretty"
+        >
+          <input
+            id={checkboxId}
+            type="checkbox"
+            checked={waives}
+            onChange={(event) => setWaives(event.target.checked)}
+            className="accent-turf mt-0.5 size-5 shrink-0 scheme-light"
+          />
+          <span>
+            Je demande à recevoir mon achat tout de suite et je renonce à mon
+            droit de rétractation de quatorze jours. J&apos;accepte les{" "}
+            <Link
+              href={TERMS_OF_SALE_PATH}
+              target="_blank"
+              className="font-semibold underline underline-offset-2"
             >
-              <X aria-hidden className="size-5" />
-              <span className="sr-only">Fermer</span>
-            </button>
-          </div>
-          <label
-            htmlFor={checkboxId}
-            className="flex items-start gap-3 text-sm text-pretty"
-          >
-            <input
-              id={checkboxId}
-              type="checkbox"
-              checked={waives}
-              onChange={(event) => setWaives(event.target.checked)}
-              className="accent-pitch mt-0.5 size-5 shrink-0"
-            />
-            <span>
-              Je demande à recevoir mon achat tout de suite et je renonce à mon
-              droit de rétractation de quatorze jours. J&apos;accepte les{" "}
-              <Link
-                href={TERMS_OF_SALE_PATH}
-                target="_blank"
-                className="text-pitch underline underline-offset-2"
-              >
-                conditions de vente
-              </Link>
-              .
-            </span>
-          </label>
-          {error ? (
-            <p role="alert" className="text-danger text-sm">
-              {error}
-            </p>
-          ) : null}
-          <Button
-            block
-            onClick={pay}
-            disabled={!waives || isPending}
-            aria-busy={isPending}
-          >
-            {isPending ? (
-              <PendingLabel>Ouverture du paiement…</PendingLabel>
-            ) : (
-              `Payer ${price}`
-            )}
-          </Button>
-          <p className="text-chalk-muted text-xs text-pretty">
-            Vous allez être redirigé vers la page de paiement de Stripe. Nous ne
-            voyons jamais vos coordonnées bancaires.
+              conditions de vente
+            </Link>
+            .
+          </span>
+        </label>
+        {error ? (
+          <p role="alert" className="text-danger-ink text-sm font-semibold">
+            {error}
           </p>
-        </div>
-      ) : null}
-    </dialog>
+        ) : null}
+        <p className="text-ink-muted text-xs text-pretty">
+          Paiement sécurisé par Stripe. Vous allez être redirigé vers la page de
+          paiement de Stripe. Nous ne voyons jamais vos coordonnées bancaires.
+        </p>
+      </div>
+    </PaperSheet>
   );
 }
