@@ -1,1 +1,2 @@
-export { CollectionScreen } from "./components/CollectionScreen";
+export { RecycleDuplicates } from "./components/RecycleDuplicates";
+export { duplicatesText } from "./lib/duplicates-text";

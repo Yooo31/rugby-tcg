@@ -2,6 +2,7 @@ export { GameGate } from "./GameGate";
 export { GameShell } from "./GameShell";
 export {
   GameProvider,
+  useGame,
   type OpenedBooster,
   type ReadyGame,
 } from "./GameProvider";

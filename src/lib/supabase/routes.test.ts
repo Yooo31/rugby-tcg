@@ -43,7 +43,7 @@ describe("safeNextPath", () => {
     "//exemple.com",
     "albums",
     "/\\exemple.com",
-  ])("refuse %s et renvoie à l'accueil", (next) => {
+  ])("refuse %s et renvoie à la racine", (next) => {
     expect(safeNextPath(next)).toBe("/");
   });
 });

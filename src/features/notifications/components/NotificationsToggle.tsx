@@ -94,7 +94,7 @@ export function NotificationsToggle() {
   if (state.status === "loading") return <div className="skeleton h-12" />;
   if (state.status === "unavailable")
     return (
-      <p className="text-chalk-muted text-sm text-pretty">
+      <p className="text-ink-muted text-sm text-pretty">
         {state.support === "install-first"
           ? "Pour recevoir les notifications sur iPhone, ajoutez d'abord le jeu à l'écran d'accueil (Partager, puis « Sur l'écran d'accueil »)."
           : "Ce navigateur ne permet pas les notifications."}
@@ -102,7 +102,7 @@ export function NotificationsToggle() {
     );
   if (state.status === "denied")
     return (
-      <p className="text-chalk-muted text-sm text-pretty">
+      <p className="text-ink-muted text-sm text-pretty">
         Les notifications sont bloquées pour ce site. Autorisez-les dans les
         réglages du navigateur pour les activer.
       </p>
@@ -110,7 +110,7 @@ export function NotificationsToggle() {
 
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-chalk-muted text-sm text-pretty">
+      <p className="text-ink-muted text-sm text-pretty">
         Quand vos boosters gratuits sont prêts, et le soir si votre série va se
         perdre. Jamais entre 22 h et 8 h.
       </p>

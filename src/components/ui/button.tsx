@@ -4,18 +4,19 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "font-display inline-flex min-h-12 items-center justify-center gap-2 rounded-control px-5 text-lg font-bold tracking-wide uppercase transition duration-200 ease-out-expo select-none active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 aria-busy:pointer-events-none disabled:aria-busy:opacity-100",
+  "font-display inline-flex min-h-12 items-center justify-center gap-2 rounded-control px-5 pb-1 text-lg leading-tight font-bold transition duration-100 select-none active:translate-y-0.5 disabled:pointer-events-none disabled:opacity-40 aria-busy:pointer-events-none disabled:aria-busy:opacity-100",
   {
     variants: {
       variant: {
-        primary: "bg-pitch text-night shadow-glow-pitch hover:bg-chalk",
+        primary:
+          "bg-pitch text-night shadow-key-pitch active:shadow-key-pitch-down hover:brightness-110",
         secondary:
-          "border-line-strong bg-surface-raised text-chalk hover:bg-surface-hover border",
+          "bg-turf text-chalk shadow-key-turf active:shadow-key-turf-down hover:brightness-110",
         ghost: "text-chalk-muted hover:text-chalk hover:bg-surface-raised",
       },
       size: {
         md: "",
-        lg: "min-h-14 px-7 text-xl",
+        lg: "min-h-14 rounded-2xl px-7 text-2xl",
       },
       block: {
         true: "w-full",

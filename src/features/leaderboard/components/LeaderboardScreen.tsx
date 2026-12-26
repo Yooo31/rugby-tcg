@@ -58,12 +58,12 @@ function LeaderboardView({ game }: { readonly game: ReadyGame }) {
     result && result.region === region ? result.loaded : { status: "loading" };
 
   return (
-    <div className="flex flex-col gap-6">
-      <ScreenHeader eyebrow="Classement" title="Collectionneurs" />
+    <div className="mx-auto flex max-w-lg flex-col gap-4">
+      <ScreenHeader title="Classement" back="/club" />
 
       <div className="flex flex-wrap items-center gap-3">
-        <label className="border-line bg-surface text-chalk hover:border-line-strong relative flex min-h-11 items-center gap-2 rounded-full border pr-3 pl-4 text-sm font-medium transition">
-          <MapPin aria-hidden className="text-chalk-muted size-4" />
+        <label className="bg-hud focus-within:outline-pitch relative flex min-h-11 items-center gap-2 rounded-full pr-3 pl-4 text-sm font-medium transition focus-within:outline-2 hover:brightness-125">
+          <MapPin aria-hidden className="size-4" />
           <span className="sr-only">Région des clubs</span>
           <select
             value={region ?? ""}
@@ -84,7 +84,7 @@ function LeaderboardView({ game }: { readonly game: ReadyGame }) {
             ))}
           </select>
         </label>
-        <p className="text-chalk-muted text-sm text-pretty">
+        <p className="text-sm text-pretty">
           Clubs différents possédés
           {region ? `, clubs de la région ${REGIONS[region]}` : ""}.
         </p>
@@ -121,27 +121,102 @@ function Board({ board }: { readonly board: Leaderboard }) {
   const meIsListed = board.entries.some((entry) => entry.isMe);
   return (
     <div className="flex flex-col gap-2">
-      <ol aria-label="Classement" className="flex flex-col gap-2">
-        {board.entries.map((entry) => (
-          <Row key={`${entry.rank}:${entry.username}`} entry={entry} />
-        ))}
+      <ol
+        aria-label="Classement"
+        className="grid grid-cols-3 items-end gap-x-2 gap-y-2"
+      >
+        {board.entries.map((entry, index) => {
+          const step = PODIUM[index];
+          const key = `${entry.rank}:${entry.username}`;
+          return step ? (
+            <PodiumStep key={key} entry={entry} step={step} />
+          ) : (
+            <Row key={key} entry={entry} />
+          );
+        })}
       </ol>
       {board.me && !meIsListed ? (
         <>
-          <p aria-hidden className="text-chalk-faint text-center">
+          <p aria-hidden className="text-center">
             ⋯
           </p>
-          <ol aria-label="Votre place" className="flex flex-col gap-2">
+          <ol aria-label="Votre place" className="grid">
             <Row entry={board.me} />
           </ol>
         </>
       ) : null}
       {!board.me ? (
-        <p className="text-chalk-muted mt-2 text-center text-sm">
+        <p className="mt-2 text-center text-sm">
           Vous n&apos;êtes pas encore classé : il vous faut au moins un club.
         </p>
       ) : null}
     </div>
+  );
+}
+
+interface Step {
+  /** Le premier au centre, le deuxième à gauche, le troisième à droite. */
+  readonly place: string;
+  readonly block: string;
+}
+
+/** Les trois premiers de la liste ; à égalité, chacun garde son vrai rang. */
+const PODIUM: readonly Step[] = [
+  { place: "col-start-2", block: "bg-gold h-28" },
+  { place: "col-start-1", block: "bg-rarity-common h-24" },
+  { place: "col-start-3", block: "bg-wood-light h-20" },
+];
+
+function PlayerName({ entry }: { readonly entry: LeaderboardEntry }) {
+  return (
+    <>
+      {entry.username}
+      {entry.isMe ? <span> (vous)</span> : null}
+    </>
+  );
+}
+
+function ClubCount({ clubs }: { readonly clubs: number }) {
+  return (
+    <span className="font-display shrink-0 text-xl leading-none font-bold tabular-nums">
+      {clubs}
+      <span className="text-sm"> club{clubs > 1 ? "s" : ""}</span>
+    </span>
+  );
+}
+
+function PodiumStep({
+  entry,
+  step,
+}: {
+  readonly entry: LeaderboardEntry;
+  readonly step: Step;
+}) {
+  return (
+    <li
+      aria-current={entry.isMe ? "true" : undefined}
+      className={cn(
+        "row-start-1 flex min-w-0 flex-col items-center gap-1.5 text-center",
+        step.place,
+      )}
+    >
+      {entry.isVip ? <VipBadge /> : null}
+      <span className="line-clamp-2 max-w-full text-sm leading-tight font-semibold wrap-anywhere">
+        <PlayerName entry={entry} />
+      </span>
+      <span
+        className={cn(
+          "text-night flex w-full flex-col items-center gap-1 rounded-t-2xl pt-2.5",
+          step.block,
+          entry.isMe && "ring-pitch ring-3",
+        )}
+      >
+        <span className="font-display text-4xl leading-none font-extrabold tabular-nums">
+          {entry.rank}
+        </span>
+        <ClubCount clubs={entry.clubs} />
+      </span>
+    </li>
   );
 }
 
@@ -150,27 +225,20 @@ function Row({ entry }: { readonly entry: LeaderboardEntry }) {
     <li
       aria-current={entry.isMe ? "true" : undefined}
       className={cn(
-        "panel flex min-h-14 items-center gap-4 px-4",
-        entry.isMe && "border-pitch",
+        "bg-paper text-ink shadow-key-paper col-span-full flex min-h-12 items-center gap-3 rounded-2xl px-4 pb-1",
+        entry.isMe && "ring-pitch ring-3",
       )}
     >
-      <span
-        className={cn(
-          "font-display w-10 shrink-0 text-2xl font-bold tabular-nums",
-          entry.rank <= 3 ? "text-gold" : "text-chalk-muted",
-        )}
-      >
+      <span className="font-display w-8 shrink-0 text-2xl font-bold tabular-nums">
         {entry.rank}
       </span>
-      <span className="min-w-0 flex-1 truncate font-medium">
-        {entry.username}
-        {entry.isMe ? <span className="text-pitch"> (vous)</span> : null}
-        {entry.isVip ? <VipBadge className="ml-2 align-middle" /> : null}
+      <span className="flex min-w-0 flex-1 items-center gap-2 font-medium">
+        <span className="truncate">
+          <PlayerName entry={entry} />
+        </span>
+        {entry.isVip ? <VipBadge /> : null}
       </span>
-      <span className="font-display shrink-0 text-xl font-bold tabular-nums">
-        {entry.clubs}
-        <span className="sr-only"> club{entry.clubs > 1 ? "s" : ""}</span>
-      </span>
+      <ClubCount clubs={entry.clubs} />
     </li>
   );
 }

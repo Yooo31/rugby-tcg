@@ -47,6 +47,12 @@ export interface PlayerRepository {
   openBooster(): Promise<BoosterOpening>;
   /** Achète une offre de boosters en lingots. Rejette avec `InsufficientIngotsError`. */
   buyBoosters(offerId: BoosterOfferId): Promise<PlayerSnapshot>;
+  /**
+   * Recycle 20 doublons contre un booster bonus, les plus communs d'abord ; il
+   * reste un exemplaire de chaque carte. Rejette avec
+   * `NotEnoughDuplicatesError` s'il en manque.
+   */
+  recycleDuplicates(): Promise<PlayerSnapshot>;
   /** Rejette avec `RewardNotClaimableError` si la mission n'est pas terminée ou déjà prise. */
   claimMission(missionId: string): Promise<PlayerSnapshot>;
   /** Rejette avec `RewardNotClaimableError` si l'album n'est pas terminé ou déjà récompensé. */

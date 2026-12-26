@@ -78,14 +78,16 @@ function summaryHalo(pull: BestPull, total: number, faceUp: number) {
   };
 }
 
+/** Le bouton dit déjà la suite pendant le retournement : il ne clignote pas. */
 function actionLabel(turn: Turn, isLast: boolean): string {
-  if (turn !== "front") return "Retourner la carte";
+  if (turn === "back") return "Retourner la carte";
   return isLast ? "Voir le résumé" : "Carte suivante";
 }
 
 /**
  * Révèle les cartes, dans `BoosterOverlay` : la pile sortie du sachet, de dos.
- * On retourne celle du dessus, elle s'envole, la suivante avance.
+ * Une touche retourne la première ; chaque touche suivante l'envoie au loin et
+ * fait avancer la carte d'après, qui se retourne d'elle-même.
  */
 export function BoosterReveal({
   cards,
@@ -114,7 +116,7 @@ export function BoosterReveal({
     if (turn === "turning") return;
     if (isLast) return onDone();
     setIndex(index + 1);
-    setTurn("back");
+    setTurn("turning");
   };
 
   const halo = summary
@@ -151,6 +153,7 @@ export function BoosterReveal({
                     revealed={revealed}
                     depth={position - index}
                     order={total - position}
+                    isFirst={position === 0}
                     isTurned={position === index && turn !== "back"}
                     onTurned={() => {
                       setTurn("front");
@@ -166,7 +169,7 @@ export function BoosterReveal({
             <SparkBurst
               key={`sparks-${index}`}
               pull={current.pull}
-              delayMs={faceShownAt(current.pull)}
+              delayMs={faceShownAt(current.pull, index === 0)}
               cardRef={cardRef}
             />
           )}
@@ -176,7 +179,7 @@ export function BoosterReveal({
            * couché : à droite de la carte, faute de place dessous.
            */}
           <div
-            className="pointer-events-none absolute inset-x-0 bottom-[calc(7.75rem+max(0.75rem,env(safe-area-inset-bottom)))] z-30 flex h-16 flex-col items-center justify-end px-4 text-center [@media(max-height:31rem)]:top-[28%] [@media(max-height:31rem)]:bottom-auto [@media(max-height:31rem)]:left-[calc(50%+22dvh)]"
+            className="pointer-events-none absolute inset-x-0 bottom-[calc(8rem+max(0.75rem,env(safe-area-inset-bottom)))] z-30 flex h-16 flex-col items-center justify-end px-4 text-center [@media(max-height:31rem)]:top-[28%] [@media(max-height:31rem)]:bottom-auto [@media(max-height:31rem)]:left-[calc(50%+22dvh)]"
             aria-live="polite"
           >
             <AnimatePresence>

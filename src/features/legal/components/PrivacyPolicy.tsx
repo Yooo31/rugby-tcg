@@ -5,7 +5,7 @@ import { LegalPage } from "./LegalPage";
 /** Politique de confidentialité (RGPD). */
 export function PrivacyPolicy() {
   return (
-    <LegalPage title="Confidentialité" updatedOn="29 octobre 2026">
+    <LegalPage title="Confidentialité" updatedOn="26 décembre 2026">
       <section>
         <h2>Qui est responsable de vos données ?</h2>
         <p>
@@ -41,6 +41,10 @@ export function PrivacyPolicy() {
           <li>
             Si vous les acceptez, l&apos;adresse technique de notification de
             votre appareil.
+          </li>
+          <li>
+            Sur votre appareil seulement : la carte que vous mettez à la une et
+            le repère des cartes « Nouveau ». Ils ne nous sont jamais envoyés.
           </li>
           <li>
             Les corrections faites par l&apos;équipe sur votre compte (geste

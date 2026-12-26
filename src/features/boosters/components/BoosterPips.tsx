@@ -1,4 +1,5 @@
 import type { BoosterStock } from "@/domain";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 interface BoosterPipsProps {
@@ -13,6 +14,7 @@ export function BoosterPips({
   stock: { free, max, bonus },
   className,
 }: BoosterPipsProps) {
+  const [bonusAtArrival] = useState(bonus);
   const label =
     `${free} booster${plural(free)} gratuit${plural(free)} sur ${max}` +
     (bonus > 0 ? `, ${bonus} booster${plural(bonus)} bonus` : "");
@@ -38,7 +40,10 @@ export function BoosterPips({
         // Nouvelle valeur : elle ressort, le joueur voit son achat arriver.
         <span
           key={bonus}
-          className="text-gold font-display ease-out-expo ml-1 inline-block text-lg leading-none font-bold transition duration-500 starting:scale-200"
+          className={cn(
+            "text-gold font-display ease-out-expo ml-1 inline-block text-lg leading-none font-bold transition duration-500",
+            bonus !== bonusAtArrival && "starting:scale-200",
+          )}
         >
           +{bonus}
         </span>

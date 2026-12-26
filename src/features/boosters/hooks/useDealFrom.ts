@@ -1,4 +1,5 @@
 import { useLayoutEffect, type RefObject } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 
 const DEAL_MS = 520;
 /** Décalage entre deux cartes distribuées. */
@@ -71,10 +72,4 @@ function dealCard(
       timing,
     ),
   ];
-}
-
-function prefersReducedMotion(): boolean {
-  return (
-    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
-  );
 }

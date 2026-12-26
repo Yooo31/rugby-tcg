@@ -618,19 +618,21 @@
     transform: rotate(-18deg);
   }
 
-  /* ——— Emplacement vide (carte manquante d'un album) ——— */
+  /* ——— Emplacement vide (carte manquante), imprimé sur le papier crème ——— */
 
   .slot {
     --frame: transparent;
   }
 
   .slot .frame {
-    border: 1px dashed #ffffff2e;
+    border: 1px dashed
+      color-mix(in oklab, var(--color-ink-muted) 47%, transparent);
+    background: var(--color-paper-tile);
     box-shadow: none;
   }
 
   .slot .face {
-    background: #ffffff05;
+    background: none;
   }
 
   .slot .face::before {
@@ -638,19 +640,23 @@
   }
 
   .slot .crest {
-    margin-top: 0;
-    filter: grayscale(1) brightness(0.55);
-    opacity: 0.4;
+    filter: grayscale(1);
+    opacity: 0.42;
   }
 
   .slot .name,
   .slot .locality {
     text-align: center;
-    color: var(--color-chalk-faint);
+    color: var(--color-ink-muted);
   }
 
   .slot .name {
     font-size: 7.4cqw;
+  }
+
+  /* Losanges de rareté : seulement sur la carte miniature, ci-dessous. */
+  .pips {
+    display: none;
   }
 
   /*
@@ -662,6 +668,20 @@
     .footer,
     .powerLabel {
       display: none;
+    }
+
+    .pips {
+      display: flex;
+      gap: 2cqw;
+      margin-top: 2.5cqw;
+      color: var(--rarity);
+    }
+
+    .pips > i {
+      width: 5.5cqw;
+      height: 5.5cqw;
+      background: currentColor;
+      transform: rotate(45deg) scale(0.8);
     }
 
     .division {
@@ -678,6 +698,11 @@
 
     .slot .name {
       font-size: 10cqw;
+    }
+
+    /* Sans losanges, son nom passerait sous les étiquettes du classeur. */
+    .special .name {
+      margin-bottom: 7cqw;
     }
 
     .crest > svg {

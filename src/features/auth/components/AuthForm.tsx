@@ -36,7 +36,10 @@ export function AuthForm({ action, submitLabel, children }: AuthFormProps) {
         role="status"
         className="flex flex-col items-center gap-3 py-2 text-center"
       >
-        <MailCheck aria-hidden className="text-pitch size-10" />
+        <MailCheck
+          aria-hidden
+          className="text-pitch on-paper:text-turf size-10"
+        />
         <p className="text-sm text-pretty">{state.notice}</p>
       </div>
     );
@@ -46,7 +49,10 @@ export function AuthForm({ action, submitLabel, children }: AuthFormProps) {
     <form action={formAction} className="flex flex-col gap-4" noValidate>
       {children(state)}
       {state.error ? (
-        <p role="alert" className="text-danger text-sm">
+        <p
+          role="alert"
+          className="text-danger on-paper:text-danger-ink text-sm"
+        >
           {state.error}
         </p>
       ) : null}

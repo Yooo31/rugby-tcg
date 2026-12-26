@@ -1,8 +1,10 @@
 import {
   BoosterQuotaExceededError,
   CosmeticUnavailableError,
+  DUPLICATES_PER_BOOSTER,
   InsufficientIngotsError,
   LocalAreaUnavailableError,
+  NotEnoughDuplicatesError,
   RewardNotClaimableError,
   UsernameTakenError,
 } from "@/domain";
@@ -19,6 +21,7 @@ export type GameErrorCode =
   | "cosmetic-unavailable"
   | "username-taken"
   | "area-unavailable"
+  | "not-enough-duplicates"
   | "rate-limited"
   | "invalid-request";
 
@@ -75,6 +78,10 @@ const REFUSALS: Record<GameErrorCode, Refusal> = {
   "area-unavailable": {
     error: LocalAreaUnavailableError,
     message: "Pas assez de clubs ici pour un booster : choisissez-en un autre.",
+  },
+  "not-enough-duplicates": {
+    error: NotEnoughDuplicatesError,
+    message: `Il vous faut ${DUPLICATES_PER_BOOSTER} doublons pour un booster.`,
   },
   "rate-limited": {
     error: RateLimitedError,

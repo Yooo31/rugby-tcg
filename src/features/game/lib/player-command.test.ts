@@ -18,6 +18,7 @@ function fakePlayer(): PlayerRepository {
     get: snapshot,
     openBooster: opening,
     buyBoosters: snapshot,
+    recycleDuplicates: snapshot,
     claimMission: snapshot,
     claimAlbumReward: snapshot,
     claimSeasonTier: snapshot,

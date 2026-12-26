@@ -251,6 +251,20 @@ describe("recordChanges", () => {
     });
   });
 
+  it("écrit la baisse d'un nombre d'exemplaires", () => {
+    const after: PlayerRecord = {
+      ...before,
+      collection: [{ ...before.collection[0], count: 1 }],
+      wallet: { ingots: 120, bonusBoosters: 3 },
+    };
+    const writes = recordChanges(before, after);
+    expect(writes.cards).toEqual([
+      { clubId: "castres", rarity: "rare", count: 1, firstObtainedAt: since },
+    ]);
+    expect(writes.player).toMatchObject({ ingots: 120, bonusBoosters: 3 });
+    expect(ingotFlow(before, after, [])).toEqual({ earned: 0, spent: 0 });
+  });
+
   it("écrit la réserve entamée pour la première fois", () => {
     const after = {
       ...EMPTY_PLAYER_RECORD,

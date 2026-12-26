@@ -13,7 +13,7 @@ export function TermsOfUse() {
   return (
     <LegalPage
       title="Conditions générales d'utilisation"
-      updatedOn="29 octobre 2026"
+      updatedOn="26 décembre 2026"
     >
       <section>
         <h2>Le jeu</h2>
@@ -71,7 +71,8 @@ export function TermsOfUse() {
           <li>
             Nous pouvons faire évoluer le jeu (équilibrage, nouvelles saisons,
             clubs d&apos;une nouvelle saison). Une carte obtenue reste dans
-            votre collection.
+            votre collection ; seuls en sortent les doublons que vous choisissez
+            de recycler contre un booster.
           </li>
         </ul>
       </section>

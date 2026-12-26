@@ -55,7 +55,8 @@ function areaOf(club: Club, kind: LocalAreaKind): LocalArea {
     : { kind, id: club.department };
 }
 
-function areaName(area: LocalArea): string {
+/** Nom du territoire, pour le joueur. */
+export function areaName(area: LocalArea): string {
   return area.kind === "region" ? regionName(area.id) : departmentName(area.id);
 }
 

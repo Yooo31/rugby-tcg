@@ -208,7 +208,8 @@ const samePlayerRow = (a: PlayerRow, b: PlayerRow) =>
 
 /**
  * Ne réécrit que ce qui a changé. Le domaine n'enlève jamais une carte ni un
- * album récupéré, ni un cosmétique : seuls des ajouts et des mises à jour sont prévus.
+ * album récupéré, ni un cosmétique : seuls des ajouts et des mises à jour sont
+ * prévus. Un nombre d'exemplaires peut baisser (recyclage), jamais sous 1.
  */
 export function recordChanges(
   before: PlayerRecord,
