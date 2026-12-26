@@ -49,7 +49,7 @@ function Collection({ game }: { readonly game: ReadyGame }) {
         <EmptyState
           title="Vestiaire vide"
           description="Vous n'avez encore aucune carte. Ouvrez votre premier booster pour lancer la collection."
-          action={<ButtonLink href="/boosters">Ouvrir un booster</ButtonLink>}
+          action={<ButtonLink href="/">Ouvrir un booster</ButtonLink>}
         />
       </div>
     );

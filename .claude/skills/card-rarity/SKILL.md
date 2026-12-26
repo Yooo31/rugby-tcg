@@ -38,4 +38,4 @@ La **rareté** décrit l'objet (finition de la carte). La **puissance** décrit 
 
 ## Vérifier
 
-Ouvrir `/collection` avec une carte de chaque rareté, en 390 px et en grand écran, survoler, ouvrir la carte en grand, puis activer « réduire les animations ».
+Ouvrir `/classeur` avec une carte de chaque rareté, en 390 px et en grand écran, survoler, ouvrir la carte en grand, puis activer « réduire les animations ».

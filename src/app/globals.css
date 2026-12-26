@@ -31,6 +31,24 @@
   --color-france-red: #e1000f;
   --color-danger: #ff6b6b;
 
+  /* Pastille de nombre : ce qui attend le joueur. */
+  --color-alert: #d92a41;
+
+  /* Papier crème des panneaux : fond, bloc posé dessus, liseré, encres. */
+  --color-paper: #f7f1dc;
+  --color-paper-tile: #ebe0bd;
+  --color-paper-line: #cfc29a;
+  --color-ink: #1c2b22;
+  --color-ink-muted: #4b5b50;
+
+  /* Boutons secondaires (ronds, « Fermer ») et barres du jeu. */
+  --color-turf: #2b5849;
+  --color-turf-deep: #153429;
+  --color-tabs: #061a13;
+  --color-hud: #04120dcc;
+  /* Fond des écrans-scènes : la nuit verte du stade. */
+  --color-scene: #082019;
+
   /* Raretés. */
   --color-rarity-common: #9fb0bb;
   --color-rarity-rare: #58b4ff;
@@ -52,9 +70,15 @@
 
   --radius-panel: 1.25rem;
   --radius-control: 0.875rem;
+  --radius-sheet: 1.625rem;
 
   --shadow-panel: 0 1px 0 0 #ffffff0f inset, 0 18px 40px -24px #000000;
-  --shadow-glow-pitch: 0 0 0 1px #37d67f40, 0 10px 40px -10px #37d67f80;
+  /* Tranche des boutons : elle s'écrase quand on appuie. */
+  --shadow-key-pitch: inset 0 -4px 0 #17884a;
+  --shadow-key-pitch-down: inset 0 -1px 0 #17884a;
+  --shadow-key-turf: inset 0 -4px 0 var(--color-turf-deep);
+  --shadow-key-turf-down: inset 0 -1px 0 var(--color-turf-deep);
+  --shadow-key-paper: inset 0 -3px 0 var(--color-paper-line);
 
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
   /* Animations permanentes de la carte spéciale (cadre, reflet). */
@@ -70,6 +94,22 @@
     to {
       background-position: -200% 0;
     }
+  }
+}
+
+/*
+ * Place prise par la coquille du jeu, encoches comprises. Un écran-scène n'en a
+ * pas besoin : son cadre l'a déjà retirée (`100cqh` y vaut la hauteur utile).
+ */
+:root {
+  --hud-height: calc(max(0.75rem, env(safe-area-inset-top)) + 3.5rem);
+  --tabs-height: calc(4.5rem + env(safe-area-inset-bottom));
+}
+
+/* Grand écran : les onglets montent dans la barre du haut. */
+@media (width >= 48rem) {
+  :root {
+    --tabs-height: 0px;
   }
 }
 
@@ -161,11 +201,6 @@
   );
   background-size: 200% 100%;
   animation: var(--animate-shimmer);
-}
-
-/* Marge basse qui dégage la barre d'onglets et l'encoche des téléphones. */
-@utility pb-safe-nav {
-  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
 }
 
 @utility scrollbar-none {

@@ -15,7 +15,6 @@ test("l'ouverture se joue d'un seul bouton, qui ne bouge jamais", async ({
   // Inscription, scène 3D sans carte graphique, puis cinq cartes.
   test.slow();
   await signUp(page, uniquePlayer("Ouvreur"));
-  await page.goto("/boosters");
   await page.getByRole("button", { name: "Ouvrir le booster" }).click();
 
   const button = mainButton(page);

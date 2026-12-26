@@ -9,3 +9,4 @@ export {
   ClubCard,
   SpecialCard,
 } from "./components/ClubCard";
+export { ClubCrest } from "./components/ClubCrest";

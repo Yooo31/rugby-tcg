@@ -4,10 +4,10 @@ import { signUp, uniquePlayer } from "./helpers";
 
 const GAME_PAGES = [
   "/",
-  "/boosters",
-  "/collection",
-  "/albums",
-  "/missions",
+  "/tour",
+  "/club",
+  "/classeur",
+  "/classeur/region-bre",
   "/classement",
   "/boutique",
   "/saison",

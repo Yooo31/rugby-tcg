@@ -115,7 +115,7 @@ font baisser le prix du booster :
 - **2,99 €, une seule fois par compte** : 500 lingots et 7 jours de pass VIP.
 - Le premier achat est le plus dur à obtenir ; un joueur qui a payé une fois
   rachète beaucoup plus facilement. Pas de promotion en plus.
-- Proposée sur l'accueil et en tête de la boutique, tant qu'elle n'est pas
+- Proposée en tête de la boutique, tant qu'elle n'est pas
   prise.
 
 ### 3.2 ter Boosters régionaux et départementaux

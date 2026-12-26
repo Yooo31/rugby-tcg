@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { SEASON_TIERS, type SeasonProgress } from "@/domain";
 
-/** Bandeau de l'accueil : la saison en cours et les paliers à récupérer. */
+/** Bandeau de Mon club : la saison en cours et les paliers à récupérer. */
 export function SeasonTeaser({
   progress,
 }: {

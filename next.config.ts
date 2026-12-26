@@ -1,5 +1,6 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
+import { LEGACY_REDIRECTS } from "./src/lib/legacy-redirects";
 import {
   securityContextFrom,
   securityHeaders,
@@ -10,8 +11,9 @@ const SECURITY_HEADERS = securityHeaders(securityContextFrom(process.env));
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  // La pastille de développement recouvrait le premier onglet de la barre mobile.
-  devIndicators: { position: "top-right" },
+  // La pastille de développement recouvrait un onglet ou les lingots selon son
+  // coin ; les erreurs, elles, s'affichent toujours.
+  devIndicators: false,
   turbopack: {
     rules: {
       "*.css": {
@@ -30,6 +32,7 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     "/*": ["./node_modules/.pnpm/prisma@*/**/*"],
   },
+  redirects: async () => [...LEGACY_REDIRECTS],
   async headers() {
     return [
       { source: "/(.*)", headers: SECURITY_HEADERS },

@@ -60,7 +60,7 @@ describe("notifications", () => {
     expect(notificationMessage("booster-ready", base, at("13:05"))).toEqual({
       title: "Un booster est prêt",
       body: "Réserve : 1 sur 3. Ouvrez-les avant qu'elle soit pleine.",
-      url: "/boosters",
+      url: "/",
     });
     expect(lastRefillAt({ ...base, reserve: null }, at("13:05"))).toBeNull();
   });
