@@ -49,6 +49,15 @@
   /* Fond des écrans-scènes : la nuit verte du stade. */
   --color-scene: #082019;
 
+  /* Vestiaire et classeur : bois, casier, ardoise, cuir de la couverture. */
+  --color-wood-light: #d99a4e;
+  --color-wood: #b87a3c;
+  --color-wood-dark: #7a4a1f;
+  --color-tiles: #164a3b;
+  --color-locker: #2d8a63;
+  --color-locker-deep: #17503a;
+  --color-slate: #1f2f2b;
+
   /* Raretés. */
   --color-rarity-common: #9fb0bb;
   --color-rarity-rare: #58b4ff;
@@ -84,6 +93,9 @@
   /* Animations permanentes de la carte spéciale (cadre, reflet). */
   --duration-special-frame: 5s;
   --duration-special-foil: 6s;
+  /* Page du classeur que l'on tourne. */
+  --duration-page-turn: 500ms;
+  --ease-page-turn: cubic-bezier(0.5, 0, 0.4, 1);
 
   --animate-shimmer: shimmer 1.6s linear infinite;
 

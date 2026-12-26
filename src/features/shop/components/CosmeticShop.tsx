@@ -15,7 +15,7 @@ import {
   type CosmeticKind,
   type CosmeticUnlock,
 } from "@/domain";
-import { AlbumThemeSurface } from "@/features/albums";
+import { AlbumThemeSurface } from "@/features/binder";
 import { CardBack, ClubCard } from "@/features/cards";
 import type { ReadyGame } from "@/features/game";
 import { cn } from "@/lib/utils";

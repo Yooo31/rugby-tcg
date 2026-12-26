@@ -19,6 +19,7 @@ Un match en nocturne : la nuit autour, la pelouse éclairée, la craie des ligne
 | Secondaire | `turf`, `turf-deep` (boutons, ronds)            | `#2b5849`, `#153429`            |
 | Coquille   | `scene`, `tabs`, `hud`                          | `#082019`, `#061a13`…           |
 | Alerte     | `alert` (pastille de nombre)                    | `#d92a41`                       |
+| Vestiaire  | `wood-*`, `tiles`, `locker-*`, `slate`          | bois, murs, casier, ardoise     |
 | Raretés    | `rarity-common`, `-rare`, `-epic`, `-legendary` | gris, bleu, violet, or          |
 
 - **Vert pelouse** : l'action principale et la progression. **Or** : ce qui se gagne (nouveauté, album terminé, légendaire). Ne pas les intervertir.
@@ -36,6 +37,8 @@ Format 5:7. De haut en bas : division et puissance, blason, nom, ville et dépar
 | Épique     | cadre violet, feuille holographique                                |
 | Légendaire | cadre or en rotation, holographie animée, scintillements, nom doré |
 
+Sous 140 px de large, le nom de la rareté laisse la place à un à quatre losanges : elle se lit sans la couleur. L'emplacement d'une carte manquante (`CardSlot`) est imprimé sur le papier crème.
+
 La carte s'incline vers le doigt ou la souris, avec un reflet de lumière. Détails dans le skill `card-rarity`.
 
 ## Mise en page
@@ -43,6 +46,8 @@ La carte s'incline vers le doigt ou la souris, avec un reflet de lumière. Déta
 - Mobile d'abord. Contenu centré, 72 rem au plus.
 - Navigation : trois onglets, en bas sur mobile, dans la barre du haut à partir de `md`.
 - Écran-scène (Boosters, Le Tour, Mon club, classeur) : un objet vedette, plein écran, rien ne défile.
+- Classeur : couverture de cuir (ou thème d'album équipé), pages de papier crème de neuf cartes ; trois pages montées au plus.
+- Sur le papier, une jauge est `onPaper` (ni le vert vif ni l'or n'y ont assez de contraste).
 - Panneau : `PaperSheet`, papier crème et liseré pointillé ; il monte du bas, ou se pose au centre sur grand écran.
 - Une page (boutique, compte…) = un `ScreenHeader` (sur-titre vert + grand titre), puis des blocs `panel`.
 - Cibles tactiles de 44 px au moins ; action principale en bas, à portée de pouce.
