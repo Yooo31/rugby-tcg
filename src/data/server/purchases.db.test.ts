@@ -1,6 +1,6 @@
 import { createAuthUser, createTestPrisma } from "@/test/db";
 import { ensurePlayerRow } from "./prisma-store";
-import { creditIngotPurchase } from "./purchases";
+import { creditPurchase } from "./purchases";
 
 const prisma = createTestPrisma();
 afterAll(() => prisma.$disconnect());
@@ -17,8 +17,14 @@ describe("achat de lingots", () => {
     const reference = `paiement-${playerId}`;
 
     expect(
-      await creditIngotPurchase(prisma, playerId, { packId: "bag", reference }),
-    ).toBe(true);
+      await creditPurchase(
+        prisma,
+        playerId,
+        { kind: "ingots", id: "bag" },
+        reference,
+        new Date(),
+      ),
+    ).toBe("credited");
     expect(await ingotsOf(playerId)).toBe(700);
     expect(
       await prisma.ingotPurchase.findMany({
@@ -39,10 +45,17 @@ describe("achat de lingots", () => {
     const reference = `rafale-${playerId}`;
     const results = await Promise.all(
       Array.from({ length: 3 }, () =>
-        creditIngotPurchase(prisma, playerId, { packId: "handful", reference }),
+        creditPurchase(
+          prisma,
+          playerId,
+          { kind: "ingots", id: "handful" },
+          reference,
+          new Date(),
+        ),
       ),
     );
-    expect(results.filter(Boolean)).toHaveLength(1);
+    expect(results.filter((result) => result === "credited")).toHaveLength(1);
+    expect(results.filter((result) => result === "replayed")).toHaveLength(2);
     expect(await ingotsOf(playerId)).toBe(200);
     expect(await prisma.ingotPurchase.count({ where: { playerId } })).toBe(1);
   });
@@ -54,10 +67,13 @@ describe("achat de lingots", () => {
       where: { id: playerId },
       data: { ingots: 120 },
     });
-    await creditIngotPurchase(prisma, playerId, {
-      packId: "trunk",
-      reference: `cumul-${playerId}`,
-    });
+    await creditPurchase(
+      prisma,
+      playerId,
+      { kind: "ingots", id: "trunk" },
+      `cumul-${playerId}`,
+      new Date(),
+    );
     expect(await ingotsOf(playerId)).toBe(3_720);
   });
 });

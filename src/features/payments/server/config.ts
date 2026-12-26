@@ -27,6 +27,14 @@ export function webhookDependencies(): WebhookDependencies | null {
     secret,
     credit: paymentData.credit,
     revoke: paymentData.revoke,
+    refund: async (paymentIntent, reference) => {
+      // La clé d'idempotence évite un second remboursement si Stripe renvoie
+      // l'événement.
+      await stripe.refunds.create(
+        { payment_intent: paymentIntent, reason: "duplicate" },
+        { idempotencyKey: `refund-${reference}` },
+      );
+    },
     sessionOfPayment: async (paymentIntent) => {
       const sessions = await stripe.checkout.sessions.list({
         payment_intent: paymentIntent,
