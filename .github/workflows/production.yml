@@ -1,15 +1,17 @@
-# Mise en production de `main` : les migrations Prisma d'abord, puis le
-# déploiement Vercel. Vercel ne déploie plus `main` de lui-même
+# Mise en production de `main`, une fois sa CI verte : les migrations Prisma
+# d'abord, puis le déploiement Vercel. Vercel ne déploie plus `main` de lui-même
 # (`git.deploymentEnabled` dans vercel.json) : sans cet ordre, le nouveau code
-# servait des joueurs avant que la base ne l'accepte (v0.7.0, booster
-# départemental). La CI a déjà validé ce code sur la PR de MEP : on n'attend pas
-# celle de `main`, que release.yml attend pour publier la version.
+# servait des joueurs avant que la base ne l'accepte (v0.7.0). release.yml
+# attend ce workflow pour publier la version.
 name: Production
 
 on:
-  push:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
     branches: [main]
-  # Redéployer à la main (Vercel en panne, hook régénéré…).
+  # Redéployer à la main (Vercel en panne, hook régénéré…) : sans CI, à réserver
+  # à un commit de `main` déjà vérifié.
   workflow_dispatch:
 
 permissions:
@@ -20,9 +22,14 @@ concurrency:
   group: production
   cancel-in-progress: false
 
+env:
+  # Le commit vérifié par la CI (ou la tête de `main` pour un lancement manuel).
+  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
 jobs:
   migrate:
     name: Migrations
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Les secrets de la base ne sont lisibles que dans cet environnement,
@@ -31,14 +38,15 @@ jobs:
     steps:
       - name: Secret présent
         env:
-          DIRECT_URL: ${{ secrets.DIRECT_URL }}
+          VALUE: ${{ secrets.DIRECT_URL }}
         run: |
-          if [ -z "$DIRECT_URL" ]; then
+          if [ -z "$VALUE" ]; then
             echo "::error::Secret DIRECT_URL absent de l'environnement production (voir docs/exploitation.md, Mise en production)."
             exit 1
           fi
       - uses: actions/checkout@v7
         with:
+          ref: ${{ env.SHA }}
           persist-credentials: false
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
@@ -58,18 +66,32 @@ jobs:
     needs: migrate
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    environment:
-      name: production
-      url: https://rugby-tcg.vercel.app
+    environment: production
     steps:
-      # Le hook construit et met en ligne la tête de `main` ; l'avancement se
-      # suit dans le tableau de bord Vercel.
-      - name: Déclencher le déploiement
+      - name: Secret présent
         env:
-          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+          VALUE: ${{ secrets.VERCEL_DEPLOY_HOOK }}
         run: |
-          if [ -z "$HOOK" ]; then
+          if [ -z "$VALUE" ]; then
             echo "::error::Secret VERCEL_DEPLOY_HOOK absent de l'environnement production (voir docs/exploitation.md, Mise en production)."
             exit 1
           fi
-          curl --fail --silent --show-error --request POST "$HOOK"
+      # Le hook déploie la tête de `main`, pas un commit précis : si `main` a
+      # avancé, ce code n'est pas celui qu'on vient de migrer. On laisse alors
+      # le run suivant (en attente derrière `concurrency`) migrer puis déployer.
+      - name: Toujours la tête de main
+        id: head
+        run: |
+          head=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/heads/main | cut -f1)
+          if [ "$head" = "$SHA" ]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::main a avancé ($head) : le run suivant déploiera."
+            echo "current=false" >> "$GITHUB_OUTPUT"
+          fi
+      # L'avancement du déploiement se suit dans le tableau de bord Vercel.
+      - name: Déclencher le déploiement
+        if: steps.head.outputs.current == 'true'
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: curl --fail --silent --show-error --request POST "$HOOK"

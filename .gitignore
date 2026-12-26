@@ -62,7 +62,3 @@ supabase/.branches/
 
 # copies de travail des agents
 /.claude/worktrees/
-
-# Sorties de pnpm release:plan
-release-body.md
-release-notes.md

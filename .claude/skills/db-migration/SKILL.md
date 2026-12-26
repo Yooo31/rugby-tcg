@@ -8,7 +8,7 @@ description: Créer ou modifier une table, une colonne, une contrainte ou un ind
 Charger aussi le skill `supabase-postgres-best-practices` pour le SQL lui-même.
 
 1. **Schéma** : modifier `prisma/schema.prisma` (colonnes en `snake_case` par `@map`, tables par `@@map`).
-2. **Compatible avec la version en ligne** : la migration s'applique avant le déploiement du nouveau code, et l'ancien code tourne encore pendant quelques minutes (ou plus si la MEP échoue après). Elle ne casse donc jamais le code en production : ajouter avant de retirer, élargir une contrainte avant de la resserrer, une colonne nouvelle nullable ou avec une valeur par défaut. Retirer ou renommer se fait en deux MEP : d'abord le code qui ne s'en sert plus, puis la migration.
+2. **Compatible avec la version en ligne** : la migration s'applique avant le déploiement du nouveau code, et l'ancien code tourne encore tant que ce déploiement n'a pas réussi. Elle ne casse donc jamais le code en production : ajouter avant de retirer, élargir une contrainte avant de la resserrer, une colonne nouvelle nullable ou avec une valeur par défaut. Retirer ou renommer se fait en deux MEP : d'abord le code qui ne s'en sert plus, puis la migration.
 3. **Migration à la main** : `prisma/migrations/<AAAAMMJJhhmmss>_<sujet>/migration.sql`, un commentaire en tête qui dit pourquoi. `migrate dev` et `migrate diff` refusent la clé étrangère vers `auth.users` : écrire le SQL plutôt que de compter dessus. Les migrations déjà appliquées ne se modifient jamais.
 4. **Toute nouvelle table** finit par :
    ```sql
