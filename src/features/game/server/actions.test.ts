@@ -8,6 +8,7 @@ import { InsufficientIngotsError, type PlayerSnapshot } from "@/domain";
 import { requireAuthUser } from "@/features/auth/server";
 import { ACTION_WINDOW_MS, ACTIONS_PER_WINDOW } from "../lib/inputs";
 import { getLeaderboard, playerCommand } from "./actions";
+import { simulatedPlayer } from "./simulation";
 
 // `src/test/setup.ts` double ces actions pour les écrans : ici, les vraies.
 vi.unmock("@/features/game/server/actions");
@@ -22,6 +23,8 @@ const limiter = vi.hoisted(() => ({
   options: null as { limit: number; windowMs: number } | null,
 }));
 
+// Hors serveur simulé par défaut ; un test l'allume.
+vi.mock("./simulation", () => ({ simulatedPlayer: vi.fn(async () => null) }));
 vi.mock("@/features/auth/server", () => ({
   requireAuthUser: vi.fn(async () => ({ id: PLAYER, email: "joueur@club.fr" })),
 }));
@@ -81,12 +84,15 @@ describe("playerCommand", () => {
   });
 
   it("refuse sans rien exécuter quand le joueur va trop vite", async () => {
+    const get = vi.fn(async () => SNAPSHOT);
+    withPlayer({ get });
     limiter.take.mockResolvedValue(false);
     expect(await playerCommand("get", [])).toEqual({
       ok: false,
       error: "rate-limited",
     });
-    expect(createServerPlayerRepository).not.toHaveBeenCalled();
+    // Le dépôt peut être construit (sans requête) : aucune méthode ne tourne.
+    expect(get).not.toHaveBeenCalled();
   });
 
   it("transforme un refus du domaine en code", async () => {
@@ -156,5 +162,22 @@ describe("getLeaderboard", () => {
       error: "invalid-request",
     });
     expect(get).not.toHaveBeenCalled();
+  });
+});
+
+describe("serveur simulé", () => {
+  it("sert le joueur simulé, sans session ni parrainage", async () => {
+    const openBooster = vi.fn(async () => OPENING);
+    vi.mocked(simulatedPlayer).mockResolvedValueOnce({
+      playerId: "simule",
+      player: { openBooster },
+    } as never);
+    expect(await playerCommand("openBooster", [])).toEqual({
+      ok: true,
+      value: OPENING,
+    });
+    expect(openBooster).toHaveBeenCalled();
+    expect(requireAuthUser).not.toHaveBeenCalled();
+    expect(referralData.settle).not.toHaveBeenCalled();
   });
 });

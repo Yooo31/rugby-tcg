@@ -184,9 +184,9 @@ describe("webhook Stripe", () => {
       ),
     ).toBe("refusé : à rembourser");
     expect(dependencies.refund).not.toHaveBeenCalled();
-    expect(error).toHaveBeenCalledWith(
-      "Paiement à rembourser à la main : cs_test_1",
-    );
+    expect(error).toHaveBeenCalledWith("Paiement à rembourser à la main", {
+      reference: "cs_test_1",
+    });
   });
 
   it("ne rembourse ni un paiement crédité, ni un événement renvoyé", async () => {
