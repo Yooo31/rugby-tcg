@@ -13,6 +13,8 @@ const GAME_PAGES = [
   "/saison",
   "/vip",
   "/compte",
+  "/compte/mot-de-passe",
+  "/paiement/merci",
 ];
 const PUBLIC_PAGES = [
   "/connexion",

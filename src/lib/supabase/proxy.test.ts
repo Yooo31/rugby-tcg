@@ -50,7 +50,7 @@ describe("aiguillage des requêtes", () => {
     expect(response.headers.get("Cache-Control")).toContain("no-store");
   });
 
-  it("ne retient pas l'accueil comme page de retour", async () => {
+  it("ne retient pas la racine comme page de retour", async () => {
     signedIn(false);
     const response = await updateSession(request("/"));
     expect(new URL(response.headers.get("location") ?? "").search).toBe("");

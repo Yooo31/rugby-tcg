@@ -5,10 +5,13 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { AsyncButton } from "@/components/ui/async-button";
 import { Button } from "@/components/ui/button";
+import { PaperSection } from "@/components/ui/paper-section";
 import { IngotAmount } from "@/components/ui/reward";
+import { RoundButton } from "@/components/ui/round-button";
 import {
   COSMETIC_KINDS,
   cosmeticsOfKind,
+  DEFAULT_COSMETICS,
   type Club,
   type Cosmetic,
   type CosmeticId,
@@ -24,12 +27,6 @@ export const COSMETIC_KIND_LABELS: Record<CosmeticKind, string> = {
   "card-back": "Dos de carte",
   "card-frame": "Cadres de carte",
   "album-theme": "Thèmes d'album",
-};
-
-const KIND_HINTS: Record<CosmeticKind, string> = {
-  "card-back": "Vu à l'ouverture de vos boosters.",
-  "card-frame": "Autour de vos cartes, sans changer leur rareté.",
-  "album-theme": "En tête de vos pages d'album.",
 };
 
 function unlockLabel(unlock: CosmeticUnlock): string {
@@ -48,6 +45,12 @@ interface Purchase {
   readonly buy: (id: CosmeticId) => Promise<void>;
 }
 
+const KIND_HINTS: Record<CosmeticKind, string> = {
+  "card-back": "Vu à l'ouverture de vos boosters.",
+  "card-frame": "Autour de vos cartes, sans changer leur rareté.",
+  "album-theme": "En tête de vos pages d'album.",
+};
+
 /** Section « Cosmétiques » de la boutique : aperçu, prix, achat et équipement. */
 export function CosmeticShop({ game }: { readonly game: ReadyGame }) {
   // Club d'exemple pour l'aperçu des cadres : le premier du catalogue.
@@ -65,31 +68,24 @@ export function CosmeticShop({ game }: { readonly game: ReadyGame }) {
   const purchase: Purchase = { isPaying, buy };
   const [previewed, setPreviewed] = useState<Cosmetic | null>(null);
   return (
-    <section aria-labelledby="cosmetiques" className="flex flex-col gap-4">
-      <div className="flex flex-col gap-1">
-        <h2 id="cosmetiques" className="text-2xl font-bold">
-          Cosmétiques
-        </h2>
-        <p className="text-chalk-muted text-sm text-pretty">
-          Pour vous distinguer, sans rien changer au jeu. Touchez un cosmétique
-          pour le voir en grand.
-        </p>
-      </div>
+    <PaperSection title="Cosmétiques" aside="Sans effet sur le jeu">
       {COSMETIC_KINDS.map((kind) => (
         <section
           key={kind}
           aria-labelledby={`cosmetiques-${kind}`}
           className="flex flex-col gap-2"
         >
-          <div>
-            <h3 id={`cosmetiques-${kind}`} className="text-xl font-bold">
-              {COSMETIC_KIND_LABELS[kind]}
-            </h3>
-            <p className="text-chalk-muted text-sm">{KIND_HINTS[kind]}</p>
-          </div>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <h3
+            id={`cosmetiques-${kind}`}
+            className="text-lg font-bold normal-case"
+          >
+            {COSMETIC_KIND_LABELS[kind]}
+          </h3>
+          {/* Il glisse jusqu'aux bords du papier. `relative` : sans lui, les
+              textes `sr-only` hors champ élargiraient la page. */}
+          <ul className="relative -mx-4 flex snap-x scroll-px-4 scrollbar-none gap-3 overflow-x-auto overscroll-x-contain px-4">
             {cosmeticsOfKind(kind).map((cosmetic) => (
-              <li key={cosmetic.id}>
+              <li key={cosmetic.id} className="w-34 shrink-0 snap-start">
                 <CosmeticOffer
                   cosmetic={cosmetic}
                   game={game}
@@ -109,7 +105,7 @@ export function CosmeticShop({ game }: { readonly game: ReadyGame }) {
         sample={sample}
         onClose={() => setPreviewed(null)}
       />
-    </section>
+    </PaperSection>
   );
 }
 
@@ -123,7 +119,7 @@ function CosmeticPreview({
   readonly sample: Club | undefined;
   readonly isLarge?: boolean;
 }) {
-  const width = isLarge ? "w-56" : "w-24";
+  const width = isLarge ? "w-56" : "w-20";
   switch (cosmetic.kind) {
     case "card-back":
       return <CardBack design={cosmetic.id} className={cn("mx-auto", width)} />;
@@ -142,11 +138,15 @@ function CosmeticPreview({
         <AlbumThemeSurface
           theme={cosmetic.id}
           className={cn(
-            "border-line flex aspect-[5/7] items-end rounded-xl border",
-            isLarge ? "w-56 p-5" : "w-24 p-3",
+            "border-paper-line flex aspect-[5/7] items-end rounded-xl border text-left",
+            // Sans thème, l'en-tête du classeur est en papier.
+            cosmetic.id === DEFAULT_COSMETICS["album-theme"]
+              ? "bg-paper text-ink"
+              : "text-chalk",
+            isLarge ? "w-56 p-5" : "w-20 p-2",
           )}
         >
-          <p className={cn("font-bold", isLarge ? "text-3xl" : "text-lg")}>
+          <p className={cn("font-bold", isLarge ? "text-3xl" : "text-base")}>
             Album
           </p>
         </AlbumThemeSurface>
@@ -179,14 +179,16 @@ function CosmeticPreviewDialog({
       {cosmetic ? (
         <div className="flex flex-col items-center gap-5">
           <CosmeticPreview cosmetic={cosmetic} sample={sample} isLarge />
-          <div className="panel flex w-full flex-col gap-3 p-4">
+          <div className="paper flex w-full flex-col gap-3 p-4">
             <div className="flex flex-col gap-1">
-              <p className="eyebrow">{COSMETIC_KIND_LABELS[cosmetic.kind]}</p>
-              <h3 className="font-display text-2xl leading-tight font-bold uppercase">
+              <p className="text-ink-muted text-sm">
+                {COSMETIC_KIND_LABELS[cosmetic.kind]}
+              </p>
+              <h3 className="text-2xl leading-tight font-bold normal-case">
                 {cosmetic.name}
               </h3>
-              <p className="text-chalk-muted text-sm text-pretty">
-                {cosmetic.description}
+              <p className="text-sm text-pretty">
+                {cosmetic.description} {KIND_HINTS[cosmetic.kind]}
               </p>
               <UnlockHint cosmetic={cosmetic} game={game} />
             </div>
@@ -196,14 +198,7 @@ function CosmeticPreviewDialog({
               purchase={purchase}
             />
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="border-line-strong bg-surface-raised hover:bg-surface-hover grid size-12 place-items-center rounded-full border transition"
-          >
-            <X aria-hidden className="size-5" />
-            <span className="sr-only">Fermer</span>
-          </button>
+          <RoundButton icon={X} label="Fermer" onClick={onClose} />
         </div>
       ) : null}
     </dialog>
@@ -220,7 +215,7 @@ function UnlockHint({
   if (game.cosmetics.owned.includes(cosmetic.id) || !cosmetic.unlock)
     return null;
   return (
-    <p className="text-gold text-xs font-medium">
+    <p className="text-ink-muted text-xs font-medium text-pretty">
       {unlockLabel(cosmetic.unlock)}
     </p>
   );
@@ -289,7 +284,7 @@ function CosmeticOffer({
   return (
     <article
       aria-label={cosmetic.name}
-      className="panel flex h-full flex-col gap-3 p-3"
+      className="bg-paper-tile shadow-key-paper flex h-full flex-col gap-2 rounded-2xl p-2.5 pb-3.5 text-center"
     >
       <button
         type="button"
@@ -301,15 +296,10 @@ function CosmeticOffer({
         </span>
         <span className="sr-only">Voir en grand : {cosmetic.name}</span>
       </button>
-      <div className="flex flex-col gap-1">
-        <p className="font-display text-lg leading-tight font-bold uppercase">
-          {cosmetic.name}
-        </p>
-        <p className="text-chalk-muted text-xs text-pretty">
-          {cosmetic.description}
-        </p>
-        <UnlockHint cosmetic={cosmetic} game={game} />
-      </div>
+      <p className="font-display text-lg leading-none font-bold">
+        {cosmetic.name}
+      </p>
+      <UnlockHint cosmetic={cosmetic} game={game} />
       <div className="mt-auto">
         <CosmeticAction cosmetic={cosmetic} game={game} purchase={purchase} />
       </div>

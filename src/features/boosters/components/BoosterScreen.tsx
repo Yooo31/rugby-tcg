@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { RoundLink } from "@/components/ui/round-button";
 import { areaName, pendingRewards, type LocalArea } from "@/domain";
 import { GameGate, type ReadyGame } from "@/features/game";
+import { WelcomeOfferLink } from "@/features/payments";
 import { PanelButtons, type GamePanel } from "@/features/rewards";
 import { ODDS_PATH } from "@/lib/supabase/routes";
 import { canOpen, type BoosterRequest } from "../lib/booster-request";
@@ -93,6 +94,10 @@ function Boosters({ game }: { readonly game: ReadyGame }) {
         label="Probabilités du tirage"
         href={ODDS_PATH}
         className="absolute top-[calc(var(--hud-height)+0.375rem)] left-3"
+      />
+      <WelcomeOfferLink
+        isAvailable={game.welcomeOffer}
+        className="absolute top-[calc(var(--hud-height)+4.125rem)] left-1"
       />
       <PanelButtons
         game={game}

@@ -43,7 +43,7 @@ function CosmeticChoices({ game }: { readonly game: ReadyGame }) {
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       {COSMETIC_KINDS.map((kind) => (
         <KindChoices
           key={kind}
@@ -54,13 +54,13 @@ function CosmeticChoices({ game }: { readonly game: ReadyGame }) {
         />
       ))}
       {error ? (
-        <p role="alert" className="text-danger text-sm">
+        <p role="alert" className="text-danger-ink text-sm">
           {error}
         </p>
       ) : null}
       <Link
         href="/boutique"
-        className="text-chalk-muted hover:text-chalk flex min-h-11 items-center text-sm underline underline-offset-2"
+        className="flex min-h-11 items-center text-sm underline underline-offset-2"
       >
         Voir tous les cosmétiques en boutique
       </Link>

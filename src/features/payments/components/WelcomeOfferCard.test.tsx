@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { WelcomeOfferCard } from "./WelcomeOfferCard";
+import { WelcomeOfferLink } from "./WelcomeOfferLink";
 
 describe("WelcomeOfferCard", () => {
   it("propose l'offre tant qu'elle n'a pas été prise", () => {
@@ -16,5 +17,16 @@ describe("WelcomeOfferCard", () => {
     expect(
       screen.queryByRole("heading", { name: "Offre de bienvenue" }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe("WelcomeOfferLink", () => {
+  it("mène à la boutique tant que l'offre n'a pas été prise", () => {
+    const { rerender } = render(<WelcomeOfferLink isAvailable />);
+    expect(
+      screen.getByRole("link", { name: "Offre de bienvenue" }),
+    ).toHaveAttribute("href", "/boutique");
+    rerender(<WelcomeOfferLink isAvailable={false} />);
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 });

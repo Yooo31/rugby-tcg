@@ -21,11 +21,11 @@ export async function ReferralPanel() {
   const link = `${site}${SIGN_UP_PATH}?parrain=${summary.code}`;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       <p className="font-display text-4xl font-bold tracking-widest">
         {summary.code}
       </p>
-      <p className="text-chalk-muted text-sm text-pretty">
+      <p className="text-ink-muted text-sm text-pretty">
         Votre filleul reçoit {REFERRAL_WELCOME_BOOSTERS} booster
         {plural(REFERRAL_WELCOME_BOOSTERS)} à l&apos;inscription. Vous en
         recevez {REFERRER_REWARD_BOOSTERS} quand il a ouvert des boosters{" "}

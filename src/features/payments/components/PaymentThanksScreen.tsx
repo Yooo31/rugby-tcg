@@ -28,29 +28,29 @@ function Thanks({ game }: { readonly game: ReadyGame }) {
   }, [refresh]);
 
   return (
-    <div className="flex flex-col gap-6">
-      <ScreenHeader eyebrow="Boutique" title="Merci !" />
-      <section className="panel flex flex-col gap-4 p-5">
-        <CheckCircle2 aria-hidden className="text-pitch size-10" />
+    <div className="mx-auto flex max-w-lg flex-col gap-4">
+      <ScreenHeader title="Merci !" back="/boutique" />
+      <section className="paper flex flex-col gap-4 p-4">
+        <CheckCircle2 aria-hidden className="text-turf size-10" />
         <p className="text-pretty">
           Paiement reçu. Votre achat arrive sur votre compte dans quelques
           secondes.
         </p>
         <dl className="grid grid-cols-2 gap-3">
           <div>
-            <dt className="eyebrow">Lingots</dt>
+            <dt className="text-ink-muted text-sm">Lingots</dt>
             <dd>
               <IngotAmount amount={game.ingots} className="text-2xl" />
             </dd>
           </div>
           <div>
-            <dt className="eyebrow">Pass VIP</dt>
+            <dt className="text-ink-muted text-sm">Pass VIP</dt>
             <dd className="text-lg font-bold">
               {game.vip.isActive ? "Actif" : "Non"}
             </dd>
           </div>
         </dl>
-        <p className="text-chalk-muted text-sm text-pretty">
+        <p className="text-ink-muted text-sm text-pretty">
           Rien après une minute ? Écrivez-nous depuis les mentions légales, avec
           l&apos;e-mail de reçu de Stripe : nous créditons ou remboursons.
         </p>

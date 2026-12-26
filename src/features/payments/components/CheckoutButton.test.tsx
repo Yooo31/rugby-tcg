@@ -4,6 +4,20 @@ import { startCheckout } from "../server/actions";
 import { CheckoutButton } from "./CheckoutButton";
 
 describe("CheckoutButton", () => {
+  it("dit le prix réduit et le prix barré pendant une promotion", () => {
+    render(
+      <CheckoutButton
+        product={{ kind: "ingots", id: "bag" }}
+        promotion={{ percentOff: 20 }}
+      />,
+    );
+    expect(
+      screen.getByRole("button", {
+        name: /^Acheter 700 lingots pour 4,79\s€ au lieu de 5,99\s€$/,
+      }),
+    ).toBeInTheDocument();
+  });
+
   it("exige la renonciation avant d'ouvrir le paiement, et dit pourquoi il échoue", async () => {
     const user = userEvent.setup();
     render(<CheckoutButton product={{ kind: "vip", id: "vip-month" }} />);

@@ -1,8 +1,8 @@
-import { ChevronRight, Download } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
+import { PaperSection } from "@/components/ui/paper-section";
+import { RowLink } from "@/components/ui/row-link";
 import { CATALOG_SEASON } from "@/data";
 import { AdminLink } from "@/features/admin/server";
 import { DeleteAccountForm, SignOutButton } from "@/features/auth";
@@ -22,7 +22,8 @@ export const metadata: Metadata = { title: "Compte" };
 async function AccountEmail() {
   const user = await requireAuthUser();
   return (
-    <p className="mt-1 truncate text-lg font-medium">
+    <p className="text-ink-muted truncate text-sm">
+      <span className="sr-only">Adresse e-mail : </span>
       {user.email ?? "Adresse inconnue"}
     </p>
   );
@@ -30,72 +31,47 @@ async function AccountEmail() {
 
 export default function AccountPage() {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-6">
-      <ScreenHeader eyebrow="Votre licence" title="Compte" />
+    <div className="mx-auto flex w-full max-w-md flex-col gap-4">
+      <ScreenHeader title="Compte" back="/club" />
 
-      <section className="panel flex flex-col gap-5 p-5">
-        <div className="flex flex-col gap-1">
-          <p className="eyebrow">Pseudo</p>
-          <UsernameSettings />
-        </div>
-        <div>
-          <p className="eyebrow">Adresse e-mail</p>
-          <Suspense fallback={<div className="skeleton mt-1 h-7 w-2/3" />}>
-            <AccountEmail />
-          </Suspense>
-        </div>
-        <Link
-          href={UPDATE_PASSWORD_PATH}
-          className="border-line hover:border-line-strong rounded-control flex min-h-12 items-center justify-between border px-4 text-sm font-medium transition"
-        >
-          Changer de mot de passe
-          <ChevronRight aria-hidden className="text-chalk-faint size-5" />
-        </Link>
+      <PaperSection title="Votre licence">
+        <UsernameSettings />
+        <Suspense fallback={<div className="skeleton h-5 w-2/3" />}>
+          <AccountEmail />
+        </Suspense>
+        <VipSettings />
+        <RowLink href={UPDATE_PASSWORD_PATH}>Changer de mot de passe</RowLink>
         <Suspense fallback={null}>
           <AdminLink />
         </Suspense>
         <SignOutButton />
-      </section>
-
-      <section className="panel flex flex-col gap-3 p-5">
-        <p className="eyebrow">Pass VIP</p>
-        <VipSettings />
-      </section>
-
-      <section className="panel flex flex-col gap-3 p-5">
-        <p className="eyebrow">Cosmétiques équipés</p>
-        <CosmeticSettings />
-      </section>
+      </PaperSection>
 
       <InstallAppCard />
 
-      <section className="panel flex flex-col gap-3 p-5">
-        <p className="eyebrow">Notifications</p>
+      <PaperSection title="Notifications">
         <NotificationsToggle />
-      </section>
+      </PaperSection>
 
-      <section className="panel flex flex-col gap-3 p-5">
-        <p className="eyebrow">Parrainage</p>
+      <PaperSection title="Parrainage">
         <Suspense fallback={<div className="skeleton h-40" />}>
           <ReferralPanel />
         </Suspense>
-      </section>
+      </PaperSection>
 
-      <section className="panel flex flex-col gap-4 p-5">
-        <p className="eyebrow">Vos données</p>
-        <a
-          href="/compte/donnees"
-          download
-          className="border-line hover:border-line-strong rounded-control flex min-h-12 items-center justify-between border px-4 text-sm font-medium transition"
-        >
+      <PaperSection title="Cosmétiques équipés">
+        <CosmeticSettings />
+      </PaperSection>
+
+      <PaperSection title="Vos données">
+        <RowLink href="/compte/donnees" download>
           Télécharger mes données
-          <Download aria-hidden className="text-chalk-faint size-5" />
-        </a>
-        <LegalLinks className="text-chalk-muted text-sm" />
+        </RowLink>
+        <LegalLinks className="text-ink-muted text-sm" />
         <DeleteAccountForm />
-      </section>
+      </PaperSection>
 
-      <p className="text-chalk-muted text-center text-xs text-pretty">
+      <p className="text-center text-xs text-pretty">
         Données des clubs, saison {CATALOG_SEASON} :{" "}
         <a
           href="https://fr.wikipedia.org/wiki/Championnat_de_France_de_rugby_%C3%A0_XV"
