@@ -8,7 +8,8 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { RoundButton, RoundLink } from "@/components/ui/round-button";
+import { BackButton } from "@/components/layout/BackButton";
+import { RoundButton } from "@/components/ui/round-button";
 import { DEFAULT_COSMETICS, type Album } from "@/domain";
 import { CardDialog, type CardDialogSelection } from "@/features/cards";
 import type { ReadyGame } from "@/features/game";
@@ -90,11 +91,7 @@ export function Binder({
       <div aria-hidden className={cn(styles.table, "absolute inset-0")} />
       <div className="relative mx-auto flex h-full max-w-lg flex-col gap-2.5">
         <header className="flex items-center gap-2">
-          <RoundLink
-            icon={ChevronLeft}
-            href="/club"
-            label="Retour à Mon club"
-          />
+          <BackButton fallback="/club" />
           <AlbumThemeSurface
             theme={theme}
             className={cn(
@@ -161,7 +158,7 @@ export function Binder({
                         (index + 1) * CARDS_PER_PAGE,
                       )
                       .map((slot, position) => (
-                        <li key={position} className="relative">
+                        <li key={position} className={styles.pocket}>
                           <BinderCell slot={slot} onSelect={setSelection} />
                         </li>
                       ))}

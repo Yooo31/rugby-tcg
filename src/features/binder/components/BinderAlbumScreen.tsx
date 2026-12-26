@@ -28,7 +28,9 @@ export function BinderAlbumScreen({ albumId }: { readonly albumId: string }) {
             title="Album introuvable"
             description="Cet album n'existe pas ou n'existe plus."
             action={
-              <ButtonLink href="/classeur">Ouvrir le classeur</ButtonLink>
+              <ButtonLink href="/classeur" replace>
+                Ouvrir le classeur
+              </ButtonLink>
             }
           />
         );

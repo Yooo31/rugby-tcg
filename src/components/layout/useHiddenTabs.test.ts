@@ -1,5 +1,15 @@
 import { renderHook } from "@testing-library/react";
-import { useHiddenTabs } from "./useHiddenTabs";
+import { useHiddenHud, useHiddenTabs } from "./useHiddenTabs";
+
+describe("useHiddenHud", () => {
+  it("efface la barre du haut, et la rend quand l'écran est quitté", () => {
+    const root = document.documentElement;
+    const { unmount } = renderHook(() => useHiddenHud(true));
+    expect(root).toHaveAttribute("data-hud", "hidden");
+    unmount();
+    expect(root).not.toHaveAttribute("data-hud");
+  });
+});
 
 describe("useHiddenTabs", () => {
   it("efface les onglets à la demande, et les rend quand l'écran est quitté", () => {

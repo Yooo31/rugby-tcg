@@ -78,7 +78,7 @@ src/
     auth/         connexion, inscription, mot de passe, session côté serveur
     game/         état du jeu partagé (GameProvider, GameGate, GameShell) et actions serveur du joueur
     cards/        ClubCard, ClubCrest, CardDialog, inclinaison 3D
-    boosters/     écran principal, et module d'ouverture appelable partout (`useOpenAndStore`)
+    boosters/     écran principal, et module d'ouverture appelable partout (`BoosterOpeningProvider`, `LocalBoosterButton`)
     collection/   échange de doublons contre un booster
     rewards/      panneaux Récompenses et Missions, « Tout récupérer »
     tour/         Le Tour (/tour) : carte de France, objectif, fiche d'une région, rangement des cartes, fête d'un album
@@ -161,9 +161,11 @@ Sens des dépendances : `app → features → (domain, data, components, lib)` ;
 ## Accessibilité et mobile
 
 - **Navigation** : trois onglets (`TABS`, `AppShell`), en bas sur téléphone, dans la barre du haut dès `md` : Le Tour, Boosters (à la racine), Mon club. En haut, la progression ouvre le classeur et les lingots mènent à la boutique ; classement, saison et compte s'ouvrent depuis Mon club. Anciennes adresses : `lib/legacy-redirects.ts`.
-- **Écran-scène** (`/`, `/tour`, `/club`, `/classeur`) : plein écran, la page ne défile jamais. `AppShell` retire barres et encoches : l'écran prend `h-full`, `100cqh` y vaut la hauteur utile, et un décor en `absolute inset-0` passe sous la barre du haut. Le classeur n'a ni barre ni onglets. Les autres adresses sont des pages qui défilent : `ScreenHeader` avec son Retour, puis des `PaperSection`. Une fiche posée en bas d'une scène efface les onglets du téléphone par `useHiddenTabs` (`components/layout`).
+- **Écran-scène** (`/`, `/tour`, `/club`, `/classeur`) : plein écran, la page ne défile jamais. `AppShell` retire barres et encoches : l'écran prend `h-full`, `100cqh` y vaut la hauteur utile, et un décor en `absolute inset-0` passe sous la barre du haut. Le classeur n'a ni barre ni onglets. Les autres adresses sont des pages qui défilent : `ScreenHeader` avec son Retour, puis des `PaperSection`. Une fiche posée en bas d'une scène efface les onglets du téléphone par `useHiddenTabs` (`components/layout`) ; une fête plein écran efface aussi la barre du haut (`useHiddenHud`).
+- **Retour** : `BackButton` (`components/layout`) revient dans l'historique quand on vient d'un autre écran du jeu, sinon à l'écran prévu. Un lien d'album remplace l'adresse (`replace`), sans quoi le Retour referait les albums.
+- **Écran gardé en mémoire** : un lien posé dans un panneau le ferme au clic, sinon le joueur le retrouve ouvert à son retour.
 - **Panneau** : `PaperSheet` (`components/ui`), papier crème, texte `ink`. Récompenses et missions : `PanelButtons` (`features/rewards`), liste composée par `pendingRewards` (`domain`).
-- **Réglages de confort sur l'appareil** (`lib/device-storage.ts`, clé par pseudo) : la carte à la une (`useFeaturedCard`, sinon `bestCard`) et le repère « Nouveau » (`useNewCards` : cartes obtenues depuis la dernière visite des dernières cartes ; sans repère, tout est réputé vu). Jamais une donnée du jeu. Tous deux dans `features/cards`, que la coquille, Mon club et le classeur lisent.
+- **Réglages de confort sur l'appareil** (`lib/device-storage.ts`, clé par pseudo) : la carte à la une (`useFeaturedCard`, sinon `bestCard`) et le repère « Nouveau » (`useNewCards` : cartes obtenues depuis la dernière visite des dernières cartes ; sans repère, tout est réputé vu). Jamais une donnée du jeu ; effacé à la suppression du compte (`forgetPlayer`). Tous deux dans `features/cards`, que la coquille, Mon club et le classeur lisent.
 - Mobile d'abord, cibles tactiles ≥ 44 px, pas de défilement horizontal de page, encoches respectées (`--hud-height`, `--tabs-height`).
 - Tout effet animé respecte `prefers-reduced-motion`.
 - **Installer l'application** (`InstallAppCard`) : dans Compte. Invite native quand le navigateur en fournit une (`beforeinstallprompt`, gardée dès le chargement), marche à suivre sur iPhone et iPad (Partager → Sur l'écran d'accueil, condition des notifications), rien une fois le jeu ouvert en mode application.

@@ -8,7 +8,7 @@ import {
   type Ref,
   type RefObject,
 } from "react";
-import { useHiddenTabs } from "@/components/layout/useHiddenTabs";
+import { useHiddenHud, useHiddenTabs } from "@/components/layout/useHiddenTabs";
 import { AsyncButton } from "@/components/ui/async-button";
 import { gainText, IngotAmount } from "@/components/ui/reward";
 import { RoundButton } from "@/components/ui/round-button";
@@ -16,6 +16,7 @@ import { useModalDialog } from "@/components/ui/use-modal-dialog";
 import { albumClubs, albumReward, type Album, type Club } from "@/domain";
 import { ClubCrest } from "@/features/cards";
 import type { ReadyGame } from "@/features/game";
+import { prefersReducedMotion } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { regionElement } from "../lib/region-element";
 import styles from "./Tour.module.css";
@@ -51,6 +52,7 @@ export function Feast({
 }: FeastProps) {
   const dialogProps = useModalDialog(true, onClose);
   useHiddenTabs(true);
+  useHiddenHud(true);
   const { rule } = album;
   const clubs = albumClubs(album, game.clubs);
   const reward = albumReward(clubs.length);
@@ -64,7 +66,7 @@ export function Feast({
   });
   useEffect(() => () => leave(), []);
   useEffect(() => {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    if (prefersReducedMotion()) return;
     // Certains navigateurs n'ont pas de vibreur (iPhone, ordinateur).
     navigator.vibrate?.(VIBRATION);
   }, []);
@@ -92,15 +94,13 @@ export function Feast({
         <Confetti />
         <h2
           className={cn(
-            "text-gold-light px-16 pt-[max(1.25rem,env(safe-area-inset-top))] leading-[0.95] font-extrabold normal-case",
-            album.title.length > LONG_TITLE
-              ? "text-[1.75rem]"
-              : "text-[2.5rem]",
+            "text-gold-light px-16 pt-[calc(env(safe-area-inset-top)+2rem)] leading-[0.95] font-extrabold normal-case",
+            album.title.length > LONG_TITLE ? "text-panel" : "text-feast",
             styles.pop,
           )}
         >
           {album.title}
-          <span className="text-chalk block text-xl leading-tight font-bold">
+          <span className="text-chalk mt-1.5 block text-xl leading-tight font-bold">
             au complet !
           </span>
         </h2>

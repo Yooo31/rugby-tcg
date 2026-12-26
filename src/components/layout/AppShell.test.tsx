@@ -33,7 +33,11 @@ function Counter() {
 function renderAt(path: string, boosters = 0, newCards = 0) {
   pathname.current = path;
   render(
-    <AppShell boosters={boosters} newCards={newCards} hud={<p>Solde</p>}>
+    <AppShell
+      boosters={boosters}
+      clubNews={{ count: newCards, text: "3 nouvelles cartes" }}
+      hud={<p>Solde</p>}
+    >
       <Counter />
     </AppShell>,
   );
