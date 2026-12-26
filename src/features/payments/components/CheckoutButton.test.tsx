@@ -43,6 +43,20 @@ describe("CheckoutButton", () => {
     );
   });
 
+  it("redemande la renonciation à chaque ouverture", async () => {
+    const user = userEvent.setup();
+    render(<CheckoutButton product={{ kind: "vip", id: "vip-month" }} />);
+    const reopen = () =>
+      user.click(screen.getByRole("button", { name: /^Acheter Pass VIP/ }));
+    await reopen();
+    await user.click(screen.getByRole("checkbox"));
+    expect(screen.getByRole("checkbox")).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Fermer" }));
+    await reopen();
+    expect(screen.getByRole("checkbox")).not.toBeChecked();
+    expect(screen.getByRole("button", { name: /^Payer/ })).toBeDisabled();
+  });
+
   it("débloque le bouton quand le joueur revient de Stripe par « Précédent »", async () => {
     const user = userEvent.setup();
     vi.mocked(startCheckout).mockResolvedValueOnce({
