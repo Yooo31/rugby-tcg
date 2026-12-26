@@ -26,6 +26,7 @@ import {
   type Object3D,
   type Texture,
 } from "three";
+import { createFrameBudget } from "./frame-budget";
 import { floatPose } from "./idle-float";
 import {
   openingDuration,
@@ -444,6 +445,9 @@ async function buildScene(
   let opening: Opening | null = null;
   let isWaiting = false;
   let isPaused = false;
+  /** Appareil trop lent pour flotter : une image fixe, et l'écran reste vif. */
+  let isStill = false;
+  const budget = createFrameBudget();
   let isVisible = false;
   /** Sachet arrivé directement en plein écran, sans quitter la page. */
   let isCentered = false;
@@ -556,10 +560,18 @@ async function buildScene(
     isVisible = entries.at(-1)?.isIntersecting ?? true;
     runLoop();
   });
+  /** Dessine une image et surveille le rythme du flottement seul. */
+  const idle = (time: number) => {
+    frame(time);
+    const isFloating = opening === null && !isCentered && !isWaiting;
+    if (!isFloating || isStill || !budget.isTooSlow(time)) return;
+    isStill = true;
+    runLoop();
+  };
   const runLoop = () => {
     const isPlaying = opening !== null && !opening.isOver;
-    const isNeeded = isPlaying || (isVisible && !isPaused);
-    renderer.setAnimationLoop(isNeeded ? frame : null);
+    const isNeeded = isPlaying || (isVisible && !isPaused && !isStill);
+    renderer.setAnimationLoop(isNeeded ? idle : null);
   };
 
   await pack.setVariant(variant);
@@ -597,7 +609,11 @@ async function buildScene(
       isPaused = next;
       runLoop();
     },
-    setVariant: pack.setVariant,
+    setVariant: async (next) => {
+      await pack.setVariant(next);
+      // Sachet immobile : rien d'autre ne le redessinerait avec son visuel.
+      if (isStill) idle(performance.now());
+    },
     open: ({ color, cards: count, suspense }) => {
       beam.uniforms.color.value.setStyle(color, "");
       sparks.uniforms.color.value.setStyle(color, "");
