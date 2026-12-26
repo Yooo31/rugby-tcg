@@ -17,6 +17,7 @@ Un match en nocturne : la nuit autour, la pelouse éclairée, la craie des ligne
 | Papier     | `paper`, `paper-tile`, `paper-line`             | `#f7f1dc`, `#ebe0bd`, `#cfc29a` |
 | Encre      | `ink`, `ink-muted` (sur papier)                 | `#1c2b22`, `#4b5b50`            |
 | Secondaire | `turf`, `turf-deep` (boutons, ronds)            | `#2b5849`, `#153429`            |
+| Le Tour    | `field-dark` → `field-blazing`, `soil`, `stand` | pelouse qui s'éclaire           |
 | Coquille   | `scene`, `tabs`, `hud`                          | `#082019`, `#061a13`…           |
 | Alerte     | `alert` (pastille de nombre)                    | `#d92a41`                       |
 | Raretés    | `rarity-common`, `-rare`, `-epic`, `-legendary` | gris, bleu, violet, or          |
@@ -43,6 +44,7 @@ La carte s'incline vers le doigt ou la souris, avec un reflet de lumière. Déta
 - Mobile d'abord. Contenu centré, 72 rem au plus.
 - Navigation : trois onglets, en bas sur mobile, dans la barre du haut à partir de `md`.
 - Écran-scène (Boosters, Le Tour, Mon club, classeur) : un objet vedette, plein écran, rien ne défile.
+- Le Tour : la pelouse s'éclaire par paliers avec l'avancement, or au complet, hachures sans club ; le chiffre dit toujours la même chose que la couleur.
 - Panneau : `PaperSheet`, papier crème et liseré pointillé ; il monte du bas, ou se pose au centre sur grand écran.
 - Une page (boutique, compte…) = un `ScreenHeader` (sur-titre vert + grand titre), puis des blocs `panel`.
 - Cibles tactiles de 44 px au moins ; action principale en bas, à portée de pouce.

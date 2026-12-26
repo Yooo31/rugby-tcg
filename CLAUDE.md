@@ -82,7 +82,7 @@ src/
     collection/   grille, filtres, tri
     albums/       liste, détail, progression, récompense d'album
     rewards/      panneaux Récompenses et Missions, « Tout récupérer »
-    tour/         Le Tour (/tour), provisoire
+    tour/         Le Tour (/tour) : carte de France, objectif, fiche d'une région
     club/         Mon club (/club), provisoire
     binder/       le classeur (/classeur), provisoire : réunit collection et albums
     leaderboard/  classement des collectionneurs (/classement)
@@ -158,7 +158,7 @@ Sens des dépendances : `app → features → (domain, data, components, lib)` ;
 ## Accessibilité et mobile
 
 - **Navigation** : trois onglets (`TABS`, `AppShell`), en bas sur téléphone, dans la barre du haut dès `md` : Le Tour, Boosters (à la racine), Mon club. En haut, la progression ouvre le classeur et les lingots mènent à la boutique ; classement, saison et compte s'ouvrent depuis Mon club. Anciennes adresses : `lib/legacy-redirects.ts`.
-- **Écran-scène** (`/`, `/tour`, `/club`, `/classeur`) : plein écran, la page ne défile jamais. `AppShell` retire barres et encoches : l'écran prend `h-full`, `100cqh` y vaut la hauteur utile, et un décor en `absolute inset-0` passe sous la barre du haut. Le classeur n'a ni barre ni onglets. Les autres adresses sont des pages qui défilent.
+- **Écran-scène** (`/`, `/tour`, `/club`, `/classeur`) : plein écran, la page ne défile jamais. `AppShell` retire barres et encoches : l'écran prend `h-full`, `100cqh` y vaut la hauteur utile, et un décor en `absolute inset-0` passe sous la barre du haut. Le classeur n'a ni barre ni onglets. Les autres adresses sont des pages qui défilent. Une fiche posée en bas d'une scène efface les onglets du téléphone par `useHiddenTabs` (`components/layout`).
 - **Panneau** : `PaperSheet` (`components/ui`), papier crème, texte `ink`. Récompenses et missions : `PanelButtons` (`features/rewards`), liste composée par `pendingRewards` (`domain`).
 - Mobile d'abord, cibles tactiles ≥ 44 px, pas de défilement horizontal de page, encoches respectées (`--hud-height`, `--tabs-height`).
 - Tout effet animé respecte `prefers-reduced-motion`.

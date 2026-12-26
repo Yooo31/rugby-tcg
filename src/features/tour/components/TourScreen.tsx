@@ -1,56 +1,139 @@
 "use client";
 
-import Link from "next/link";
-import { useState } from "react";
-import { albumProgress, ownedClubIds } from "@/domain";
+import { AnimatePresence } from "motion/react";
+import dynamic from "next/dynamic";
+import { useMemo, useState } from "react";
+import { useHiddenTabs } from "@/components/layout/useHiddenTabs";
+import {
+  clubRegion,
+  ownedClubIds,
+  type DepartmentCode,
+  type RegionId,
+} from "@/domain";
 import { GameGate, type ReadyGame } from "@/features/game";
 import { PanelButtons, type GamePanel } from "@/features/rewards";
+import { useVisitKeys } from "../hooks/useVisitKeys";
+import { nextObjective, regionTerritories } from "../lib/territories";
+import { ObjectiveButton } from "./ObjectiveButton";
+import { RegionSheet } from "./RegionSheet";
+import { Stadium } from "./Stadium";
 
-/** Le Tour, écran provisoire : les régions en liste, avant la carte de France (#153). */
+/**
+ * Les contours pèsent lourd : ils ne se chargent qu'ici, une fois l'écran
+ * ouvert, ni dans le HTML ni dans ce que les onglets préchargent.
+ */
+const FranceMap = dynamic(
+  () => import("./FranceMap").then((module) => module.FranceMap),
+  { ssr: false },
+);
+
+/** Le Tour : la France à conquérir, région par région. */
 export function TourScreen() {
   return <GameGate>{(game) => <Tour game={game} />}</GameGate>;
 }
 
+/** Région ouverte sur la carte, et ce que sa fiche montre. */
+interface Visit {
+  readonly region: RegionId;
+  readonly department: DepartmentCode | null;
+  readonly showsMissing: boolean;
+}
+
 function Tour({ game }: { readonly game: ReadyGame }) {
+  const { albums, clubs, collection } = game;
   const [panel, setPanel] = useState<GamePanel | null>(null);
-  const owned = ownedClubIds(game.collection);
-  const regions = game.albums.filter(({ rule }) => rule.type === "region");
+  const [visit, setVisit] = useState<Visit | null>(null);
+  const [sheet, setSheet] = useState<HTMLElement | null>(null);
+
+  const owned = useMemo(() => ownedClubIds(collection), [collection]);
+  const regions = useMemo(
+    () => regionTerritories(albums, clubs, owned),
+    [albums, clubs, owned],
+  );
+  const objective = nextObjective(regions);
+  const visited = regions.find(({ id }) => id === visit?.region);
+
+  const open = (id: RegionId) => {
+    const region = regions.find((candidate) => candidate.id === id);
+    if (!region) return;
+    setVisit({
+      region: id,
+      department: null,
+      // Rien à montrer encore : autant dire quoi chercher.
+      showsMissing: region.progress.owned === 0,
+    });
+  };
+  const leave = () => setVisit(null);
+  useHiddenTabs(visit !== null);
+  useVisitKeys(visit?.region ?? null, sheet, leave);
 
   return (
-    <div className="mx-auto flex h-full max-w-lg flex-col gap-3 pb-3">
-      <header className="flex items-center justify-between gap-3">
-        <h1 className="text-3xl font-extrabold normal-case">Le Tour</h1>
-        <PanelButtons
-          game={game}
-          open={panel}
-          onOpenChange={setPanel}
-          className="grid-flow-col pt-1.5 pr-1.5"
-        />
-      </header>
-      <ul
-        aria-label="Régions"
-        className="bg-paper text-ink rounded-sheet min-h-0 flex-1 scrollbar-none overflow-y-auto px-4 py-1"
-      >
-        {regions.map((album) => {
-          const progress = albumProgress(album, game.clubs, owned);
-          return (
-            <li
-              key={album.id}
-              className="border-paper-line border-b-2 border-dashed last:border-0"
-            >
-              <Link
-                href={`/classeur/${album.id}`}
-                className="font-display flex min-h-12 items-center justify-between gap-3 text-lg font-bold"
-              >
-                {album.title}{" "}
-                <span className="tabular-nums">
-                  {progress.owned}/{progress.total}
-                </span>
-              </Link>
-            </li>
+    <div className="absolute inset-0 overflow-hidden">
+      <h1 className="sr-only">Le Tour</h1>
+      <Stadium />
+      <FranceMap
+        regions={regions}
+        region={visit?.region ?? null}
+        department={visit?.department ?? null}
+        cover={sheet}
+        onRegion={open}
+        onDepartment={(code) => {
+          // Un département sans club n'a rien à montrer.
+          if (!visited?.departments.some((known) => known.code === code))
+            return;
+          setVisit(
+            (last) =>
+              last && {
+                ...last,
+                department: last.department === code ? null : code,
+              },
           );
-        })}
-      </ul>
+        }}
+        onLeave={leave}
+      />
+      {visit ? null : (
+        <>
+          <PanelButtons
+            game={game}
+            open={panel}
+            onOpenChange={setPanel}
+            className="absolute bottom-26 left-3 z-10"
+          />
+          {objective ? (
+            <ObjectiveButton
+              objective={objective}
+              club={clubs.find(
+                (club) =>
+                  !owned.has(club.id) && clubRegion(club) === objective.id,
+              )}
+              onOpen={() =>
+                setVisit({
+                  region: objective.id,
+                  department: null,
+                  showsMissing: true,
+                })
+              }
+            />
+          ) : null}
+        </>
+      )}
+      <AnimatePresence>
+        {visit && visited ? (
+          <RegionSheet
+            key="sheet"
+            ref={setSheet}
+            game={game}
+            region={visited}
+            department={visit.department}
+            showsMissing={visit.showsMissing}
+            onDepartment={(department) => setVisit({ ...visit, department })}
+            onShowsMissing={(showsMissing) =>
+              setVisit({ ...visit, showsMissing })
+            }
+            onBack={leave}
+          />
+        ) : null}
+      </AnimatePresence>
     </div>
   );
 }

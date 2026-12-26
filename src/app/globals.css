@@ -49,6 +49,19 @@
   /* Fond des écrans-scènes : la nuit verte du stade. */
   --color-scene: #082019;
 
+  /* Le Tour : la pelouse s'éclaire avec l'avancement d'un territoire. */
+  --color-field-dark: #28524a;
+  --color-field-dim: #2b6e50;
+  --color-field-lit: #2f8f55;
+  --color-field-bright: #45b563;
+  --color-field-blazing: #74dd7c;
+  /* Autour d'elle : halo, pelouse dans l'ombre, tranche de terre, tribunes. */
+  --color-field-glow: #2c7a62;
+  --color-field-night: #0f3d32;
+  --color-soil: #6b4a2c;
+  --color-stand: #5fae90;
+  --color-stand-warm: #e98a4e;
+
   /* Raretés. */
   --color-rarity-common: #9fb0bb;
   --color-rarity-rare: #58b4ff;
@@ -103,14 +116,20 @@
  */
 :root {
   --hud-height: calc(max(0.75rem, env(safe-area-inset-top)) + 3.5rem);
-  --tabs-height: calc(4.5rem + env(safe-area-inset-bottom));
+  --tabs-room: calc(4.5rem + env(safe-area-inset-bottom));
+  --tabs-height: var(--tabs-room);
 }
 
 /* Grand écran : les onglets montent dans la barre du haut. */
 @media (width >= 48rem) {
   :root {
-    --tabs-height: 0px;
+    --tabs-room: 0px;
   }
+}
+
+/* Onglets effacés sous une fiche (`useHiddenTabs`) : le cadre descend tout en bas. */
+:root[data-tabs="hidden"] {
+  --tabs-height: 0px;
 }
 
 @layer base {
