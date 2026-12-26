@@ -1,7 +1,12 @@
-import type { NextRequest } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { isSimulationOn } from "@/lib/simulation";
 import { updateSession } from "@/lib/supabase/proxy";
 
 export function proxy(request: NextRequest) {
+  // Serveur simulé des tests de bout en bout : le joueur est simulé, pas de
+  // session à vérifier. Jamais en production : `isSimulationOn` y lève une
+  // erreur si la variable est posée (voir `@/lib/simulation`).
+  if (isSimulationOn(process.env)) return NextResponse.next();
   return updateSession(request);
 }
 

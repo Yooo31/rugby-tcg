@@ -10,6 +10,7 @@ import {
 } from "@/data/server";
 import type { Leaderboard } from "@/domain";
 import { requireAuthUser } from "@/features/auth/server";
+import { createRateLimiter, type RateLimiter } from "@/lib/rate-limit";
 import {
   gameErrorCode,
   InvalidGameRequestError,
@@ -26,6 +27,7 @@ import {
   type PlayerMethod,
   type PlayerResult,
 } from "../lib/player-command";
+import { simulatedPlayer } from "./simulation";
 
 /**
  * Actions du joueur, arbitrées par le serveur. Chacune est un point d'entrée
@@ -38,27 +40,54 @@ const limiter = createServerRateLimiter({
   windowMs: ACTION_WINDOW_MS,
 });
 
+/** Serveur simulé (tests de bout en bout) : même limite, comptée en mémoire. */
+const simulatedLimiter = createRateLimiter({
+  limit: ACTIONS_PER_WINDOW,
+  windowMs: ACTION_WINDOW_MS,
+});
+
 interface PlayerContext {
   readonly userId: string;
   readonly player: PlayerRepository;
   readonly leaderboard: LeaderboardRepository;
+  readonly limiter: RateLimiter;
+  /** Parrainage, après toute ouverture de booster. */
+  readonly settleReferral: () => Promise<void>;
+}
+
+async function playerContext(): Promise<PlayerContext> {
+  // Jamais en production : voir `@/lib/simulation`.
+  const simulated = await simulatedPlayer();
+  if (simulated) {
+    return {
+      ...simulated,
+      userId: simulated.playerId,
+      limiter: simulatedLimiter,
+      settleReferral: async () => {},
+    };
+  }
+  // Sans session, `requireAuthUser` redirige vers la connexion.
+  const user = await requireAuthUser();
+  return {
+    userId: user.id,
+    player: createServerPlayerRepository(user.id),
+    leaderboard: createServerLeaderboard(user.id),
+    limiter,
+    settleReferral: async () => {
+      await referralData.settle(user.id);
+    },
+  };
 }
 
 async function run<T>(
   work: (context: PlayerContext) => Promise<T>,
 ): Promise<ActionResult<T>> {
-  // Hors du `try` : sans session, `requireAuthUser` redirige vers la connexion.
-  const user = await requireAuthUser();
+  // Hors du `try` : une redirection vers la connexion doit remonter.
+  const context = await playerContext();
   try {
-    if (!(await limiter.take(`game:${user.id}`))) throw new RateLimitedError();
-    return {
-      ok: true,
-      value: await work({
-        userId: user.id,
-        player: createServerPlayerRepository(user.id),
-        leaderboard: createServerLeaderboard(user.id),
-      }),
-    };
+    if (!(await context.limiter.take(`game:${context.userId}`)))
+      throw new RateLimitedError();
+    return { ok: true, value: await work(context) };
   } catch (error) {
     const code = gameErrorCode(error);
     if (code) return { ok: false, error: code };
@@ -82,11 +111,9 @@ export async function playerCommand<M extends PlayerMethod>(
   parameters: Parameters<PlayerRepository[M]>,
 ): Promise<ActionResult<PlayerResult<M>>> {
   return run(
-    ({ player, userId }) =>
+    ({ player, settleReferral }) =>
       executePlayerCommand(player, method, parameters, {
-        afterOpening: async () => {
-          await referralData.settle(userId);
-        },
+        afterOpening: settleReferral,
       }) as Promise<PlayerResult<M>>,
   );
 }

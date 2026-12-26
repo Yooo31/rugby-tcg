@@ -5,6 +5,12 @@ import {
   securityContextFrom,
   securityHeaders,
 } from "./src/lib/security-headers";
+import { isSimulationOn } from "./src/lib/simulation";
+
+// Garde-fou du serveur simulé (tests de bout en bout) : `next build`,
+// `next start` et Vercel refusent de démarrer si `RUGBY_TCG_SIMULATION` est
+// posée. Seul `next dev` l'accepte.
+isSimulationOn(process.env);
 
 const SECURITY_HEADERS = securityHeaders(securityContextFrom(process.env));
 

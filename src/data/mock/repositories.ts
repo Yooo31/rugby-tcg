@@ -65,7 +65,9 @@ const storedEquippedSchema = z.object({
 const MOCK_PLAYER_ID = "joueur-mock";
 
 /** État du joueur dans un stockage clé-valeur. Un seul onglet : pas de verrou. */
-function createKeyValuePlayerStore(store: KeyValueStore): PlayerStore {
+function createKeyValuePlayerStore(
+  store: KeyValueStore,
+): PlayerStore & { readonly prepare: (change: PlayerPreparation) => void } {
   const read = (): PlayerRecord => ({
     username: readJson(store, KEYS.username, z.string().nullable(), null),
     collection: readJson(store, KEYS.collection, collectionSchema, []),
@@ -151,6 +153,7 @@ function createKeyValuePlayerStore(store: KeyValueStore): PlayerStore {
   };
 
   return {
+    prepare: (change) => write(change(read())),
     read: async () => read(),
     update: async (change) => {
       const { record, result } = change(read());
@@ -159,6 +162,9 @@ function createKeyValuePlayerStore(store: KeyValueStore): PlayerStore {
     },
   };
 }
+
+/** Modifie l'état de départ du joueur (tests : états difficiles à obtenir en jouant). */
+type PlayerPreparation = (record: PlayerRecord) => PlayerRecord;
 
 interface MockDependencies {
   readonly store: KeyValueStore;
@@ -175,6 +181,8 @@ interface MockDependencies {
    * inscrit avant leur arrivée (le mock n'a pas d'abonnement Web Push).
    */
   readonly welcomeMissions?: WelcomeLog;
+  /** État de départ du joueur, appliqué une fois à la création. */
+  readonly prepare?: PlayerPreparation;
 }
 
 /**
@@ -190,12 +198,14 @@ export function createMockRepositories({
   season = null,
   vipMemberships,
   welcomeMissions,
+  prepare,
 }: MockDependencies): Repositories {
   if (vipMemberships) writeJson(store, KEYS.vipMemberships, vipMemberships);
   if (welcomeMissions) writeJson(store, KEYS.welcomeMissions, welcomeMissions);
   const albums = buildPermanentAlbums(clubs);
   const clubsById = new Map(clubs.map((club) => [club.id, club]));
   const playerStore = createKeyValuePlayerStore(store);
+  if (prepare) playerStore.prepare(prepare);
   return {
     clubs: { list: async () => [...clubs] },
     albums: { list: async () => [...albums] },
