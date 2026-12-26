@@ -162,6 +162,33 @@ describe("webhook Stripe", () => {
     expect(dependencies.refund).toHaveBeenCalledWith("pi_1", "cs_test_1");
   });
 
+  it("signale un paiement refusé sans moyen de paiement à rembourser", async () => {
+    const dependencies = deps();
+    dependencies.credit.mockResolvedValueOnce("refused");
+    const error = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => undefined);
+    const withoutIntent = {
+      ...completed,
+      data: {
+        object: { ...completed.data.object, payment_intent: null },
+      },
+    };
+    expect(
+      await outcome(
+        await stripeWebhookResponse(
+          signedRequest(withoutIntent),
+          dependencies,
+          false,
+        ),
+      ),
+    ).toBe("refusé : à rembourser");
+    expect(dependencies.refund).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledWith(
+      "Paiement à rembourser à la main : cs_test_1",
+    );
+  });
+
   it("ne rembourse ni un paiement crédité, ni un événement renvoyé", async () => {
     const dependencies = deps();
     await stripeWebhookResponse(signedRequest(completed), dependencies, false);

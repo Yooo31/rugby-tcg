@@ -9,8 +9,12 @@ vi.mock("server-only", () => ({}));
 vi.mock("@/features/auth/server", () => ({
   requireAuthUser: vi.fn(async () => ({ id: PLAYER, email: "joueur@club.fr" })),
 }));
+// Le limiteur est créé au chargement du module, avant les tests.
+const take = vi.hoisted(() =>
+  vi.fn<(key: string) => Promise<boolean>>(async () => true),
+);
 vi.mock("@/data/server", () => ({
-  createServerRateLimiter: () => ({ take: async () => true }),
+  createServerRateLimiter: () => ({ take }),
   createServerPlayerRepository: vi.fn(),
 }));
 vi.mock("./config", () => ({ stripeClient: vi.fn() }));
@@ -87,6 +91,17 @@ describe("ouverture d'un paiement", () => {
         error: "unavailable",
       },
     );
+  });
+
+  it("limite les ouvertures de paiement par joueur", async () => {
+    create.mockClear();
+    take.mockResolvedValueOnce(false);
+    expect(await startCheckout({ kind: "ingots", id: "bag" }, true)).toEqual({
+      ok: false,
+      error: "rate-limited",
+    });
+    expect(take).toHaveBeenCalledWith(`checkout:${PLAYER}`);
+    expect(create).not.toHaveBeenCalled();
   });
 
   it("ne vend que la voie payante de la saison en cours, une fois", async () => {
