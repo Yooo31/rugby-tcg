@@ -12,10 +12,10 @@ Un match en nocturne : la nuit autour, la pelouse éclairée, la craie des ligne
 | Surfaces   | `surface`, `surface-raised`, `surface-hover`    | `#0b131a` → `#1a2834`           |
 | Traits     | `line`, `line-strong`                           | blanc à 8 % et 16 %             |
 | Texte      | `chalk`, `chalk-muted`, `chalk-faint`           | `#eef4f0`, `#93a4ad`, `#5f707a` |
-| Action     | `pitch`, `pitch-strong`, `pitch-deep`           | `#37d67f`…                      |
+| Action     | `pitch`                                         | `#37d67f`                       |
 | Récompense | `gold`, `gold-deep`                             | `#f2c14e`…                      |
 | Papier     | `paper`, `paper-tile`, `paper-line`             | `#f7f1dc`, `#ebe0bd`, `#cfc29a` |
-| Encre      | `ink`, `ink-muted` (sur papier)                 | `#1c2b22`, `#4b5b50`            |
+| Encre      | `ink`, `ink-muted`, `danger-ink` (sur papier)   | `#1c2b22`, `#4b5b50`, `#a3182a` |
 | Secondaire | `turf`, `turf-deep` (boutons, ronds)            | `#2b5849`, `#153429`            |
 | Le Tour    | `field-dark` → `field-blazing`, `soil`, `stand` | pelouse qui s'éclaire           |
 | Coquille   | `scene`, `tabs`, `hud`                          | `#082019`, `#061a13`…           |
@@ -26,7 +26,8 @@ Un match en nocturne : la nuit autour, la pelouse éclairée, la craie des ligne
 
 - **Vert pelouse** : l'action principale et la progression. **Or** : ce qui se gagne (nouveauté, album terminé, légendaire). Ne pas les intervertir.
 - Typographie : **Barlow Condensed** (titres, chiffres, boutons ; capitales pour les titres de page seulement) et **Geist** (texte courant).
-- Utilitaires maison : `panel` (bloc de contenu), `eyebrow` (sur-titre), `skeleton`, `scrollbar-none`.
+- Utilitaires maison : `paper` (bloc de papier crème), `pitch-ground` (décor des pages), `panel` (bloc sombre : administration, connexion, pages légales), `eyebrow` (sur-titre), `skeleton`, `scrollbar-none`.
+- Un composant qui sert sur papier et sur fond sombre se décline par la variante `on-paper:` (voir `TextField`).
 
 ## La carte
 
@@ -52,7 +53,7 @@ La carte s'incline vers le doigt ou la souris, avec un reflet de lumière. Déta
 - Classeur : couverture de cuir (ou thème d'album équipé), pages de papier crème de neuf cartes ; trois pages montées au plus.
 - Sur le papier, une jauge est `onPaper` (ni le vert vif ni l'or n'y ont assez de contraste).
 - Panneau : `PaperSheet`, papier crème et liseré pointillé ; il monte du bas, ou se pose au centre sur grand écran.
-- Une page (boutique, compte…) = un `ScreenHeader` (sur-titre vert + grand titre), puis des blocs `panel`.
+- Une page (boutique, saison, VIP, classement, compte) défile sur la pelouse : un `ScreenHeader` (bouton Retour et titre), puis des blocs `PaperSection`. Ce qui se compte en dizaines glisse à l'horizontale (paliers, cosmétiques). Une telle rangée est `relative`, sinon ses textes `sr-only` élargissent la page. Le pass VIP est le seul bloc nuit et or.
 - Cibles tactiles de 44 px au moins ; action principale en bas, à portée de pouce.
 
 ## Mouvement

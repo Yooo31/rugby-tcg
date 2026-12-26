@@ -63,7 +63,7 @@ src/
     (game)/       toutes les pages du jeu et le compte, sous GameProvider + AppShell + BoosterOpeningProvider
     auth/confirm  retour des liens reçus par e-mail
   components/
-    ui/           primitives sans métier (Button, AsyncButton, RoundButton, CountBadge, PaperSheet, RewardLabel…)
+    ui/           primitives sans métier (Button, AsyncButton, RoundButton, PaperSheet, PaperSection, RowLink, RewardLabel…)
     layout/       coquille (AppShell : écran-scène, classeur ou page ; ScreenHeader)
   domain/         règles du jeu, pures : club, geo, card, booster, collection, album, power,
                   mission, reward, pending-rewards, wallet, album-reward, player
@@ -85,6 +85,10 @@ src/
     club/         Mon club (/club) : casier, étagère de la saison, rang, caisse de doublons
     binder/       le classeur (/classeur, une adresse par album) : pages de neuf cartes, choix d'album, thèmes
     leaderboard/  classement des collectionneurs (/classement)
+    shop/         boutique (/boutique) : échange, lingots, cosmétiques par rayon
+    season/       passe de saison (/saison) : rangée des paliers, voie payante
+    vip/          pass VIP (/vip) et son badge
+    payments/     bouton d'achat, offre de bienvenue, retour de Stripe, webhook
     admin/        administration (/admin), entièrement côté serveur
     referral/     parrainage (panneau du compte)
     notifications/ abonnement Web Push, tâche planifiée d'envoi
@@ -157,7 +161,7 @@ Sens des dépendances : `app → features → (domain, data, components, lib)` ;
 ## Accessibilité et mobile
 
 - **Navigation** : trois onglets (`TABS`, `AppShell`), en bas sur téléphone, dans la barre du haut dès `md` : Le Tour, Boosters (à la racine), Mon club. En haut, la progression ouvre le classeur et les lingots mènent à la boutique ; classement, saison et compte s'ouvrent depuis Mon club. Anciennes adresses : `lib/legacy-redirects.ts`.
-- **Écran-scène** (`/`, `/tour`, `/club`, `/classeur`) : plein écran, la page ne défile jamais. `AppShell` retire barres et encoches : l'écran prend `h-full`, `100cqh` y vaut la hauteur utile, et un décor en `absolute inset-0` passe sous la barre du haut. Le classeur n'a ni barre ni onglets. Les autres adresses sont des pages qui défilent. Une fiche posée en bas d'une scène efface les onglets du téléphone par `useHiddenTabs` (`components/layout`).
+- **Écran-scène** (`/`, `/tour`, `/club`, `/classeur`) : plein écran, la page ne défile jamais. `AppShell` retire barres et encoches : l'écran prend `h-full`, `100cqh` y vaut la hauteur utile, et un décor en `absolute inset-0` passe sous la barre du haut. Le classeur n'a ni barre ni onglets. Les autres adresses sont des pages qui défilent : `ScreenHeader` avec son Retour, puis des `PaperSection`. Une fiche posée en bas d'une scène efface les onglets du téléphone par `useHiddenTabs` (`components/layout`).
 - **Panneau** : `PaperSheet` (`components/ui`), papier crème, texte `ink`. Récompenses et missions : `PanelButtons` (`features/rewards`), liste composée par `pendingRewards` (`domain`).
 - **Réglages de confort sur l'appareil** (`lib/device-storage.ts`, clé par pseudo) : la carte à la une (`useFeaturedCard`, sinon `bestCard`) et le repère « Nouveau » (`useNewCards` : cartes obtenues depuis la dernière visite des dernières cartes ; sans repère, tout est réputé vu). Jamais une donnée du jeu. Tous deux dans `features/cards`, que la coquille, Mon club et le classeur lisent.
 - Mobile d'abord, cibles tactiles ≥ 44 px, pas de défilement horizontal de page, encoches respectées (`--hud-height`, `--tabs-height`).

@@ -75,17 +75,20 @@ Objectif : vérifier que les passionnés de rugby aiment collectionner les clubs
 - Direction visuelle « Stade de nuit » (`docs/design-system.md`).
 - Probabilités de départ : Commune 70 %, Rare 22 %, Épique 7 %, Légendaire 1 %.
 - Blasons générés à la place des logos officiels, faute de droits.
-- Lingots : monnaie gagnée en jouant (missions, albums), échangée contre des boosters : 1 pour 100 lingots, 10 pour 900. Aucun paiement réel.
-- Missions : 3 par jour, identiques pour tous les joueurs, remises à zéro à minuit.
+- Lingots : monnaie gagnée en jouant (missions, albums), échangée contre des boosters : 1 pour 100 lingots, 10 pour 900.
+- Missions : 2 par jour (plus 2 pour un VIP), identiques pour tous les joueurs, remises à zéro à minuit.
 - Récompense d'album : 5 lingots par club (20 au minimum), plus un booster à partir de 10 clubs.
-- Boosters gratuits : une réserve de 3 au maximum, qui regagne 1 booster toutes les 4 heures, avec un chrono jusqu'au prochain : 6 boosters gratuits par jour au plus. L'offre premium (hors V1) portera la réserve à 5.
+- Boosters gratuits : une réserve de 3 au maximum, qui regagne 1 booster toutes les 4 heures, avec un chrono jusqu'au prochain : 6 boosters gratuits par jour au plus. Le pass VIP porte la réserve à 5.
 - Clubs : il n'existe pas d'API publique de la FFR. Du Top 14 à la Fédérale 3, les clubs de la saison viennent de Wikipédia et Wikidata (`docs/data-sources.md`) ; les divisions régionales attendent une source officielle.
 
-> Certaines décisions ci-dessus ont été revues depuis : 2 missions par jour (plus 2 pour un VIP), paiements réels par Stripe (VIP, lingots, voie payante de la saison, offre de bienvenue). Les règles en vigueur sont dans `docs/mecaniques.md`.
+- Interface : un jeu, pas un site. Trois onglets (Le Tour, Boosters à l'ouverture, Mon club), un objet vedette par écran (#149).
+- Paiements réels par Stripe : pass VIP, lingots, voie payante de la saison, offre de bienvenue.
+
+> Les règles en vigueur sont dans `docs/mecaniques.md`.
 
 ## Feuille de route
 
-Fait : socle, cartes et raretés, boosters gratuits, collection, albums par division, région et département, missions quotidiennes, lingots, récompenses d'album, PWA ; schéma de base et migrations, import de 371 clubs réels (Top 14 à Fédérale 3), comptes joueurs, arbitrage serveur ; classement (général et par région), pseudo, administration, tests d'intégration Postgres, limite de débit partagée, en-têtes de sécurité, RGPD, modération des pseudos, série de connexion, parrainage, notifications, partage en story, blason enrichi ; cosmétiques, carte spéciale Équipe de France, passe de saison, pass VIP, boutique et promotions, boosters régional et départemental, offre de bienvenue, paiements Stripe.
+Fait : socle, cartes et raretés, boosters gratuits, collection, albums par division, région et département, missions quotidiennes, lingots, récompenses d'album, PWA ; schéma de base et migrations, import de 371 clubs réels (Top 14 à Fédérale 3), comptes joueurs, arbitrage serveur ; classement (général et par région), pseudo, administration, tests d'intégration Postgres, limite de débit partagée, en-têtes de sécurité, RGPD, modération des pseudos, série de connexion, parrainage, notifications, partage en story, blason enrichi ; cosmétiques, carte spéciale Équipe de France, passe de saison, pass VIP, boutique et promotions, boosters régional et départemental, offre de bienvenue, paiements Stripe ; interface de jeu à trois onglets, carte de France (Le Tour), casier et classeur, recyclage des doublons.
 
 À faire : divisions régionales, bloquées tant qu'il n'y a pas d'accord avec la FFR ou les ligues pour une source officielle.
 
