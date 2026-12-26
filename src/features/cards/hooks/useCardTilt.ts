@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type PointerEvent, type RefObject } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 
 /** Inclinaison maximale de la carte, en degrés. */
 const MAX_TILT_DEG = 14;
@@ -86,8 +87,4 @@ export function useCardTilt<T extends HTMLElement>(
 
 function clampUnit(value: number): number {
   return Math.min(1, Math.max(0, value));
-}
-
-function prefersReducedMotion(): boolean {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }

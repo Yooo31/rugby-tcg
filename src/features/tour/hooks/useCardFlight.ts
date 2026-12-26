@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, type RefObject } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 import type { RegionId } from "@/domain";
 import { mapAtRest, regionElement } from "../lib/region-element";
 
@@ -100,8 +101,5 @@ const nextFrame = () =>
   new Promise((resolve) => requestAnimationFrame(resolve));
 
 function canFly(): boolean {
-  return (
-    "animate" in Element.prototype &&
-    !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-  );
+  return "animate" in Element.prototype && !prefersReducedMotion();
 }
