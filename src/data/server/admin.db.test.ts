@@ -2,6 +2,7 @@ import { NegativeBalanceError } from "@/domain";
 import { createAuthUser, createTestPrisma, seedClubs } from "@/test/db";
 import { CLUB_CATALOG } from "../catalog";
 import {
+  activityData,
   adjustPlayer,
   catalogStatus,
   createGiveaway,
@@ -169,5 +170,48 @@ describe("administration", () => {
     expect(after.some((g) => g.giveaway.id === upcoming.giveaway.id)).toBe(
       false,
     );
+
+    // Un cadeau déjà fini ne se rallonge ni ne se raccourcit.
+    await endGiveaway(prisma, current.giveaway.id, new Date("2026-11-01"));
+    expect(
+      (await listGiveaways(prisma)).find(
+        (g) => g.giveaway.id === current.giveaway.id,
+      )?.giveaway.endsAt,
+    ).toBe(now.getTime());
+  });
+
+  it("rassemble l'activité par joueur et par jour, à l'heure de Paris", async () => {
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    // 23 h 30 UTC : déjà le lendemain à Paris.
+    const lateEvening = new Date(Date.now() - 3 * DAY_MS);
+    lateEvening.setUTCHours(23, 30, 0, 0);
+    const parisDay = (instant: Date) =>
+      instant.toLocaleDateString("sv-SE", { timeZone: "Europe/Paris" });
+    const late = parisDay(lateEvening);
+    const dailyOf = async (day: string) =>
+      (await activityData(prisma)).daily.find((entry) => entry.day === day) ?? {
+        players: 0,
+        openings: 0,
+      };
+    const before = await dailyOf(late);
+
+    const id = await player("assidu", `assidu-${Date.now()}@club.fr`);
+    const open = (openedAt: Date) =>
+      prisma.boosterOpening.create({
+        data: { playerId: id, source: "free", cards: [], openedAt },
+      });
+    await open(lateEvening);
+    await open(new Date(lateEvening.getTime() + 10 * 60 * 1000));
+    // Hors de la fenêtre de 60 jours : ne compte plus.
+    await open(new Date(Date.now() - 90 * DAY_MS));
+
+    const data = await activityData(prisma);
+    const mine = data.players.find((entry) => entry.id === id);
+    expect(mine?.signupDay).toBe(parisDay(new Date()));
+    expect([...(mine?.activeDays ?? [])]).toEqual([late]);
+    // Deux ouvertures le même jour : un joueur actif de plus, deux ouvertures.
+    const after = await dailyOf(late);
+    expect(after.players - before.players).toBe(1);
+    expect(after.openings - before.openings).toBe(2);
   });
 });
