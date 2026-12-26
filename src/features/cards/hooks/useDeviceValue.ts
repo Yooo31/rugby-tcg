@@ -1,7 +1,11 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { readDeviceValue, subscribeDeviceValues } from "@/lib/device-storage";
+import {
+  deviceKey,
+  readDeviceValue,
+  subscribeDeviceValues,
+} from "@/lib/device-storage";
 
 /** Réglage gardé sur l'appareil ; `null` s'il est absent, ou côté serveur. */
 export function useDeviceValue(key: string | null): string | null {
@@ -17,7 +21,5 @@ export function useDeviceValue(key: string | null): string | null {
  * `null` tant qu'il n'a pas de pseudo.
  */
 export function playerKey(name: string, username: string | null) {
-  return username === null
-    ? null
-    : `rugby-tcg:${name}:${username.toLowerCase()}`;
+  return username === null ? null : deviceKey(name, username);
 }
