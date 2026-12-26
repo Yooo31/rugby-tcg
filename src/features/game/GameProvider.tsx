@@ -15,6 +15,7 @@ import type {
   Club,
   CosmeticId,
   Leaderboard,
+  LocalArea,
   PlayerSnapshot,
   RegionId,
   SeasonTrack,
@@ -41,8 +42,8 @@ interface GameActions {
   readonly claimStreak: () => Promise<void>;
   /** Booster VIP (toutes les 48 h, sans commune) : mêmes cartes en retour. */
   readonly openVipBooster: () => Promise<OpenedBooster>;
-  /** Booster régional, payé en lingots : 5 clubs de la région choisie. */
-  readonly openRegionalBooster: (region: RegionId) => Promise<OpenedBooster>;
+  /** Booster local, payé en lingots : 5 clubs de la région ou du département. */
+  readonly openLocalBooster: (area: LocalArea) => Promise<OpenedBooster>;
   readonly buyCosmetic: (cosmeticId: CosmeticId) => Promise<void>;
   readonly equipCosmetic: (cosmeticId: CosmeticId) => Promise<void>;
   readonly setUsername: (username: string) => Promise<void>;
@@ -149,8 +150,7 @@ export function GameProvider({
     return {
       openBooster: () => reveal(store.openBooster()),
       openVipBooster: () => reveal(store.openVipBooster()),
-      openRegionalBooster: (region) =>
-        reveal(store.openRegionalBooster(region)),
+      openLocalBooster: (area) => reveal(store.openLocalBooster(area)),
       buyBoosters: (offerId) => publish(store.buyBoosters(offerId)),
       claimMission: (missionId) => publish(store.claimMission(missionId)),
       claimAlbumReward: (albumId) => publish(store.claimAlbumReward(albumId)),

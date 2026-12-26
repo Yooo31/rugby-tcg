@@ -2,7 +2,7 @@ import {
   BoosterQuotaExceededError,
   CosmeticUnavailableError,
   InsufficientIngotsError,
-  RegionUnavailableError,
+  LocalAreaUnavailableError,
   RewardNotClaimableError,
   UsernameTakenError,
 } from "@/domain";
@@ -18,7 +18,7 @@ export type GameErrorCode =
   | "reward-not-claimable"
   | "cosmetic-unavailable"
   | "username-taken"
-  | "region-unavailable"
+  | "area-unavailable"
   | "rate-limited"
   | "invalid-request";
 
@@ -72,9 +72,9 @@ const REFUSALS: Record<GameErrorCode, Refusal> = {
     error: UsernameTakenError,
     message: "Ce pseudo est déjà pris. Choisissez-en un autre.",
   },
-  "region-unavailable": {
-    error: RegionUnavailableError,
-    message: "Cette région n'a pas assez de clubs pour un booster.",
+  "area-unavailable": {
+    error: LocalAreaUnavailableError,
+    message: "Pas assez de clubs ici pour un booster : choisissez-en un autre.",
   },
   "rate-limited": {
     error: RateLimitedError,

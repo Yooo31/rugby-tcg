@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { PlayerRepository } from "@/data";
 import {
   cosmeticIdSchema,
-  regionIdSchema,
+  localAreaSchema,
   seasonTrackSchema,
   usernameSchema,
 } from "@/domain";
@@ -31,7 +31,7 @@ const PARAMETERS = {
   claimGiveaway: z.tuple([giveawayIdSchema]),
   claimStreak: z.tuple([]),
   openVipBooster: z.tuple([]),
-  openRegionalBooster: z.tuple([regionIdSchema]),
+  openLocalBooster: z.tuple([localAreaSchema]),
   buyCosmetic: z.tuple([cosmeticIdSchema]),
   equipCosmetic: z.tuple([cosmeticIdSchema]),
   setUsername: z.tuple([usernameSchema]),

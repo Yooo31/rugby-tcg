@@ -24,7 +24,7 @@ function fakePlayer(): PlayerRepository {
     claimGiveaway: snapshot,
     claimStreak: snapshot,
     openVipBooster: opening,
-    openRegionalBooster: opening,
+    openLocalBooster: opening,
     buyCosmetic: snapshot,
     equipCosmetic: snapshot,
     setUsername: snapshot,
@@ -48,7 +48,16 @@ describe("commande du joueur", () => {
     ["paramètre en trop", "openBooster", ["x"]],
     ["paramètre invalide", "claimMission", ["../../etc"]],
     ["palier hors limites", "claimSeasonTier", [999, "free"]],
-    ["région inconnue", "openRegionalBooster", ["atlantide"]],
+    [
+      "région inconnue",
+      "openLocalBooster",
+      [{ kind: "region", id: "atlantide" }],
+    ],
+    [
+      "département donné pour une région",
+      "openLocalBooster",
+      [{ kind: "region", id: "31" }],
+    ],
     ["paramètres absents", "setUsername", undefined],
   ])("refuse une %s sans toucher au dépôt", async (_, method, args) => {
     const player = fakePlayer();
@@ -63,7 +72,7 @@ describe("commande du joueur", () => {
   it.each([
     ["openBooster", []],
     ["openVipBooster", []],
-    ["openRegionalBooster", ["occ"]],
+    ["openLocalBooster", [{ kind: "department", id: "31" }]],
   ])("règle le parrainage après %s", async (method, args) => {
     const afterOpening = vi.fn(async () => undefined);
     await executePlayerCommand(fakePlayer(), method, args, { afterOpening });

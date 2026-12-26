@@ -2,7 +2,7 @@ import {
   BoosterQuotaExceededError,
   CosmeticUnavailableError,
   InsufficientIngotsError,
-  RegionUnavailableError,
+  LocalAreaUnavailableError,
   RewardNotClaimableError,
   UsernameTakenError,
 } from "@/domain";
@@ -23,7 +23,7 @@ const REFUSALS: readonly [Error, GameErrorCode][] = [
   [new UsernameTakenError(), "username-taken"],
   [new RateLimitedError(), "rate-limited"],
   [new InvalidGameRequestError(), "invalid-request"],
-  [new RegionUnavailableError(), "region-unavailable"],
+  [new LocalAreaUnavailableError(), "area-unavailable"],
 ];
 
 describe("refus des actions du jeu", () => {
@@ -43,8 +43,8 @@ describe("refus des actions du jeu", () => {
     );
   });
 
-  it("dit au joueur qu'une région n'a pas assez de clubs", () => {
-    expect(gameErrorMessage(new RegionUnavailableError())).toMatch(/région/);
+  it("dit au joueur qu'un territoire n'a pas assez de clubs", () => {
+    expect(gameErrorMessage(new LocalAreaUnavailableError())).toMatch(/clubs/);
   });
 
   it("reste vague sur une panne", () => {
