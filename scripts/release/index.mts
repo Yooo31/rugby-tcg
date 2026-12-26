@@ -12,7 +12,13 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { analyzeCommits } from "@semantic-release/commit-analyzer";
 import { generateNotes } from "@semantic-release/release-notes-generator";
-import { candidateTag, nextVersion, releaseBody, releaseTitle } from "./plan";
+import {
+  candidateTag,
+  migrationNames,
+  nextVersion,
+  releaseBody,
+  releaseTitle,
+} from "./plan";
 
 const [base = "origin/main", head = "origin/develop"] = process.argv.slice(2);
 
@@ -93,11 +99,21 @@ async function main(): Promise<void> {
       : repositoryUrl
           .replace(/^git@([^:]+):/, "https://$1/")
           .replace(/\.git$/, "");
-    const candidateUrl = `${repository}/releases/tag/${candidate}`;
+    // Migrations ajoutées depuis la dernière version.
+    const migrations = migrationNames(
+      git(
+        "diff",
+        "--name-only",
+        "--diff-filter=A",
+        `${lastTag}..${head}`,
+        "--",
+        "prisma/migrations",
+      ).split("\n"),
+    );
     writeFileSync("release-notes.md", notes);
     writeFileSync(
       "release-body.md",
-      releaseBody({ version, candidate, candidateUrl, notes }),
+      releaseBody({ version, candidate, repository, notes, migrations }),
     );
     write("release", "true");
     write("version", version);

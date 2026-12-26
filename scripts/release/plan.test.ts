@@ -1,4 +1,10 @@
-import { candidateTag, nextVersion, releaseBody, releaseTitle } from "./plan";
+import {
+  candidateTag,
+  migrationNames,
+  nextVersion,
+  releaseBody,
+  releaseTitle,
+} from "./plan";
 
 describe("plan de release", () => {
   it.each([
@@ -38,11 +44,41 @@ describe("plan de release", () => {
     const body = releaseBody({
       version: "0.7.0",
       candidate: "v0.7.0-rc.2",
-      candidateUrl: "https://github.com/o/r/releases/tag/v0.7.0-rc.2",
+      repository: "https://github.com/o/r",
       notes: "### Nouveautés\n\n* booster départemental",
+      migrations: [],
     });
-    expect(body).toContain("v0.7.0-rc.2");
+    expect(body).toContain(
+      "[v0.7.0-rc.2](https://github.com/o/r/releases/tag/v0.7.0-rc.2)",
+    );
     expect(body).toContain("booster départemental");
     expect(body).toContain("fusionnée automatiquement");
+    expect(body).toContain("Aucune migration de base.");
+  });
+
+  it("liste les migrations que la MEP appliquera avant de déployer", () => {
+    const body = releaseBody({
+      version: "0.7.0",
+      candidate: "v0.7.0-rc.1",
+      repository: "https://github.com/o/r",
+      notes: "",
+      migrations: ["20261225000000_department_boosters"],
+    });
+    expect(body).toContain("- `20261225000000_department_boosters`");
+    expect(body).toContain("compatible avec le code de la version en ligne");
+    expect(body).not.toContain("Aucune migration");
+  });
+
+  it("ne garde des chemins ajoutés que les dossiers de migration", () => {
+    expect(
+      migrationNames([
+        "prisma/migrations/20261225000000_department_boosters/migration.sql",
+        "prisma/migrations/20261101000000_seasons/migration.sql",
+        "prisma/migrations/20261101000000_seasons/notes.md",
+        "prisma/migrations/migration_lock.toml",
+        "prisma/schema.prisma",
+        "",
+      ]),
+    ).toEqual(["20261101000000_seasons", "20261225000000_department_boosters"]);
   });
 });

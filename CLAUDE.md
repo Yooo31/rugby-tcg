@@ -122,7 +122,7 @@ Sens des dépendances : `app → features → (domain, data, components, lib)` ;
 - **FFR** : accord pour les **données des clubs** seulement (pas les résultats). `pnpm clubs:ffr` aide à relire les fiches d'identité ; rien n'est appliqué automatiquement. Jamais de clé d'API reprise du code de leur site, **jamais les logos**. Détails : `docs/data-sources.md`.
 - **Base** : Postgres chez Supabase, pilotée par Prisma (`prisma/schema.prisma`, migrations dans `prisma/migrations`). Le client généré (`src/generated`) n'est pas versionné.
   - `DATABASE_URL` sert à l'application (pooler en production), `DIRECT_URL` aux migrations. Modèle dans `.env.example`.
-  - `pnpm db:deploy` applique les migrations, `pnpm db:seed` charge le catalogue (rejouable), `pnpm db:migrate` en crée une nouvelle.
+  - `pnpm db:deploy` applique les migrations (en production : `production.yml`, à la MEP), `pnpm db:seed` charge le catalogue (rejouable), `pnpm db:migrate` en crée une nouvelle.
   - La sécurité au niveau des lignes est activée sur toutes les tables **sans aucune règle** : la clé publique ne lit rien. Prisma la contourne ; toute action serveur doit donc identifier le joueur par sa session et ne jamais accepter un identifiant venu du navigateur.
   - Les migrations s'écrivent à la main quand Prisma ne peut pas les générer : `migrate dev` et `migrate diff` refusent la clé étrangère vers `auth.users`. `pnpm test:db` les applique sur une base vierge et vérifie qu'elles collent au client.
   - Toute nouvelle table reçoit `ENABLE ROW LEVEL SECURITY` et `REVOKE ALL … FROM anon, authenticated` dans sa migration, puis un contrôle des alertes de sécurité Supabase.
@@ -175,7 +175,7 @@ Sens des dépendances : `app → features → (domain, data, components, lib)` ;
 - **Un chantier = une issue GitHub.** Branche `<type>/<n>-<sujet>` créée par `gh issue develop <n> --base develop --name <branche> --checkout` ; PR vers `develop` avec `Closes #<n>`, fusionnée en squash.
 - Titre de PR vers `develop` = commit conventionnel (il devient le message du squash, vérifié par le job Commits). Modèle : `.github/pull_request_template.md`.
 - CI obligatoire sur les deux branches : Qualité, Base de données, Build, Bout en bout, Commits.
-- **MEP chaque lundi**, automatique : release candidate `vX.Y.Z-rc.N`, PR `chore(release): vX.Y.Z` `develop` → `main` fusionnée par commit de fusion quand la CI passe, puis semantic-release publie `vX.Y.Z`. Dépendances par Renovate, fusionnées seules sur `develop` si la CI passe. Détails et réglages : `docs/exploitation.md` (Mise en production).
+- **MEP chaque lundi**, automatique : release candidate `vX.Y.Z-rc.N`, PR `chore(release): vX.Y.Z` `develop` → `main` fusionnée par commit de fusion quand la CI passe, puis `production.yml` applique les migrations **avant** de déployer sur Vercel, et semantic-release publie `vX.Y.Z`. Dépendances par Renovate, fusionnées seules sur `develop` si la CI passe. Détails et réglages : `docs/exploitation.md` (Mise en production).
 
 ## Méthode de travail
 
