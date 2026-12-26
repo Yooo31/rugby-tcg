@@ -5,9 +5,11 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useEffect, type ReactNode } from "react";
 import { AppShell } from "@/components/layout/AppShell";
+import { ToastProvider } from "@/components/ui/toast";
 import { IngotAmount } from "@/components/ui/reward";
 import { albumProgress, albumRewardStatus, ownedClubIds } from "@/domain";
 import { listenForInstallPrompt } from "@/features/install";
+import { gameErrorMessage } from "./lib/action-result";
 import { useGame, type ReadyGame } from "./GameProvider";
 
 /** Classement des collectionneurs, accessible de partout par l'en-tête. */
@@ -82,7 +84,7 @@ export function GameShell({ children }: { readonly children: ReactNode }) {
         </div>
       }
     >
-      {children}
+      <ToastProvider describeError={gameErrorMessage}>{children}</ToastProvider>
     </AppShell>
   );
 }

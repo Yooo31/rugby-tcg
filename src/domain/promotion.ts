@@ -49,8 +49,10 @@ export function discountedCents(
 }
 
 /**
- * Peut-on programmer cette période ? Elle doit commencer dans le futur et
- * rester à 30 jours au moins de toute autre promotion, avant comme après.
+ * Peut-on programmer cette période ? Elle doit finir dans le futur (elle peut
+ * commencer aujourd'hui : les jours sont entiers, à partir de minuit) et rester
+ * à `PROMOTION_GAP_DAYS` jours au moins de toute autre promotion, avant comme
+ * après.
  */
 export function canSchedulePromotion(
   existing: readonly Pick<Promotion, "startsAt" | "endsAt">[],

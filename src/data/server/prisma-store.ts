@@ -5,6 +5,7 @@ import type {
   PlayerEvent,
   PlayerRecord,
   PlayerStore,
+  RecordChange,
 } from "../player/repository";
 import { toDayKey } from "@/lib/dates";
 import {
@@ -226,6 +227,16 @@ async function saveEvents(
           },
         });
         break;
+      case "season-pass-purchased":
+        await db.seasonPass.create({
+          data: {
+            playerId,
+            seasonId: event.seasonId,
+            priceCents: event.priceCents,
+            reference: event.reference,
+          },
+        });
+        break;
       case "admin-adjusted":
         await db.adminAdjustment.create({
           data: {
@@ -272,18 +283,40 @@ export function createPrismaPlayerStore(
       return loadRecord(prisma, playerId);
     },
     update: (change) =>
-      prisma.$transaction(
-        async (tx) => {
-          await ensurePlayerRow(tx, playerId);
-          await tx.$queryRaw`SELECT id FROM players WHERE id = ${playerId}::uuid FOR UPDATE`;
-          const before = await loadRecord(tx, playerId);
-          const { record, result, events = [] } = change(before);
-          await saveWrites(tx, playerId, recordChanges(before, record));
-          await saveEvents(tx, playerId, events);
-          await saveIngotFlow(tx, ingotFlow(before, record, events));
-          return result;
-        },
-        { timeout: TRANSACTION_TIMEOUT_MS },
+      withLockedPlayer(prisma, playerId, (tx, before) =>
+        applyChange(tx, playerId, before, change(before)),
       ),
   };
+}
+
+/**
+ * Lance `work` dans une transaction qui a verrouillé la ligne du joueur, avec
+ * son état lu sous ce verrou. Toute écriture sur un joueur passe par là.
+ */
+export function withLockedPlayer<T>(
+  prisma: PrismaClient,
+  playerId: string,
+  work: (tx: Prisma.TransactionClient, before: PlayerRecord) => Promise<T>,
+): Promise<T> {
+  return prisma.$transaction(
+    async (tx) => {
+      await ensurePlayerRow(tx, playerId);
+      await tx.$queryRaw`SELECT id FROM players WHERE id = ${playerId}::uuid FOR UPDATE`;
+      return work(tx, await loadRecord(tx, playerId));
+    },
+    { timeout: TRANSACTION_TIMEOUT_MS },
+  );
+}
+
+/** Enregistre une transition de l'état du joueur et ses événements. */
+export async function applyChange<T>(
+  tx: Prisma.TransactionClient,
+  playerId: string,
+  before: PlayerRecord,
+  { record, result, events = [] }: RecordChange<T>,
+): Promise<T> {
+  await saveWrites(tx, playerId, recordChanges(before, record));
+  await saveEvents(tx, playerId, events);
+  await saveIngotFlow(tx, ingotFlow(before, record, events));
+  return result;
 }

@@ -3,6 +3,7 @@
 import { MailCheck } from "lucide-react";
 import { useActionState, useEffect, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { PendingLabel } from "@/components/ui/pending-label";
 import { INITIAL_AUTH_FORM_STATE, type AuthFormState } from "../lib/form-state";
 
 interface AuthFormProps {
@@ -56,7 +57,7 @@ export function AuthForm({ action, submitLabel, children }: AuthFormProps) {
         disabled={isPending}
         aria-busy={isPending}
       >
-        {isPending ? "Un instant…" : submitLabel}
+        {isPending ? <PendingLabel>Un instant…</PendingLabel> : submitLabel}
       </Button>
     </form>
   );

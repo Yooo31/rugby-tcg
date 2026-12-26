@@ -6,4 +6,4 @@ export {
   type ReadyGame,
 } from "./GameProvider";
 export { UsernameSettings } from "./components/UsernameSettings";
-export { gameErrorMessage } from "./lib/messages";
+export { gameErrorMessage } from "./lib/action-result";

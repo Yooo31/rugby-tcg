@@ -11,6 +11,7 @@ import {
   cosmeticsOfKind,
   type Club,
   type Cosmetic,
+  type CosmeticId,
   type CosmeticKind,
   type CosmeticUnlock,
 } from "@/domain";
@@ -42,10 +43,26 @@ function unlockLabel(unlock: CosmeticUnlock): string {
   }
 }
 
+interface Purchase {
+  readonly isPaying: boolean;
+  readonly buy: (id: CosmeticId) => Promise<void>;
+}
+
 /** Section « Cosmétiques » de la boutique : aperçu, prix, achat et équipement. */
 export function CosmeticShop({ game }: { readonly game: ReadyGame }) {
   // Club d'exemple pour l'aperçu des cadres : le premier du catalogue.
   const sample = game.clubs[0];
+  /** Un achat à la fois, qu'il parte de la liste ou de l'aperçu. */
+  const [isPaying, setIsPaying] = useState(false);
+  const buy = async (id: CosmeticId) => {
+    setIsPaying(true);
+    try {
+      await game.buyCosmetic(id);
+    } finally {
+      setIsPaying(false);
+    }
+  };
+  const purchase: Purchase = { isPaying, buy };
   const [previewed, setPreviewed] = useState<Cosmetic | null>(null);
   return (
     <section aria-labelledby="cosmetiques" className="flex flex-col gap-4">
@@ -76,6 +93,7 @@ export function CosmeticShop({ game }: { readonly game: ReadyGame }) {
                 <CosmeticOffer
                   cosmetic={cosmetic}
                   game={game}
+                  purchase={purchase}
                   sample={sample}
                   onPreview={() => setPreviewed(cosmetic)}
                 />
@@ -87,6 +105,7 @@ export function CosmeticShop({ game }: { readonly game: ReadyGame }) {
       <CosmeticPreviewDialog
         cosmetic={previewed}
         game={game}
+        purchase={purchase}
         sample={sample}
         onClose={() => setPreviewed(null)}
       />
@@ -139,11 +158,13 @@ function CosmeticPreview({
 function CosmeticPreviewDialog({
   cosmetic,
   game,
+  purchase,
   sample,
   onClose,
 }: {
   readonly cosmetic: Cosmetic | null;
   readonly game: ReadyGame;
+  readonly purchase: Purchase;
   readonly sample: Club | undefined;
   readonly onClose: () => void;
 }) {
@@ -169,7 +190,11 @@ function CosmeticPreviewDialog({
               </p>
               <UnlockHint cosmetic={cosmetic} game={game} />
             </div>
-            <CosmeticAction cosmetic={cosmetic} game={game} />
+            <CosmeticAction
+              cosmetic={cosmetic}
+              game={game}
+              purchase={purchase}
+            />
           </div>
           <button
             type="button"
@@ -205,9 +230,11 @@ function UnlockHint({
 function CosmeticAction({
   cosmetic,
   game,
+  purchase,
 }: {
   readonly cosmetic: Cosmetic;
   readonly game: ReadyGame;
+  readonly purchase: Purchase;
 }) {
   const isOwned = game.cosmetics.owned.includes(cosmetic.id);
   const isEquipped = game.cosmetics.equipped[cosmetic.kind] === cosmetic.id;
@@ -219,19 +246,25 @@ function CosmeticAction({
     );
   if (isOwned)
     return (
+      // `key` : après l'achat, un bouton neuf, sans l'état du précédent.
       <AsyncButton
+        key="equip"
         variant="secondary"
         block
         onAction={() => game.equipCosmetic(cosmetic.id)}
+        doneMessage={`${cosmetic.name} : équipé`}
       >
         Équiper
       </AsyncButton>
     );
   return (
     <AsyncButton
+      key="buy"
       block
-      onAction={() => game.buyCosmetic(cosmetic.id)}
-      disabled={game.ingots < cosmetic.ingots}
+      onAction={() => purchase.buy(cosmetic.id)}
+      pendingLabel="Paiement…"
+      doneMessage={`Paiement validé : ${cosmetic.name} est à vous`}
+      disabled={purchase.isPaying || game.ingots < cosmetic.ingots}
       aria-label={`Acheter ${cosmetic.name} pour ${cosmetic.ingots} lingots`}
       className="px-2"
     >
@@ -243,11 +276,13 @@ function CosmeticAction({
 function CosmeticOffer({
   cosmetic,
   game,
+  purchase,
   sample,
   onPreview,
 }: {
   readonly cosmetic: Cosmetic;
   readonly game: ReadyGame;
+  readonly purchase: Purchase;
   readonly sample: Club | undefined;
   readonly onPreview: () => void;
 }) {
@@ -276,7 +311,7 @@ function CosmeticOffer({
         <UnlockHint cosmetic={cosmetic} game={game} />
       </div>
       <div className="mt-auto">
-        <CosmeticAction cosmetic={cosmetic} game={game} />
+        <CosmeticAction cosmetic={cosmetic} game={game} purchase={purchase} />
       </div>
     </article>
   );

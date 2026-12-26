@@ -1,29 +1,36 @@
 "use client";
 
 import { Crown } from "lucide-react";
-import { motion } from "motion/react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ODDS_PATH } from "@/lib/supabase/routes";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { Button } from "@/components/ui/button";
+import { PendingLabel } from "@/components/ui/pending-label";
+import { useToast } from "@/components/ui/toast";
 import { GameGate, type OpenedBooster, type ReadyGame } from "@/features/game";
-import { BoosterPack } from "./BoosterPack";
 import { BoosterReveal } from "./BoosterReveal";
+import { BoosterStage } from "./BoosterStage";
 import { BoosterSummary } from "./BoosterSummary";
 import { BoosterOffers } from "./BoosterOffers";
 import { BoosterPips } from "./BoosterPips";
-import { RegionalBoosterPanel } from "./RegionalBoosterPanel";
+import { rarestLast } from "../lib/best-pull";
+import type { PackVariant } from "../lib/pack-variant";
+import { LocalBoosterPanel } from "./LocalBoosterPanel";
 import { NextBoosterCountdown } from "./NextBoosterCountdown";
 
 type Phase =
   | { readonly step: "idle" }
-  | { readonly step: "opening" }
+  | {
+      readonly step: "opening";
+      readonly variant: PackVariant;
+      /** Enchaînée depuis le résumé, sans repasser par la page. */
+      readonly isChained: boolean;
+      /** Tirage du serveur, `null` tant qu'on l'attend. */
+      readonly opened: OpenedBooster | null;
+    }
   | { readonly step: "reveal"; readonly opened: OpenedBooster }
   | { readonly step: "summary"; readonly opened: OpenedBooster };
-
-/** Durée de la secousse du sachet avant la révélation, en millisecondes. */
-const TEAR_DURATION_MS = 700;
 
 export function BoosterScreen() {
   return <GameGate>{(game) => <BoosterFlow game={game} />}</GameGate>;
@@ -31,48 +38,87 @@ export function BoosterScreen() {
 
 function BoosterFlow({ game }: { readonly game: ReadyGame }) {
   const [phase, setPhase] = useState<Phase>({ step: "idle" });
+  const toast = useToast();
   const [hasFailed, setHasFailed] = useState(false);
   const available = game.boosters.free + game.boosters.bonus;
 
+  const openButton = useRef<HTMLButtonElement>(null);
+
+  // Écran quitté (« Ma collection ») mais gardé en mémoire : au retour, on
+  // retrouve la réserve, pas le résumé d'avant.
+  useEffect(
+    () => () =>
+      setPhase((last) => (last.step === "summary" ? { step: "idle" } : last)),
+    [],
+  );
+
   const open = async (
     openWith: () => Promise<OpenedBooster> = game.openBooster,
+    variant: PackVariant = "general",
+    isChained = false,
   ) => {
     setHasFailed(false);
-    setPhase({ step: "opening" });
+    setPhase({ step: "opening", variant, isChained, opened: null });
     try {
-      const [opened] = await Promise.all([openWith(), wait(TEAR_DURATION_MS)]);
-      setPhase({ step: "reveal", opened });
-    } catch {
-      setHasFailed(true);
+      const booster = await openWith();
+      const opened = { ...booster, cards: rarestLast(booster.cards) };
+      setPhase({ step: "opening", variant, isChained, opened });
+    } catch (error) {
+      // Le bouton régional est loin du sachet, où s'affiche l'échec.
+      if (variant === "regional") toast.fail(error);
+      else setHasFailed(true);
       setPhase({ step: "idle" });
     }
   };
 
-  if (phase.step === "reveal") {
-    return (
-      <BoosterReveal
-        cards={phase.opened.cards}
-        special={phase.opened.special}
-        clubsById={game.clubsById}
-        onDone={() => setPhase({ step: "summary", opened: phase.opened })}
-      />
-    );
-  }
+  const goBack = () => {
+    setPhase({ step: "idle" });
+    // Le plein écran se ferme d'abord ; le clavier reprend là où il était.
+    requestAnimationFrame(() => openButton.current?.focus());
+  };
 
-  if (phase.step === "summary") {
-    return (
-      <BoosterSummary
-        cards={phase.opened.cards}
-        special={phase.opened.special}
-        clubsById={game.clubsById}
-        remaining={available}
-        onOpenAnother={() => open()}
-        onBack={() => setPhase({ step: "idle" })}
-      />
-    );
-  }
+  const renderResult = () => {
+    if (phase.step !== "reveal" && phase.step !== "summary") return null;
+    const { opened } = phase;
+    const showSummary = () => setPhase({ step: "summary", opened });
+    const isOver = phase.step === "summary";
+    return {
+      label: isOver ? "Résumé du booster" : "Révélation des cartes",
+      onEscape: isOver ? goBack : showSummary,
+      content: (
+        <BoosterReveal
+          cards={opened.cards}
+          special={opened.special}
+          clubsById={game.clubsById}
+          onDone={showSummary}
+          summary={
+            isOver
+              ? (faceUp) => (
+                  <BoosterSummary
+                    cards={opened.cards}
+                    special={opened.special}
+                    clubsById={game.clubsById}
+                    faceUp={faceUp}
+                    remaining={available}
+                    onOpenAnother={() =>
+                      open(game.openBooster, "general", true)
+                    }
+                    onBack={goBack}
+                  />
+                )
+              : null
+          }
+        />
+      ),
+    };
+  };
 
   const isOpening = phase.step === "opening";
+  const openedNow = isOpening ? phase.opened : null;
+  /** Sachet en route : son bouton le dit, même loin du sachet à l'écran. */
+  const opening = isOpening ? phase.variant : null;
+  /** Un sachet régional ou VIP ne vient pas de la réserve : elle reste vide. */
+  const isReserveEmpty = available === 0 && opening !== "general";
   const isSpent = available === 0 && !isOpening;
 
   return (
@@ -82,31 +128,42 @@ function BoosterFlow({ game }: { readonly game: ReadyGame }) {
       </ScreenHeader>
 
       <div className="flex flex-col items-center gap-5 sm:gap-8 sm:pt-2">
-        <motion.div
-          className="w-[min(13rem,26dvh)] sm:w-60"
-          animate={
-            isOpening
-              ? {
-                  rotate: [0, -6, 6, -8, 8, 0],
-                  scale: [1, 1.04, 1.04, 1.08, 1.12, 0.2],
-                  opacity: [1, 1, 1, 1, 1, 0],
-                }
-              : { rotate: 0, scale: 1, opacity: 1 }
-          }
-          transition={{ duration: TEAR_DURATION_MS / 1000, ease: "easeInOut" }}
-        >
-          <BoosterPack
-            spent={isSpent}
-            className={isSpent || isOpening ? undefined : "animate-float"}
-          />
-        </motion.div>
+        <BoosterStage
+          variant={isOpening ? phase.variant : "general"}
+          isSpent={isSpent}
+          isOpening={isOpening}
+          opened={openedNow}
+          startsInOverlay={isOpening && phase.isChained}
+          result={renderResult()}
+          onOpen={() => open()}
+          onDone={() => {
+            if (openedNow) setPhase({ step: "reveal", opened: openedNow });
+          }}
+        />
 
         <div className="flex w-full max-w-xs flex-col items-center gap-3 text-center">
-          {isSpent ? (
+          {/* Entre le sachet et le bouton : visible sans défiler. */}
+          {hasFailed ? (
+            <p role="alert" className="text-danger text-sm">
+              L&apos;ouverture a échoué. Réessayez.
+            </p>
+          ) : null}
+          {isReserveEmpty ? (
             <h2 className="text-2xl font-bold">Réserve vide</h2>
           ) : (
-            <Button size="lg" block onClick={() => open()} disabled={isOpening}>
-              {isOpening ? "Ouverture…" : "Ouvrir le booster"}
+            <Button
+              ref={openButton}
+              size="lg"
+              block
+              onClick={() => open()}
+              disabled={isOpening}
+              aria-busy={opening === "general"}
+            >
+              {opening === "general" ? (
+                <PendingLabel>Ouverture…</PendingLabel>
+              ) : (
+                "Ouvrir le booster"
+              )}
             </Button>
           )}
 
@@ -115,12 +172,19 @@ function BoosterFlow({ game }: { readonly game: ReadyGame }) {
               size="lg"
               block
               variant="secondary"
-              onClick={() => open(game.openVipBooster)}
+              onClick={() => open(game.openVipBooster, "vip")}
               disabled={isOpening}
+              aria-busy={opening === "vip"}
               className="border-gold/60 text-gold"
             >
-              <Crown aria-hidden className="size-5" />
-              Ouvrir le booster VIP
+              {opening === "vip" ? (
+                <PendingLabel>Ouverture…</PendingLabel>
+              ) : (
+                <>
+                  <Crown aria-hidden className="size-5" />
+                  Ouvrir le booster VIP
+                </>
+              )}
             </Button>
           ) : null}
 
@@ -128,17 +192,16 @@ function BoosterFlow({ game }: { readonly game: ReadyGame }) {
             nextFreeAt={game.boosters.nextFreeAt}
             onElapsed={game.refresh}
           />
-          {hasFailed ? (
-            <p role="alert" className="text-danger text-sm">
-              L&apos;ouverture a échoué. Réessayez.
-            </p>
-          ) : null}
 
-          <RegionalBoosterPanel
+          <LocalBoosterPanel
             clubs={game.clubs}
             ingots={game.ingots}
             disabled={isOpening}
-            onOpen={(region) => open(() => game.openRegionalBooster(region))}
+            isPaying={opening === "regional"}
+            // Le sachet régional sert aussi au booster départemental.
+            onOpen={(area) =>
+              open(() => game.openLocalBooster(area), "regional")
+            }
           />
 
           <BoosterOffers game={game} disabled={isOpening} />
@@ -158,8 +221,4 @@ function BoosterFlow({ game }: { readonly game: ReadyGame }) {
       </div>
     </div>
   );
-}
-
-function wait(milliseconds: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }

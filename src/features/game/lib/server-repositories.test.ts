@@ -9,14 +9,17 @@ describe("dépôts branchés sur les actions serveur", () => {
   it("transmet les paramètres et renvoie l'état du serveur", async () => {
     // Seule l'identité de l'objet compte ici : il doit revenir tel quel.
     const snapshot = { ingots: 7 } as unknown as PlayerSnapshot;
-    mocked.claimMission.mockResolvedValueOnce({ ok: true, value: snapshot });
+    mocked.playerCommand.mockResolvedValueOnce({ ok: true, value: snapshot });
     const { player } = createServerRepositories();
-    await expect(player.claimMission("open-2")).resolves.toBe(snapshot);
-    expect(mocked.claimMission).toHaveBeenCalledWith("open-2");
+    await expect(player.claimSeasonTier(3, "free")).resolves.toBe(snapshot);
+    expect(mocked.playerCommand).toHaveBeenCalledWith("claimSeasonTier", [
+      3,
+      "free",
+    ]);
   });
 
   it("redonne au navigateur l'erreur du domaine d'un refus", async () => {
-    mocked.openBooster.mockResolvedValueOnce({
+    mocked.playerCommand.mockResolvedValueOnce({
       ok: false,
       error: "booster-quota",
     });

@@ -6,7 +6,7 @@ import { AsyncButton } from "@/components/ui/async-button";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ProgressBar } from "@/components/ui/progress-bar";
-import { RewardLabel } from "@/components/ui/reward";
+import { gainText, RewardLabel } from "@/components/ui/reward";
 import {
   SEASON_TIERS,
   SEASON_XP_PER_BOOSTER,
@@ -157,6 +157,7 @@ function TrackCell({
       {status === "claimable" ? (
         <AsyncButton
           onAction={onClaim}
+          doneMessage={`Récupéré : ${gainText(reward)}`}
           className="min-h-11 px-3 text-sm"
           aria-label={`Récupérer la récompense ${label.toLowerCase()}`}
         >

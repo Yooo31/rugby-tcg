@@ -5,6 +5,14 @@ import type { Club } from "./club";
 
 export const BOOSTER_SIZE = 5;
 
+/**
+ * D'où vient une ouverture : réserve gratuite, booster bonus, booster VIP,
+ * ou booster local (région, département). Même liste que la contrainte
+ * `booster_openings_source_check` en base.
+ */
+export type BoosterSource =
+  "free" | "bonus" | "vip" | "regional" | "department";
+
 /** Probabilités de tirage par carte. La somme vaut 1. */
 export const RARITY_ODDS: Record<Rarity, number> = {
   common: 0.7,
@@ -83,7 +91,7 @@ export function drawVipBooster(clubs: readonly Club[], rng: Rng): Card[] {
 
 /** Nombre de boosters gratuits que la réserve d'un joueur peut contenir. */
 export const MAX_FREE_BOOSTERS = 3;
-/** Réserve des joueurs premium (offre à venir, hors V1). */
+/** Réserve des joueurs VIP (`VIP_MAX_FREE_BOOSTERS`, `vip.ts`). */
 export const PREMIUM_MAX_FREE_BOOSTERS = 5;
 const HOUR_MS = 60 * 60 * 1000;
 /**

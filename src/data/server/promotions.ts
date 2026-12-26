@@ -2,6 +2,7 @@ import "server-only";
 import {
   activePromotion,
   canSchedulePromotion,
+  PROMOTION_GAP_DAYS,
   promotionSchema,
   type Promotion,
 } from "@/domain";
@@ -55,7 +56,9 @@ export async function listPromotions(
 /** Moins de 30 jours la séparent d'une autre promotion (prix barré trompeur). */
 export class PromotionTooCloseError extends Error {
   constructor() {
-    super("Il faut 30 jours sans promotion avant et après chacune.");
+    super(
+      `Il faut ${PROMOTION_GAP_DAYS} jours sans promotion avant et après chacune.`,
+    );
     this.name = "PromotionTooCloseError";
   }
 }

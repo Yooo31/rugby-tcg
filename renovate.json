@@ -1,0 +1,78 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Mises à jour des dépendances sur develop. Mineures et correctives fusionnées seules quand toute la CI passe (e2e compris) ; majeures relues à la main. Voir docs/exploitation.md.",
+  "extends": [
+    "config:recommended",
+    ":dependencyDashboard",
+    ":semanticCommits",
+    ":semanticCommitTypeAll(build)",
+    ":semanticCommitScope(deps)"
+  ],
+  "baseBranchPatterns": ["develop"],
+  "timezone": "Europe/Paris",
+  "schedule": ["* 0-23 * * 6,0"],
+  "labels": ["dependances"],
+  "prConcurrentLimit": 10,
+  "minimumReleaseAge": "3 days",
+  "rangeStrategy": "bump",
+  "platformAutomerge": true,
+  "automergeType": "pr",
+  "automergeStrategy": "squash",
+  "vulnerabilityAlerts": {
+    "labels": ["dependances", "sécurité"],
+    "schedule": ["at any time"],
+    "minimumReleaseAge": null
+  },
+  "lockFileMaintenance": {
+    "enabled": true,
+    "automerge": true,
+    "schedule": ["* 0-23 1-7 * 6"]
+  },
+  "packageRules": [
+    {
+      "description": "Mineures et correctives : fusion automatique si la CI passe.",
+      "matchUpdateTypes": ["minor", "patch", "pin", "digest"],
+      "automerge": true
+    },
+    {
+      "description": "Majeures : relecture humaine.",
+      "matchUpdateTypes": ["major"],
+      "automerge": false,
+      "labels": ["dependances", "majeure"]
+    },
+    {
+      "description": "Next.js et eslint-config-next vont toujours ensemble, à la version exacte (CLAUDE.md).",
+      "groupName": "next-react",
+      "matchPackageNames": [
+        "next",
+        "eslint-config-next",
+        "react",
+        "react-dom",
+        "@types/react",
+        "@types/react-dom"
+      ],
+      "rangeStrategy": "pin"
+    },
+    {
+      "groupName": "prisma",
+      "matchPackageNames": ["prisma", "@prisma/**"]
+    },
+    {
+      "description": "Sous 1.0, une mineure peut casser : relecture humaine.",
+      "matchCurrentVersion": "<1.0.0",
+      "matchUpdateTypes": ["minor"],
+      "automerge": false
+    },
+    {
+      "description": "Actions GitHub groupées, fusion automatique hors majeures.",
+      "matchManagers": ["github-actions"],
+      "groupName": "actions-github",
+      "semanticCommitType": "ci"
+    },
+    {
+      "description": "Version de la release du générateur de notes : chargée par son chemin (.releaserc.json), relecture humaine.",
+      "matchPackageNames": ["@semantic-release/release-notes-generator"],
+      "automerge": false
+    }
+  ]
+}

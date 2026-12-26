@@ -3,6 +3,8 @@
 import { Bell, BellOff } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { PendingLabel } from "@/components/ui/pending-label";
+import { useToast } from "@/components/ui/toast";
 import {
   currentSubscription,
   pushSupport,
@@ -38,6 +40,7 @@ async function detectState(): Promise<State> {
 
 /** Activer ou couper les notifications de cet appareil. */
 export function NotificationsToggle() {
+  const toast = useToast();
   const [state, setState] = useState<State>({ status: "loading" });
   const [isPending, setIsPending] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
@@ -81,6 +84,8 @@ export function NotificationsToggle() {
       await subscription?.unsubscribe();
       await unsubscribePush(state.endpoint);
       setState({ status: "off" });
+    } catch (error) {
+      toast.fail(error);
     } finally {
       setIsPending(false);
     }
@@ -114,10 +119,17 @@ export function NotificationsToggle() {
           variant="secondary"
           onClick={disable}
           disabled={isPending}
+          aria-busy={isPending}
           block
         >
-          <BellOff aria-hidden className="size-5" />
-          Couper les notifications
+          {isPending ? (
+            <PendingLabel>Un instant…</PendingLabel>
+          ) : (
+            <>
+              <BellOff aria-hidden className="size-5" />
+              Couper les notifications
+            </>
+          )}
         </Button>
       ) : (
         <Button
@@ -126,8 +138,14 @@ export function NotificationsToggle() {
           aria-busy={isPending}
           block
         >
-          <Bell aria-hidden className="size-5" />
-          {hasFailed ? "Réessayer" : "Activer les notifications"}
+          {isPending ? (
+            <PendingLabel>Activation…</PendingLabel>
+          ) : (
+            <>
+              <Bell aria-hidden className="size-5" />
+              {hasFailed ? "Réessayer" : "Activer les notifications"}
+            </>
+          )}
         </Button>
       )}
     </div>

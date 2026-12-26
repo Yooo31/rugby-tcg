@@ -15,6 +15,7 @@ import type {
   Club,
   CosmeticId,
   Leaderboard,
+  LocalArea,
   PlayerSnapshot,
   RegionId,
   SeasonTrack,
@@ -41,8 +42,8 @@ interface GameActions {
   readonly claimStreak: () => Promise<void>;
   /** Booster VIP (toutes les 48 h, sans commune) : mêmes cartes en retour. */
   readonly openVipBooster: () => Promise<OpenedBooster>;
-  /** Booster régional, payé en lingots : 5 clubs de la région choisie. */
-  readonly openRegionalBooster: (region: RegionId) => Promise<OpenedBooster>;
+  /** Booster local, payé en lingots : 5 clubs de la région ou du département. */
+  readonly openLocalBooster: (area: LocalArea) => Promise<OpenedBooster>;
   readonly buyCosmetic: (cosmeticId: CosmeticId) => Promise<void>;
   readonly equipCosmetic: (cosmeticId: CosmeticId) => Promise<void>;
   readonly setUsername: (username: string) => Promise<void>;
@@ -134,46 +135,36 @@ export function GameProvider({
     [],
   );
 
-  const actions = useMemo<GameActions>(
-    () => ({
-      openBooster: async () => {
-        const opening = await repositories.player.openBooster();
-        setPlayer(opening.player);
-        return { cards: opening.cards, special: opening.special };
-      },
-      buyBoosters: async (offerId) =>
-        setPlayer(await repositories.player.buyBoosters(offerId)),
-      claimMission: async (missionId) =>
-        setPlayer(await repositories.player.claimMission(missionId)),
-      claimAlbumReward: async (albumId) =>
-        setPlayer(await repositories.player.claimAlbumReward(albumId)),
-      claimGiveaway: async (giveawayId) =>
-        setPlayer(await repositories.player.claimGiveaway(giveawayId)),
-      claimSeasonTier: async (tier, track) =>
-        setPlayer(await repositories.player.claimSeasonTier(tier, track)),
-      claimStreak: async () =>
-        setPlayer(await repositories.player.claimStreak()),
-      openRegionalBooster: async (region) => {
-        const opening = await repositories.player.openRegionalBooster(region);
-        setPlayer(opening.player);
-        return { cards: opening.cards, special: opening.special };
-      },
-      openVipBooster: async () => {
-        const opening = await repositories.player.openVipBooster();
-        setPlayer(opening.player);
-        return { cards: opening.cards, special: opening.special };
-      },
-      buyCosmetic: async (cosmeticId) =>
-        setPlayer(await repositories.player.buyCosmetic(cosmeticId)),
-      equipCosmetic: async (cosmeticId) =>
-        setPlayer(await repositories.player.equipCosmetic(cosmeticId)),
-      setUsername: async (username) =>
-        setPlayer(await repositories.player.setUsername(username)),
-      loadLeaderboard: (region) => repositories.leaderboard.get(region),
-      refresh: async () => setPlayer(await repositories.player.get()),
-    }),
-    [repositories],
-  );
+  const actions = useMemo<GameActions>(() => {
+    const { player: store, leaderboard } = repositories;
+    // Toute action renvoie l'état complet du joueur, publié tel quel.
+    const publish = async (snapshot: Promise<PlayerSnapshot>) =>
+      setPlayer(await snapshot);
+    const reveal = async (
+      pending: Promise<BoosterOpening>,
+    ): Promise<OpenedBooster> => {
+      const { cards, special, player: next } = await pending;
+      setPlayer(next);
+      return { cards, special };
+    };
+    return {
+      openBooster: () => reveal(store.openBooster()),
+      openVipBooster: () => reveal(store.openVipBooster()),
+      openLocalBooster: (area) => reveal(store.openLocalBooster(area)),
+      buyBoosters: (offerId) => publish(store.buyBoosters(offerId)),
+      claimMission: (missionId) => publish(store.claimMission(missionId)),
+      claimAlbumReward: (albumId) => publish(store.claimAlbumReward(albumId)),
+      claimGiveaway: (giveawayId) => publish(store.claimGiveaway(giveawayId)),
+      claimSeasonTier: (tier, track) =>
+        publish(store.claimSeasonTier(tier, track)),
+      claimStreak: () => publish(store.claimStreak()),
+      buyCosmetic: (cosmeticId) => publish(store.buyCosmetic(cosmeticId)),
+      equipCosmetic: (cosmeticId) => publish(store.equipCosmetic(cosmeticId)),
+      setUsername: (username) => publish(store.setUsername(username)),
+      loadLeaderboard: (region) => leaderboard.get(region),
+      refresh: () => publish(store.get()),
+    };
+  }, [repositories]);
 
   const state = useMemo<GameState>(() => {
     if (hasFailed) return { status: "error" };

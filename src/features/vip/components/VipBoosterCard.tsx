@@ -2,7 +2,7 @@
 
 import { Crown } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
-import type { VipStatus } from "@/domain";
+import { VIP_BOOSTER_INTERVAL_HOURS, type VipStatus } from "@/domain";
 import { NextBoosterCountdown } from "@/features/boosters";
 import { cn } from "@/lib/utils";
 
@@ -12,7 +12,7 @@ interface VipBoosterCardProps {
   readonly onReady: () => void;
 }
 
-/** Booster VIP sur l'accueil (toutes les 48 h) : rien à montrer hors VIP. */
+/** Booster VIP sur l'accueil (toutes les `VIP_BOOSTER_INTERVAL_HOURS` heures) : rien à montrer hors VIP. */
 export function VipBoosterCard({ vip, onReady }: VipBoosterCardProps) {
   if (!vip.isActive) return null;
   const isReady = vip.booster.status === "ready";
@@ -37,7 +37,8 @@ export function VipBoosterCard({ vip, onReady }: VipBoosterCardProps) {
           Booster VIP
         </h2>
         <p className="text-chalk-muted mt-1 text-sm text-pretty">
-          Aucune carte commune, au moins une épique. Un toutes les 48 heures.
+          Aucune carte commune, au moins une épique. Un toutes les{" "}
+          {VIP_BOOSTER_INTERVAL_HOURS} heures.
         </p>
         {isReady ? null : (
           <NextBoosterCountdown

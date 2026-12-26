@@ -4,6 +4,7 @@ import type {
   Club,
   CosmeticId,
   Leaderboard,
+  LocalArea,
   PlayerSnapshot,
   PulledCard,
   PulledSpecialCard,
@@ -62,10 +63,11 @@ export interface PlayerRepository {
    */
   openVipBooster(): Promise<BoosterOpening>;
   /**
-   * Achète en lingots et ouvre un booster régional : 5 clubs de la région.
-   * Rejette avec `InsufficientIngotsError` ou `RegionUnavailableError`.
+   * Achète en lingots et ouvre un booster local : 5 clubs de la région ou du
+   * département choisi. Rejette avec `InsufficientIngotsError` ou
+   * `LocalAreaUnavailableError`.
    */
-  openRegionalBooster(region: RegionId): Promise<BoosterOpening>;
+  openLocalBooster(area: LocalArea): Promise<BoosterOpening>;
   /**
    * Achète un cosmétique en lingots. Rejette avec `InsufficientIngotsError`,
    * ou `CosmeticUnavailableError` s'il est déjà possédé.

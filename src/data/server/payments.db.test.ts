@@ -68,10 +68,10 @@ describe("paiements en base", () => {
     const reference = `saison-${playerId}`;
     expect(
       await creditPurchase(prisma, playerId, product, reference, new Date()),
-    ).toBe(true);
+    ).toBe("credited");
     expect(
       await creditPurchase(prisma, playerId, product, reference, new Date()),
-    ).toBe(false);
+    ).toBe("replayed");
     expect(
       (await prisma.seasonPass.findMany({ where: { playerId } })).map(
         ({ priceCents, grantedBy }) => [priceCents, grantedBy],
@@ -91,7 +91,7 @@ describe("paiements en base", () => {
         `${reference}-2`,
         new Date(),
       ),
-    ).toBe(true);
+    ).toBe("credited");
     expect(
       await prisma.seasonPass.findMany({
         where: { playerId },
@@ -107,7 +107,7 @@ describe("paiements en base", () => {
     await revokePurchase(prisma, `${reference}-2`);
     expect(
       await creditPurchase(prisma, playerId, product, reference, new Date()),
-    ).toBe(false);
+    ).toBe("replayed");
     expect(
       await prisma.seasonPass.count({ where: { playerId, refundedAt: null } }),
     ).toBe(0);
@@ -119,7 +119,7 @@ describe("paiements en base", () => {
         `${reference}-4`,
         new Date(),
       ),
-    ).toBe(true);
+    ).toBe("credited");
 
     // Payée une seconde fois alors qu'elle est active : signalée, pas créditée.
     const error = vi
@@ -133,7 +133,7 @@ describe("paiements en base", () => {
         `${reference}-3`,
         new Date(),
       ),
-    ).toBe(false);
+    ).toBe("refused");
     expect(error).toHaveBeenCalledWith(
       expect.stringContaining(`${reference}-3`),
     );
@@ -155,7 +155,7 @@ describe("offre de bienvenue en base", () => {
         `bienvenue-${playerId}`,
         now,
       ),
-    ).toBe(true);
+    ).toBe("credited");
     const player = postgresPlayerRepository(prisma, playerId);
     const snapshot = await player.get();
     expect(snapshot.ingots).toBe(500);
@@ -174,7 +174,7 @@ describe("offre de bienvenue en base", () => {
         `bienvenue-${playerId}`,
         now,
       ),
-    ).toBe(false);
+    ).toBe("replayed");
     expect(replay).not.toHaveBeenCalled();
     replay.mockRestore();
 
@@ -190,7 +190,7 @@ describe("offre de bienvenue en base", () => {
         `bienvenue-2-${playerId}`,
         now,
       ),
-    ).toBe(false);
+    ).toBe("refused");
     expect(error).toHaveBeenCalled();
     error.mockRestore();
     expect((await player.get()).ingots).toBe(500);

@@ -6,7 +6,8 @@ import {
   albumRewardStatus,
   boosterStock,
   buyBoosters,
-  buyRegionalBooster,
+  buyLocalBooster,
+  type BoosterSource,
   buyCosmetic,
   DEFAULT_EQUIPPED,
   equipCosmetic,
@@ -139,7 +140,7 @@ function hasSeasonPass(record: PlayerRecord, season: Season | null): boolean {
 export type PlayerEvent =
   | {
       readonly type: "booster-opened";
-      readonly source: "free" | "bonus" | "vip" | "regional";
+      readonly source: BoosterSource;
       readonly cards: readonly Card[];
     }
   | {
@@ -164,13 +165,20 @@ export type PlayerEvent =
       readonly grantedBy?: string;
     }
   | {
+      /** Voie payante d'une saison payée (créditée par le serveur de paiement). */
+      readonly type: "season-pass-purchased";
+      readonly seasonId: string;
+      readonly priceCents: number;
+      readonly reference: string;
+    }
+  | {
       readonly type: "admin-adjusted";
       readonly adminEmail: string;
       readonly adjustment: Adjustment;
     };
 
 /** Ce qu'une action renvoie : l'état à enregistrer et la réponse au joueur. */
-interface RecordChange<T> {
+export interface RecordChange<T> {
   readonly record: PlayerRecord;
   readonly result: T;
   readonly events?: readonly PlayerEvent[];
@@ -317,7 +325,7 @@ export function createPlayerRepository({
       at: Date,
     ) => {
       readonly record: PlayerRecord;
-      readonly source: "free" | "bonus" | "vip" | "regional";
+      readonly source: BoosterSource;
       readonly cards: Card[];
     },
   ): Promise<BoosterOpening> => {
@@ -397,12 +405,12 @@ export function createPlayerRepository({
         };
       }),
 
-    openRegionalBooster: (region) =>
+    openLocalBooster: (area) =>
       openWith((record) => {
-        const bought = buyRegionalBooster(record.wallet, clubs, region, rng);
+        const bought = buyLocalBooster(record.wallet, clubs, area, rng);
         return {
           record: { ...record, wallet: bought.wallet },
-          source: "regional",
+          source: area.kind === "region" ? "regional" : "department",
           cards: bought.cards,
         };
       }),

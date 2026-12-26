@@ -446,14 +446,17 @@ describe("booster régional (mock)", () => {
       JSON.stringify({ ingots: 200, bonusBoosters: 0 }),
     );
     const allClubs = await clubs.list();
-    const opening = await player.openRegionalBooster("occ");
+    const opening = await player.openLocalBooster({
+      kind: "region",
+      id: "occ",
+    });
     expect(opening.player.ingots).toBe(50);
     for (const card of opening.cards) {
       const club = allClubs.find(({ id }) => id === card.clubId)!;
       expect(clubRegion(club)).toBe("occ");
     }
-    await expect(player.openRegionalBooster("occ")).rejects.toBeInstanceOf(
-      InsufficientIngotsError,
-    );
+    await expect(
+      player.openLocalBooster({ kind: "region", id: "occ" }),
+    ).rejects.toBeInstanceOf(InsufficientIngotsError);
   });
 });

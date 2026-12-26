@@ -1,0 +1,103 @@
+# Mise en production : chaque lundi matin, ou à la demande (Actions → Release
+# candidate → Run workflow). Le job calcule la prochaine version à partir des
+# commits de develop (mêmes règles que semantic-release), pose la release
+# candidate (tag vX.Y.Z-rc.N, pré-release GitHub), puis ouvre ou met à jour la
+# PR « chore(release): vX.Y.Z » develop → main, fusionnée automatiquement par un
+# commit de fusion quand toute la CI passe. Sur main, release.yml publie
+# ensuite vX.Y.Z et Vercel déploie. Voir docs/exploitation.md (Mise en production).
+name: Release candidate
+
+on:
+  schedule:
+    # Lundi 6 h UTC : 7 h à Paris l'hiver, 8 h l'été. Renovate fusionne ses
+    # mises à jour pendant le week-end : elles partent avec la MEP.
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      auto-merge:
+        description: "Fusionner seule la PR quand la CI passe"
+        type: boolean
+        default: true
+
+concurrency:
+  group: release-candidate
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    name: Release candidate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_REPO: ${{ github.repository }}
+    steps:
+      # Une PR ouverte avec GITHUB_TOKEN ne déclenche pas la CI, et sa fusion
+      # ne déclencherait pas la publication : le jeton RELEASE_TOKEN (jeton
+      # personnel à grain fin, voir docs/exploitation.md) est obligatoire.
+      - name: Vérifier le jeton de release
+        env:
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          if [ -z "$RELEASE_TOKEN" ]; then
+            echo "::error::Secret RELEASE_TOKEN absent : voir docs/exploitation.md, Mise en production."
+            exit 1
+          fi
+      - uses: actions/checkout@v7
+        with:
+          ref: develop
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Prochaine version
+        id: plan
+        run: pnpm release:plan origin/main origin/develop
+
+      - name: Rien à publier
+        if: steps.plan.outputs.release != 'true'
+        run: echo "::notice::Aucun commit feat, fix ou perf depuis la dernière version, pas de MEP cette semaine."
+
+      - name: Poser la release candidate
+        if: steps.plan.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          CANDIDATE: ${{ steps.plan.outputs.candidate }}
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: |
+          gh release create "$CANDIDATE" \
+            --target "$(git rev-parse origin/develop)" \
+            --prerelease \
+            --title "$CANDIDATE" \
+            --notes-file release-notes.md
+
+      - name: Ouvrir ou mettre à jour la PR de MEP
+        if: steps.plan.outputs.release == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          TITLE: ${{ steps.plan.outputs.title }}
+          AUTO_MERGE: ${{ github.event_name == 'schedule' || inputs.auto-merge }}
+        run: |
+          number=$(gh pr list --base main --head develop --state open --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --title "$TITLE" --body-file release-body.md
+          else
+            gh label create release --color 5319e7 --description "Mise en production (develop → main)" 2>/dev/null || true
+            gh pr create --base main --head develop --title "$TITLE" --body-file release-body.md --label release
+            number=$(gh pr list --base main --head develop --state open --json number --jq '.[0].number')
+          fi
+          if [ "$AUTO_MERGE" = "true" ]; then
+            # Commit de fusion, jamais d'écrasement : semantic-release doit
+            # voir chaque commit conventionnel de develop.
+            gh pr merge "$number" --auto --merge
+          fi
+          echo "::notice::PR de MEP : #$number ($TITLE)"

@@ -28,4 +28,4 @@ export * from "./account";
 export * from "./purchase";
 export * from "./promotion";
 export * from "./welcome";
-export * from "./regional-booster";
+export * from "./local-booster";

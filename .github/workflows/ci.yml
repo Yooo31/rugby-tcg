@@ -138,9 +138,9 @@ jobs:
 
   commits:
     name: Commits
-    # Les messages de Dependabot ont des lignes trop longues pour commitlint ;
-    # leur titre est contrôlé par la configuration de Dependabot.
-    if: github.event_name == 'pull_request' && github.actor != 'dependabot[bot]'
+    # Les messages des robots de dépendances ont des lignes trop longues pour
+    # commitlint ; leur titre est contrôlé par renovate.json.
+    if: github.event_name == 'pull_request' && github.actor != 'renovate[bot]' && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -160,3 +160,10 @@ jobs:
           --from ${{ github.event.pull_request.base.sha }}
           --to ${{ github.event.pull_request.head.sha }}
           --verbose
+      # Vers develop, la PR est fusionnée en squash : son titre devient le
+      # message du commit, lu par semantic-release.
+      - name: Titre conventionnel
+        if: github.event.pull_request.base.ref == 'develop'
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$TITLE" | pnpm exec commitlint --verbose
