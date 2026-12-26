@@ -36,6 +36,10 @@ Une carte hors club (par exemple l'Équipe de France), sans division, ni puissan
 **Doublon** :
 Un exemplaire de plus d'un club à une rareté déjà possédée.
 
+**Recyclage** :
+L'échange de 20 doublons contre un booster bonus, qui laisse toujours un exemplaire de chaque carte.
+_À éviter_ : fusion, vente, échange de cartes (réservé à un échange entre joueurs, qui n'existe pas)
+
 ## Boosters
 
 **Booster** :
@@ -50,7 +54,7 @@ Les boosters gratuits disponibles, plafonnés et regagnés au fil des heures.
 _À éviter_ : stock, quota
 
 **Booster bonus** :
-Un booster acheté en lingots ou gagné (album, série, cadeau, saison, parrainage), qui s'ajoute à la réserve sans plafond.
+Un booster acheté en lingots ou gagné (album, série, cadeau, saison, parrainage, recyclage), qui s'ajoute à la réserve sans plafond.
 
 **Booster VIP** :
 Le booster aux probabilités améliorées qu'un VIP ouvre tous les deux jours.

@@ -40,7 +40,7 @@ Les données sportives seraient récupérées via l'API FFR Compétitions, sous 
 - Des boosters spéciaux pendant les événements.
 - Des probabilités différentes selon les raretés.
 
-Les doublons pourront servir à améliorer l'apparence des cartes ou être proposés sur le marché.
+20 doublons s'échangent contre un booster. Ils pourront aussi servir à améliorer l'apparence des cartes ou être proposés sur le marché.
 
 ## 3. Les collections
 
@@ -89,4 +89,4 @@ Fait : socle, cartes et raretés, boosters gratuits, collection, albums par divi
 
 À faire : divisions régionales, bloquées tant qu'il n'y a pas d'accord avec la FFR ou les ligues pour une source officielle.
 
-Hors périmètre V1 : marché d'échange, usage des doublons, collections saisonnières et événementielles (hormis la carte spéciale Équipe de France), féminines et jeunes (le champ `category` les prévoit).
+Hors périmètre V1 : marché d'échange, autres usages des doublons, collections saisonnières et événementielles (hormis la carte spéciale Équipe de France), féminines et jeunes (le champ `category` les prévoit).
