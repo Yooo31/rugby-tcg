@@ -49,6 +49,7 @@ Jeu de cartes à collectionner (PWA mobile d'abord) sur les clubs de rugby fran�
 | `pnpm test` / `pnpm test:cov` | tests, avec ou sans couverture                                |
 | `pnpm test:db`                | tests d'intégration contre un Postgres jetable (Docker)       |
 | `pnpm e2e`                    | tests de bout en bout (Playwright, Supabase local)            |
+| `pnpm e2e:simule`             | bout en bout sur le serveur simulé (sans Supabase ni base)    |
 | `pnpm typecheck`              | régénère les types de routes puis `tsc`                       |
 | `pnpm icons`                  | régénère les icônes PWA                                       |
 | `pnpm clubs:import`           | réimporte les clubs de la saison (Wikipédia, Wikidata)        |
@@ -173,6 +174,7 @@ Sens des dépendances : `app → features → (domain, data, components, lib)` ;
 
 ## Garde-fous de production
 
+- **Serveur simulé** (`RUGBY_TCG_SIMULATION=1`, `src/lib/simulation.ts`) : réservé aux tests `pnpm e2e:simule`, il contourne la session. `next.config.ts` refuse de se charger s'il est posé avec `NODE_ENV=production` ou sur Vercel. Seuls le proxy et les points d'entrée du jeu (`playerCommand`, `<InitialPlayer>`) le consultent ; ne pas l'étendre à d'autres chemins sans le même garde-fou. Détails : `docs/exploitation.md` (Git, CI et versions).
 - **CSP** (`next.config.ts`) : le navigateur ne parle qu'au site. Toute nouvelle ressource externe (police, image, API) doit y être ajoutée, sinon elle est bloquée sans bruit.
 - **Sentry** : aucune donnée personnelle ne part (`scrubEvent`, `src/lib/sentry/options.ts`). Un nouveau champ sensible s'y retire. Un problème rattrapé qui demande un geste humain (paiement à rembourser…) passe par `reportProblem` (`src/lib/sentry/report.ts`) : la console de Vercel ne garde qu'une heure. Où regarder selon le symptôme : `docs/exploitation.md` (Journaux et erreurs).
 - **Next.js** : versions exactes, `next` et `eslint-config-next` toujours ensemble ; `pnpm audit --prod` sans faille sur `next`. `next build` qui refuse de se lancer (« SecurityFatalError ») est le signal pour monter de version.

@@ -20,6 +20,7 @@
     "e2e:supabase": "supabase start -x vector,logflare,imgproxy,postgres-meta,supavisor,mailpit",
     "e2e:prepare": "node scripts/e2e/prepare.mjs",
     "e2e": "playwright test",
+    "e2e:simule": "playwright test -c playwright.simule.config.ts",
     "check": "pnpm typecheck && pnpm lint && pnpm test:cov && pnpm fallow && pnpm build",
     "prepare": "husky",
     "icons": "node scripts/generate-icons.mjs",

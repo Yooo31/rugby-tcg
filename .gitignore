@@ -54,6 +54,8 @@ next-env.d.ts
 # Playwright
 /test-results/
 /playwright-report/
+/test-results-simule/
+/playwright-report-simule/
 /blob-report/
 /playwright/.cache/
 # Supabase local
