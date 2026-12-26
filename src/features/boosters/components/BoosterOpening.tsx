@@ -25,6 +25,7 @@ import {
 } from "../lib/booster-request";
 import type { PackVariant } from "../lib/pack-variant";
 import { OpeningStage, type OpeningStep } from "./OpeningStage";
+import { StoredCardsProvider } from "./StoredCards";
 
 interface OpenOptions {
   /**
@@ -158,7 +159,9 @@ export function BoosterOpeningProvider({
 
   return (
     <OpeningContext value={{ open, lend, cover, standing, isOpening }}>
-      {children}
+      <StoredCardsProvider isOpening={session !== null}>
+        {children}
+      </StoredCardsProvider>
       {player ? (
         <CardCosmeticsProvider equipped={player.cosmetics.equipped}>
           <OpeningStage

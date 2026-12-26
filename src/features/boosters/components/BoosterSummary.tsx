@@ -36,7 +36,7 @@ export function cascadeEnd(total: number, faceUp: number): number {
   return cascadeStart(total - 1, total, faceUp) + CASCADE_FLIP / 2;
 }
 
-const STORE_LABEL = "Ranger mes cartes";
+const STORE_LABEL = "Ranger dans leur région";
 
 interface BoosterSummaryProps {
   readonly cards: readonly PulledCard[];

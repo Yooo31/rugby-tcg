@@ -23,6 +23,8 @@ export function useVisitKeys(
     // Une fenêtre ouverte par-dessus se ferme d'abord, elle seule.
     if (event.key !== "Escape" || document.querySelector("dialog[open]"))
       return;
+    // Sans quoi le même appui fermerait la fête qui attendait derrière la fiche.
+    event.preventDefault();
     onLeave();
   });
 

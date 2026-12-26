@@ -156,3 +156,9 @@ Le nom public et unique d'un joueur.
 **Classement** :
 Le rang des joueurs par nombre de clubs différents possédés.
 _À éviter_ : leaderboard (sauf dans le code)
+
+**Ranger** :
+Quitter une ouverture : les cartes rejoignent leur région sur Le Tour.
+
+**Fête** :
+Ce que Le Tour montre quand une ouverture vient de terminer l'album d'une région, d'une division ou de la France, avec sa récompense à prendre.

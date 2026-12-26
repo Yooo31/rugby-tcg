@@ -63,6 +63,9 @@
   .region {
     cursor: pointer;
     outline: none;
+    /* Une carte s'y pose : la région palpite sur place. */
+    transform-box: fill-box;
+    transform-origin: center;
   }
 
   .edge {
@@ -204,9 +207,60 @@
     }
   }
 
+  /* Fête : voile en haut et en bas, le territoire reste visible au milieu. */
+  .feast {
+    background: linear-gradient(
+      color-mix(in srgb, var(--color-tabs) 94%, transparent),
+      transparent 30% 55%,
+      color-mix(in srgb, var(--color-tabs) 96%, transparent) 80%
+    );
+  }
+
+  /* Une division ou la France : pas de région à montrer, le stade s'allume. */
+  .feast[data-whole] {
+    background: radial-gradient(
+      var(--color-stadium-heart),
+      var(--color-tabs) 80%
+    );
+  }
+
+  .pop {
+    animation: pop 600ms calc(500ms + var(--order, 0) * 80ms) backwards
+      var(--ease-out-expo);
+  }
+
+  .confetti {
+    position: absolute;
+    top: -1.25rem;
+    width: 0.5625rem;
+    height: 0.9375rem;
+    animation: fall 3.4s linear 5 backwards;
+  }
+
+  @keyframes pop {
+    from {
+      transform: scale(0.3);
+      opacity: 0;
+    }
+  }
+
+  @keyframes fall {
+    to {
+      transform: translate(var(--drift), calc(100dvh + 2rem)) rotate(900deg);
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .map {
       transition: none;
+    }
+
+    .pop {
+      animation: none;
+    }
+
+    .confetti {
+      display: none;
     }
   }
 }

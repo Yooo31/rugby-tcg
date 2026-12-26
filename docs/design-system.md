@@ -50,6 +50,8 @@ La carte s'incline vers le doigt ou la souris, avec un reflet de lumière. Déta
 - Navigation : trois onglets, en bas sur mobile, dans la barre du haut à partir de `md`.
 - Écran-scène (Boosters, Le Tour, Mon club, classeur) : un objet vedette, plein écran, rien ne défile.
 - Le Tour : la pelouse s'éclaire par paliers avec l'avancement, or au complet, hachures sans club ; le chiffre dit toujours la même chose que la couleur.
+- Rangement : après toute ouverture, les cartes volent vers leur région sur Le Tour ; le compteur monte à leur arrivée. Une région ou un panneau touché abrège le vol.
+- Fête d'un album au complet (région, division, France ; jamais un département) : seulement ceux que l'ouverture vient de terminer, l'un après l'autre, jamais par-dessus autre chose. Fermée, la récompense attend dans Récompenses.
 - Classeur : couverture de cuir (ou thème d'album équipé), pages de papier crème de neuf cartes ; trois pages montées au plus.
 - Sur le papier, une jauge est `onPaper` (ni le vert vif ni l'or n'y ont assez de contraste).
 - Panneau : `PaperSheet`, papier crème et liseré pointillé ; il monte du bas, ou se pose au centre sur grand écran.

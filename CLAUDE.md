@@ -78,10 +78,10 @@ src/
     auth/         connexion, inscription, mot de passe, session côté serveur
     game/         état du jeu partagé (GameProvider, GameGate, GameShell) et actions serveur du joueur
     cards/        ClubCard, ClubCrest, CardDialog, inclinaison 3D
-    boosters/     écran principal, et module d'ouverture appelable partout (`useBoosterOpening`)
+    boosters/     écran principal, et module d'ouverture appelable partout (`useOpenAndStore`)
     collection/   échange de doublons contre un booster
     rewards/      panneaux Récompenses et Missions, « Tout récupérer »
-    tour/         Le Tour (/tour) : carte de France, objectif, fiche d'une région
+    tour/         Le Tour (/tour) : carte de France, objectif, fiche d'une région, rangement des cartes, fête d'un album
     club/         Mon club (/club) : casier, étagère de la saison, rang, caisse de doublons
     binder/       le classeur (/classeur, une adresse par album) : pages de neuf cartes, choix d'album, thèmes
     leaderboard/  classement des collectionneurs (/classement)

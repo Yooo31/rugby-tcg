@@ -7,3 +7,9 @@ import type { RegionId } from "@/domain";
 export function regionElement(id: RegionId): SVGElement | null {
   return document.querySelector<SVGElement>(`[data-region="${id}"]`);
 }
+
+/** Attend la fin d'un zoom en cours : avant, une région n'est pas à sa place. */
+export async function mapAtRest(id: RegionId): Promise<void> {
+  const zooms = regionElement(id)?.ownerSVGElement?.getAnimations?.() ?? [];
+  await Promise.allSettled(zooms.map(({ finished }) => finished));
+}
