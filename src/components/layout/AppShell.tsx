@@ -143,7 +143,7 @@ function TabBar({
   return (
     <nav
       aria-label="Navigation principale"
-      className="bg-tabs fixed inset-x-0 bottom-0 z-40 h-(--tabs-height) pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_0_var(--color-line)] md:inset-x-auto md:top-0 md:bottom-auto md:left-1/2 md:h-(--hud-height) md:-translate-x-1/2 md:bg-transparent md:pt-[max(0.75rem,env(safe-area-inset-top))] md:pb-1.5 md:shadow-none"
+      className="bg-tabs fixed inset-x-0 bottom-0 z-40 h-(--tabs-height) pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_0_var(--color-line)] max-md:in-data-[tabs=hidden]:invisible md:inset-x-auto md:top-0 md:bottom-auto md:left-1/2 md:h-(--hud-height) md:-translate-x-1/2 md:bg-transparent md:pt-[max(0.75rem,env(safe-area-inset-top))] md:pb-1.5 md:shadow-none"
     >
       <ul className="md:bg-hud mx-auto grid h-full max-w-lg grid-cols-3 md:rounded-full md:px-2">
         {TABS.map((tab) => {
