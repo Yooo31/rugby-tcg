@@ -1,10 +1,12 @@
-# Non-régression : à chaque push et pull request vers main et develop.
+# Non-régression : à chaque pull request vers main et develop, et à chaque push
+# sur main, que production.yml attend avant de migrer et de déployer. Pas sur
+# develop : sa PR a déjà testé le code fusionné, et rien n'en dépend.
 # Les noms des jobs servent de vérifications obligatoires (protection des branches).
 name: CI
 
 on:
   push:
-    branches: [main, develop]
+    branches: [main]
   pull_request:
     branches: [main, develop]
 
