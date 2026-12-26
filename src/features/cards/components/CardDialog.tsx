@@ -14,6 +14,7 @@ import {
   type Rarity,
 } from "@/domain";
 import { ClubCard } from "./ClubCard";
+import { FeatureCardButton } from "./FeaturedCard";
 import { RarityPicker } from "./RarityPicker";
 import { ShareCardButton } from "./ShareCardButton";
 
@@ -64,15 +65,24 @@ function CardDetail({
   const [rarity, setRarity] = useState(selection.rarity);
 
   return (
-    <div className="flex flex-col items-center gap-6">
-      <ClubCard club={club} rarity={rarity} interactive className="max-w-72" />
+    <div className="flex flex-col items-center gap-3">
+      {/* Sur un petit écran, la carte laisse voir les actions sans défiler. */}
+      <ClubCard
+        club={club}
+        rarity={rarity}
+        interactive
+        className="max-w-[min(18rem,29dvh)]"
+      />
       <RarityPicker copies={copies} selected={rarity} onSelect={setRarity} />
+      <div className="grid w-full gap-2.5">
+        <FeatureCardButton card={{ clubId: club.id, rarity }} />
+        <ShareCardButton club={club} rarity={rarity} />
+      </div>
       <ClubFacts club={club} />
-      <ShareCardButton club={club} rarity={rarity} />
       <button
         type="button"
         onClick={onClose}
-        className="border-line-strong bg-surface-raised hover:bg-surface-hover grid size-12 place-items-center rounded-full border transition"
+        className="border-line-strong bg-surface-raised hover:bg-surface-hover sticky bottom-0 grid size-12 shrink-0 place-items-center rounded-full border transition"
       >
         <X aria-hidden className="size-5" />
         <span className="sr-only">Fermer</span>

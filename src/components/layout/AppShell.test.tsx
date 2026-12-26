@@ -30,10 +30,10 @@ function Counter() {
   );
 }
 
-function renderAt(path: string, boosters = 0) {
+function renderAt(path: string, boosters = 0, newCards = 0) {
   pathname.current = path;
   render(
-    <AppShell boosters={boosters} hud={<p>Solde</p>}>
+    <AppShell boosters={boosters} newCards={newCards} hud={<p>Solde</p>}>
       <Counter />
     </AppShell>,
   );
@@ -66,6 +66,11 @@ describe("AppShell, onglets", () => {
     expect(active).toHaveLength(1);
     expect(active[0]).toHaveAccessibleName(name);
     expect(active[0]).toHaveAttribute("aria-current", current);
+  });
+
+  it("compte les nouvelles cartes sur Mon club", () => {
+    renderAt("/", 0, 3);
+    expect(tabs()[2]).toHaveAccessibleName("Mon club 3 nouvelles cartes");
   });
 
   it("laisse tout l'écran au classeur", () => {

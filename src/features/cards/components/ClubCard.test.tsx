@@ -56,6 +56,18 @@ describe("RecentForm", () => {
   });
 });
 
+describe("rareté sans la couleur", () => {
+  it.each([
+    ["common", 1],
+    ["rare", 2],
+    ["epic", 3],
+    ["legendary", 4],
+  ] as const)("une carte %s porte %i losange(s)", (rarity, count) => {
+    render(<ClubCard club={club} rarity={rarity} />);
+    expect(screen.getByTestId("rarity-pips").children).toHaveLength(count);
+  });
+});
+
 describe("CardSlot", () => {
   it("annonce une carte manquante", () => {
     render(<CardSlot club={club} />);
