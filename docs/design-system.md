@@ -64,6 +64,16 @@ La carte s'incline vers le doigt ou la souris, avec un reflet de lumière. Déta
 
 Courbe `ease-out-expo`, durées courtes (200 à 700 ms). Le mouvement sert un événement : le sachet qui s'ouvre, la carte qui se retourne, la jauge qui avance. Tout s'éteint sous `prefers-reduced-motion`.
 
+## Poids
+
+- Visuels du sachet (`public/boosters`, WebP) : 64 Kio au plus de face, 176 Kio pour l'impression 3D, 32 Kio pour la finition, 16 Kio pour les plis. Un test (`pack-assets.test.ts`) fait échouer la CI au-delà.
+- three.js (≈ 130 Kio compressés) ne se charge qu'avec la scène du sachet (`import()` dans `usePackScene`), donc seulement sur l'écran Boosters ; la recette le vérifie.
+- La scène s'arrête d'elle-même sur un appareil trop lent (`frame-budget.ts`) : le sachet reste alors immobile.
+
+## Recette visuelle
+
+`pnpm recette` (Supabase local, comme `pnpm e2e`) capture chaque écran sur Pixel 7, iPhone 14 (moteur Chromium) et bureau, dans `recette-captures/` (ignoré par git), et vérifie : aucun défilement horizontal (y compris en 360×600 et 390×844), console et CSP sans erreur, three.js absent hors de l'écran Boosters, plus aucune animation en boucle sous `prefers-reduced-motion`, écran « Hors-jeu » hors ligne. Les cibles de moins de 44 px sont notées dans le rapport, sans faire échouer. Pas de captures de référence versionnées : le tirage, l'heure et la 3D rendent chaque image différente. Hors de la CI obligatoire.
+
 ## Ton
 
 Français, vouvoiement, clins d'œil au rugby dans les titres (« Coup d'envoi », « En-avant ! », « Vestiaire vide »), consignes claires dans les boutons (« Ouvrir le booster »).

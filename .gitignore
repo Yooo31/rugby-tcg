@@ -58,6 +58,8 @@ next-env.d.ts
 /playwright-report-simule/
 /blob-report/
 /playwright/.cache/
+# captures de la recette visuelle (pnpm recette)
+/recette-captures/
 # Supabase local
 supabase/.temp/
 supabase/.branches/

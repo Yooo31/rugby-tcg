@@ -1,6 +1,20 @@
 import { defineConfig, devices } from "@playwright/test";
 import { E2E_BASE_URL, E2E_PORT, e2eEnv } from "./scripts/e2e/env.mjs";
 
+/** Recette visuelle (#99) : hors de la CI, lancée par `pnpm recette`. */
+const RECETTE = Boolean(process.env["RECETTE"]);
+const RECETTE_DIR = "recette/**/*.spec.ts";
+
+/** Téléphones et bureau de la recette ; l'iPhone passe par Chromium (WebKit non installé). */
+const RECETTE_PROJECTS = [
+  { name: "pixel-7", use: { ...devices["Pixel 7"] } },
+  {
+    name: "iphone-14",
+    use: { ...devices["iPhone 14"], browserName: "chromium" as const },
+  },
+  { name: "bureau", use: { ...devices["Desktop Chrome"] } },
+].map((project) => ({ ...project, testMatch: RECETTE_DIR }));
+
 /**
  * Tests de bout en bout : l'application construite (`next build`), branchée
  * sur la pile Supabase locale. Prérequis : `pnpm e2e:supabase` puis
@@ -29,10 +43,12 @@ export default defineConfig({
     // Sans carte graphique (CI), Chromium n'offre WebGL qu'avec cet accord.
     launchOptions: { args: ["--enable-unsafe-swiftshader"] },
   },
-  projects: [
-    { name: "mobile", use: { ...devices["Pixel 7"] } },
-    { name: "bureau", use: { ...devices["Desktop Chrome"] } },
-  ],
+  projects: RECETTE
+    ? RECETTE_PROJECTS
+    : [
+        { name: "mobile", use: { ...devices["Pixel 7"] } },
+        { name: "bureau", use: { ...devices["Desktop Chrome"] } },
+      ].map((project) => ({ ...project, testIgnore: RECETTE_DIR })),
   webServer: {
     command: `pnpm build && pnpm exec next start --port ${E2E_PORT}`,
     url: `${E2E_BASE_URL}/connexion`,

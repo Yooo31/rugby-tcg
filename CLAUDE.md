@@ -50,6 +50,7 @@ Jeu de cartes à collectionner (PWA mobile d'abord) sur les clubs de rugby fran�
 | `pnpm test:db`                | tests d'intégration contre un Postgres jetable (Docker)       |
 | `pnpm e2e`                    | tests de bout en bout (Playwright, Supabase local)            |
 | `pnpm e2e:simule`             | bout en bout sur le serveur simulé (sans Supabase ni base)    |
+| `pnpm recette`                | captures et contrôles visuels de chaque écran (hors CI)       |
 | `pnpm typecheck`              | régénère les types de routes puis `tsc`                       |
 | `pnpm icons`                  | régénère les icônes PWA                                       |
 | `pnpm clubs:import`           | réimporte les clubs de la saison (Wikipédia, Wikidata)        |
