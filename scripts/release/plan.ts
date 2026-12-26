@@ -41,19 +41,35 @@ export function releaseTitle(version: string): string {
   return `chore(release): v${version}`;
 }
 
+/** Liste des migrations d'une MEP : le workflow Production les applique avant de déployer. */
+function migrationsSection(migrations: readonly string[]): string {
+  if (migrations.length === 0) return "Aucune migration de base.";
+  const list = migrations.map((name) => `- \`${name}\``).join("\n");
+  return `Migrations appliquées avant le déploiement (\`production.yml\`) :
+
+${list}
+
+Chacune doit rester compatible avec le code de la version en ligne (skill
+\`db-migration\`).`;
+}
+
 export function releaseBody(release: {
   readonly version: string;
   readonly candidate: string;
   readonly candidateUrl: string;
   readonly notes: string;
+  readonly migrations: readonly string[];
 }): string {
   return `## Mise en production v${release.version}
 
 Release candidate : [${release.candidate}](${release.candidateUrl}).
 
 Cette PR est fusionnée automatiquement (commit de fusion) dès que toute la CI
-passe, tests de bout en bout compris. Vercel déploie alors \`main\`, et
-semantic-release publie \`v${release.version}\` avec ces notes.
+passe, tests de bout en bout compris. Le workflow Production applique alors les
+migrations, puis déploie \`main\` sur Vercel ; semantic-release publie
+\`v${release.version}\` avec ces notes.
+
+${migrationsSection(release.migrations)}
 
 ${release.notes.trim()}
 `;

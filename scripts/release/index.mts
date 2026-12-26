@@ -94,10 +94,26 @@ async function main(): Promise<void> {
           .replace(/^git@([^:]+):/, "https://$1/")
           .replace(/\.git$/, "");
     const candidateUrl = `${repository}/releases/tag/${candidate}`;
+    // Dossiers de migration ajoutés depuis la dernière version.
+    const migrations = [
+      ...new Set(
+        git(
+          "diff",
+          "--name-only",
+          "--diff-filter=A",
+          `${lastTag}..${head}`,
+          "--",
+          "prisma/migrations",
+        )
+          .split("\n")
+          .map((path) => path.split("/")[2])
+          .filter((name): name is string => Boolean(name)),
+      ),
+    ].sort();
     writeFileSync("release-notes.md", notes);
     writeFileSync(
       "release-body.md",
-      releaseBody({ version, candidate, candidateUrl, notes }),
+      releaseBody({ version, candidate, candidateUrl, notes, migrations }),
     );
     write("release", "true");
     write("version", version);

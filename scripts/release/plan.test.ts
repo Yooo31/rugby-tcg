@@ -40,9 +40,24 @@ describe("plan de release", () => {
       candidate: "v0.7.0-rc.2",
       candidateUrl: "https://github.com/o/r/releases/tag/v0.7.0-rc.2",
       notes: "### Nouveautés\n\n* booster départemental",
+      migrations: [],
     });
     expect(body).toContain("v0.7.0-rc.2");
     expect(body).toContain("booster départemental");
     expect(body).toContain("fusionnée automatiquement");
+    expect(body).toContain("Aucune migration de base.");
+  });
+
+  it("liste les migrations que la MEP appliquera avant de déployer", () => {
+    const body = releaseBody({
+      version: "0.7.0",
+      candidate: "v0.7.0-rc.1",
+      candidateUrl: "https://github.com/o/r/releases/tag/v0.7.0-rc.1",
+      notes: "",
+      migrations: ["20261225000000_department_boosters"],
+    });
+    expect(body).toContain("- `20261225000000_department_boosters`");
+    expect(body).toContain("compatible avec le code de la version en ligne");
+    expect(body).not.toContain("Aucune migration");
   });
 });
