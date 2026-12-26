@@ -72,7 +72,7 @@ function LeaderboardView({ game }: { readonly game: ReadyGame }) {
                 regionIdSchema.safeParse(event.target.value).data ?? null,
               )
             }
-            className="appearance-none bg-transparent pr-1 outline-none"
+            className="appearance-none self-stretch bg-transparent pr-1 outline-none"
           >
             <option value="" className="bg-surface">
               France entière
