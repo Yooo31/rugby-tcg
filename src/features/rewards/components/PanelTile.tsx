@@ -51,7 +51,7 @@ export function ClaimButton({
       onAction={async () => {
         await game.claimReward(source);
       }}
-      pendingLabel="…"
+      pendingLabel="Récupération…"
       doneMessage={`Récupéré : ${gainText(reward)}`}
       className="px-3"
     >

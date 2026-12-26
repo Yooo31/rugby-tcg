@@ -39,7 +39,12 @@ export function MissionsPanel(props: PanelProps) {
         {game.vip.isActive ? null : (
           <>
             {" "}
-            <Link href="/vip" className="underline underline-offset-2">
+            <Link
+              href="/vip"
+              // L'écran quitté reste en mémoire : son panneau, non.
+              onClick={props.onClose}
+              className="underline underline-offset-2"
+            >
               {VIP_MISSION_COUNT} de plus avec le pass VIP
             </Link>
           </>

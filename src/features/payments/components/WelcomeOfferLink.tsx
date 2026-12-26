@@ -1,9 +1,9 @@
-import { Gem } from "lucide-react";
 import Link from "next/link";
 import { WELCOME_OFFER } from "@/domain";
 import { cn } from "@/lib/utils";
+import { PriceTag } from "./PriceTag";
 
-/** Petit accès étiqueté à l'offre de bienvenue, qui n'est vendue qu'en boutique. */
+/** Étiquette de l'offre de bienvenue, accrochée au bord ; elle se vend en boutique. */
 export function WelcomeOfferLink({
   isAvailable,
   className,
@@ -15,15 +15,19 @@ export function WelcomeOfferLink({
   return (
     <Link
       href="/boutique"
-      aria-label={WELCOME_OFFER.label}
-      className={cn("grid w-fit justify-items-center", className)}
+      className={cn(
+        "bg-paper text-ink shadow-key-paper font-display rounded-r-control flex min-h-12 flex-col justify-center pt-0.5 pr-3 pb-1.5 pl-[max(0.75rem,env(safe-area-inset-left))] leading-none font-bold transition duration-100 active:translate-y-0.5",
+        className,
+      )}
     >
-      <span className="bg-turf shadow-key-turf grid size-12 place-items-center rounded-full">
-        <Gem aria-hidden className="size-6" />
-      </span>
-      <span className="bg-paper text-ink shadow-key-paper font-display -mt-1.5 rounded-lg px-1.5 pb-1 text-sm leading-tight font-bold">
-        Bienvenue
-      </span>
+      <span>
+        Offre <span className="sr-only">de bienvenue,</span>
+      </span>{" "}
+      <PriceTag
+        product={{ kind: "welcome", id: WELCOME_OFFER.id }}
+        promotion={null}
+        className="text-xl leading-none font-extrabold"
+      />
     </Link>
   );
 }

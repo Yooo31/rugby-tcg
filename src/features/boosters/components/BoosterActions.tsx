@@ -4,17 +4,14 @@ import { AsyncButton } from "@/components/ui/async-button";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { PendingLabel } from "@/components/ui/pending-label";
 import { gainText, IngotAmount } from "@/components/ui/reward";
-import { LOCAL_BOOSTER_PRICES } from "@/domain";
+import type { LocalArea } from "@/domain";
 import type { ReadyGame } from "@/features/game";
 import type { GamePanel } from "@/features/rewards";
-import {
-  boostersLeft,
-  canOpen,
-  type BoosterRequest,
-} from "../lib/booster-request";
+import { boostersLeft } from "../lib/booster-request";
 import { reserveStep, SINGLE_BOOSTER } from "../lib/reserve-step";
 import { useIsOpening } from "./BoosterOpening";
 import { BoosterPips } from "./BoosterPips";
+import { LocalBoosterButton } from "./LocalBoosterButton";
 import { NextBoosterCountdown } from "./NextBoosterCountdown";
 
 /** Bouton principal de l'écran, à la même place pour les trois sachets. */
@@ -33,7 +30,7 @@ function ActionBlock({
   return (
     <div className="mx-auto flex w-full max-w-sm flex-col gap-1.5 text-center">
       <h1 className="text-3xl font-extrabold normal-case">{title}</h1>
-      <div className="flex min-h-11 items-center justify-center gap-3 text-[0.9375rem]">
+      <div className="flex min-h-11 items-center justify-center gap-3 text-base">
         {status}
       </div>
       {children}
@@ -164,22 +161,19 @@ export function GeneralActions({
 /** Booster local : le territoire choisi, et son prix sur le bouton. */
 export function LocalActions({
   game,
-  request,
+  area,
   areaName,
-  onOpen,
+  onShowPanel,
   onChooseArea,
 }: {
   readonly game: ReadyGame;
-  readonly request: Extract<BoosterRequest, { kind: "local" }>;
+  readonly area: LocalArea;
   readonly areaName: string;
-  readonly onOpen: () => void;
+  readonly onShowPanel: (panel: GamePanel) => void;
   readonly onChooseArea: () => void;
 }) {
-  const { kind } = request.area;
-  const adjective = kind === "region" ? "régional" : "départemental";
-  const price = LOCAL_BOOSTER_PRICES[kind];
+  const adjective = area.kind === "region" ? "régional" : "départemental";
   const isOpening = useIsOpening();
-  const isPayable = isOpening || canOpen(game, request);
   return (
     <ActionBlock
       title={`Booster ${adjective}`}
@@ -196,16 +190,14 @@ export function LocalActions({
         </button>
       }
     >
-      <OpenButton onOpen={onOpen} disabled={!isPayable}>
-        {isPayable ? (
-          <>
-            Ouvrir <span className="sr-only">un booster {adjective} pour </span>
-            <IngotAmount amount={price} />
-          </>
-        ) : (
-          `Encore ${price - game.ingots} lingots`
-        )}
-      </OpenButton>
+      <LocalBoosterButton
+        {...MAIN}
+        game={game}
+        area={area}
+        onShowPanel={onShowPanel}
+      >
+        Ouvrir <span className="sr-only">un booster {adjective} pour</span>
+      </LocalBoosterButton>
     </ActionBlock>
   );
 }
@@ -224,7 +216,10 @@ export function VipActions({
       title="Booster VIP"
       status={
         status === "waiting" ? (
-          <Countdown until={readyAt} onElapsed={game.refresh} />
+          <>
+            <p>Prêt dans</p>
+            <Countdown until={readyAt} onElapsed={game.refresh} />
+          </>
         ) : (
           <p>
             {status === "ready"

@@ -24,7 +24,7 @@ describe("WelcomeOfferLink", () => {
   it("mène à la boutique tant que l'offre n'a pas été prise", () => {
     const { rerender } = render(<WelcomeOfferLink isAvailable />);
     expect(
-      screen.getByRole("link", { name: "Offre de bienvenue" }),
+      screen.getByRole("link", { name: /^Offre de bienvenue, 2,99\s€$/ }),
     ).toHaveAttribute("href", "/boutique");
     rerender(<WelcomeOfferLink isAvailable={false} />);
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
