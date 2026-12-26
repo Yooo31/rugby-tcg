@@ -55,7 +55,7 @@ function Thanks({ game }: { readonly game: ReadyGame }) {
           l&apos;e-mail de reçu de Stripe : nous créditons ou remboursons.
         </p>
         <div className="flex flex-wrap gap-3">
-          <ButtonLink href="/boosters">Ouvrir mes boosters</ButtonLink>
+          <ButtonLink href="/">Ouvrir mes boosters</ButtonLink>
           <ButtonLink href="/boutique" variant="secondary">
             Retour à la boutique
           </ButtonLink>

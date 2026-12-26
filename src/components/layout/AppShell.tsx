@@ -1,146 +1,194 @@
 "use client";
 
-import {
-  BookOpen,
-  Home,
-  Layers,
-  PackageOpen,
-  Target,
-  type LucideIcon,
-} from "lucide-react";
+import { Map, UserRound, type LucideIcon } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-const NAV_ITEMS = [
-  { href: "/", label: "Accueil", icon: Home },
-  { href: "/boosters", label: "Boosters", icon: PackageOpen },
-  { href: "/collection", label: "Collection", icon: Layers },
-  { href: "/albums", label: "Albums", icon: BookOpen },
-  { href: "/missions", label: "Missions", icon: Target },
-] as const satisfies readonly {
-  href: string;
-  label: string;
-  icon: LucideIcon;
-}[];
-
-type NavHref = (typeof NAV_ITEMS)[number]["href"];
-
-function isActive(pathname: string, href: string): boolean {
-  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+interface Tab {
+  readonly href: string;
+  readonly label: string;
+  /** `null` : l'onglet central porte le sachet. */
+  readonly icon: LucideIcon | null;
+  /** Pages ouvertes depuis cet onglet : il reste allumé. */
+  readonly sections: readonly string[];
 }
+
+const BOOSTERS_PATH = "/";
+
+const TABS: readonly Tab[] = [
+  { href: "/tour", label: "Le Tour", icon: Map, sections: [] },
+  { href: BOOSTERS_PATH, label: "Boosters", icon: null, sections: [] },
+  {
+    href: "/club",
+    label: "Mon club",
+    icon: UserRound,
+    sections: ["/saison", "/classement", "/compte"],
+  },
+];
+
+/** Taille d'origine de l'image du sachet, réduite par le style. */
+const PACK_IMAGE = { src: "/boosters/general.webp", width: 460, height: 807 };
+
+const isUnder = (pathname: string, base: string) =>
+  pathname === base || pathname.startsWith(`${base}/`);
+
+function currentState(pathname: string, tab: Tab): "page" | "true" | undefined {
+  if (pathname === tab.href) return "page";
+  return tab.sections.some((section) => isUnder(pathname, section))
+    ? "true"
+    : undefined;
+}
+
+/**
+ * - `scene` : plein écran fixe, rien ne défile, sous la barre du haut et
+ *   au-dessus des onglets ;
+ * - `book` : le classeur, plein écran sans barre ni onglets ;
+ * - `page` : une page qui défile (boutique, compte…).
+ */
+type Layout = "scene" | "book" | "page";
+
+const SCENE_PATHS: readonly string[] = ["/", "/tour", "/club"];
+const BOOK_PATH = "/classeur";
+
+function layoutOf(pathname: string): Layout {
+  if (isUnder(pathname, BOOK_PATH)) return "book";
+  return SCENE_PATHS.includes(pathname) ? "scene" : "page";
+}
+
+/**
+ * Cadre fixe des scènes. Ses marges tiennent le contenu hors des barres et des
+ * encoches ; un décor en `absolute inset-0` les ignore et couvre tout. C'est un
+ * conteneur de taille : `100cqh` et `100cqw` y valent la place utile.
+ */
+const FRAME =
+  "[container:scene/size] absolute inset-x-0 top-0 overflow-hidden pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))]";
+
+const MAIN: Record<Layout, string> = {
+  scene: cn(FRAME, "bottom-(--tabs-height) pt-(--hud-height)"),
+  book: cn(
+    FRAME,
+    "bottom-0 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]",
+  ),
+  page: "mx-auto max-w-6xl px-4 pt-4 pb-[calc(var(--tabs-height)+1.5rem)] sm:px-6 md:pb-16",
+};
 
 interface AppShellProps {
   readonly children: ReactNode;
-  /** Nombre d'éléments en attente par onglet ; affiche une pastille s'il est positif. */
-  readonly badges?: Partial<Record<NavHref, number>>;
-  /** Contenu libre à droite de l'en-tête (solde du joueur…). */
-  readonly headerEnd?: ReactNode;
+  /** Boosters à ouvrir, affichés sous le sachet de l'onglet central. */
+  readonly boosters?: number;
+  /** Barre du haut : progression à gauche, lingots à droite. */
+  readonly hud?: ReactNode;
 }
 
-/** Pastille dorée signalant une récompense à récupérer dans l'onglet. */
-function NavBadge({ count }: { readonly count: number }) {
-  if (count <= 0) return null;
-  return (
-    <span className="bg-gold text-night font-display grid h-4 min-w-4 place-items-center rounded-full px-1 text-xs leading-none font-bold">
-      {count}
-      <span className="sr-only"> à récupérer</span>
-    </span>
-  );
-}
-
-/** Coquille du jeu : marque en haut, onglets en bas sur mobile et en haut sur grand écran. */
-export function AppShell({ children, badges = {}, headerEnd }: AppShellProps) {
+/** Coquille du jeu : barre du haut, écran, trois onglets. */
+export function AppShell({ children, boosters = 0, hud }: AppShellProps) {
   const pathname = usePathname();
+  const layout = layoutOf(pathname);
   // Toucher l'onglet déjà ouvert ramène à son écran de départ (comme dans les
   // applications mobiles) : on remonte le contenu, ce qui efface son état
   // (par exemple le récapitulatif d'un booster).
   const [screenKey, setScreenKey] = useState(0);
-  const resetIfActive = (href: string) => {
-    if (isActive(pathname, href)) setScreenKey((key) => key + 1);
-  };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col px-4 sm:px-6">
-      <header className="flex h-14 items-center gap-2 min-[400px]:gap-4 md:h-16">
-        <Link
-          href="/"
-          className="font-display mr-auto flex shrink-0 items-center gap-2 text-xl font-extrabold tracking-wide uppercase min-[400px]:text-2xl"
+    <div
+      className={
+        layout === "page"
+          ? // La barre du haut réserve déjà l'encoche, comme `body`.
+            "-mt-[env(safe-area-inset-top)] min-h-dvh"
+          : "bg-scene fixed inset-x-0 top-0 h-dvh overflow-hidden"
+      }
+    >
+      {layout === "book" ? null : (
+        <header
+          className={cn(
+            "pointer-events-none top-0 z-30 flex h-(--hud-height) items-end justify-between gap-2 pr-[max(0.75rem,env(safe-area-inset-right))] pb-1.5 pl-[max(0.75rem,env(safe-area-inset-left))] *:pointer-events-auto",
+            layout === "page"
+              ? "from-night sticky bg-linear-to-b from-70% to-transparent"
+              : "absolute inset-x-0",
+          )}
         >
-          <span
-            aria-hidden
-            className="bg-pitch h-5 w-3 -skew-x-12 rounded-[3px]"
-          />
-          {/* Très petits écrans : la place va au solde et au compte. */}
-          <span className="max-[359px]:sr-only">Rugby</span>{" "}
-          <span className="text-pitch">TCG</span>
-        </Link>
-        <nav aria-label="Navigation principale" className="hidden md:block">
-          <ul className="flex gap-1">
-            {NAV_ITEMS.map(({ href, label }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  onClick={() => resetIfActive(href)}
-                  aria-current={isActive(pathname, href) ? "page" : undefined}
-                  className="text-chalk-muted hover:text-chalk aria-[current=page]:bg-surface-raised aria-[current=page]:text-chalk flex min-h-11 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition"
-                >
-                  {label}
-                  <NavBadge count={badges[href] ?? 0} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        {headerEnd}
-      </header>
+          {hud}
+        </header>
+      )}
 
-      <main
-        key={screenKey}
-        className="pb-safe-nav flex-1 pt-2 md:pt-4 md:pb-16"
-      >
+      <main key={screenKey} className={MAIN[layout]}>
         {children}
       </main>
 
-      <nav
-        aria-label="Navigation principale"
-        className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
-      >
-        {/* Fondu vers la nuit : le contenu qui défile s'efface avant de passer sous les onglets. */}
-        <div
-          aria-hidden
-          className="from-night via-night/85 pointer-events-none absolute inset-x-0 bottom-0 -z-10 h-32 bg-linear-to-t to-transparent"
+      {layout === "book" ? null : (
+        <TabBar
+          pathname={pathname}
+          boosters={boosters}
+          onReselect={() => setScreenKey((key) => key + 1)}
         />
-        <ul className="border-line-strong bg-surface/95 mx-auto flex max-w-md justify-between rounded-3xl border p-1.5 shadow-2xl shadow-black backdrop-blur-xl">
-          {NAV_ITEMS.map(({ href, label, icon: Icon }) => {
-            const active = isActive(pathname, href);
-            return (
-              <li key={href} className="flex-1">
-                <Link
-                  href={href}
-                  onClick={() => resetIfActive(href)}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-2xl text-[0.6875rem] font-medium transition duration-200",
-                    active ? "bg-pitch/15 text-pitch" : "text-chalk-muted",
-                  )}
-                >
-                  <Icon
-                    aria-hidden
-                    className="size-5"
-                    strokeWidth={active ? 2.4 : 1.8}
-                  />
-                  {label}
-                  <span className="absolute top-1.5 left-1/2 ml-1.5">
-                    <NavBadge count={badges[href] ?? 0} />
-                  </span>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+      )}
     </div>
+  );
+}
+
+/** Onglets : en bas sur téléphone, au milieu de la barre du haut sur grand écran. */
+function TabBar({
+  pathname,
+  boosters,
+  onReselect,
+}: {
+  readonly pathname: string;
+  readonly boosters: number;
+  /** L'onglet déjà ouvert vient d'être touché. */
+  readonly onReselect: () => void;
+}) {
+  return (
+    <nav
+      aria-label="Navigation principale"
+      className="bg-tabs fixed inset-x-0 bottom-0 z-40 h-(--tabs-height) pb-[env(safe-area-inset-bottom)] shadow-[0_-2px_0_var(--color-line)] md:inset-x-auto md:top-0 md:bottom-auto md:left-1/2 md:h-(--hud-height) md:-translate-x-1/2 md:bg-transparent md:pt-[max(0.75rem,env(safe-area-inset-top))] md:pb-1.5 md:shadow-none"
+    >
+      <ul className="md:bg-hud mx-auto grid h-full max-w-lg grid-cols-3 md:rounded-full md:px-2">
+        {TABS.map((tab) => {
+          const { href, label, icon: Icon } = tab;
+          const count = href === BOOSTERS_PATH ? boosters : 0;
+          return (
+            <li key={href}>
+              <Link
+                href={href}
+                onClick={pathname === href ? onReselect : undefined}
+                aria-current={currentState(pathname, tab)}
+                className="group font-display text-chalk-muted aria-[current]:text-chalk relative flex h-full flex-col items-center justify-center gap-1 text-[1.0625rem] leading-none font-bold transition-colors md:flex-row md:gap-2 md:px-6"
+              >
+                <span
+                  aria-hidden
+                  className="bg-pitch absolute inset-x-1/4 top-0 hidden h-1 rounded-b group-aria-[current]:block md:top-auto md:bottom-0 md:rounded-t md:rounded-b-none"
+                />
+                {Icon ? (
+                  <Icon aria-hidden className="size-7 md:size-5" />
+                ) : (
+                  <Image
+                    {...PACK_IMAGE}
+                    alt=""
+                    unoptimized
+                    loading="eager"
+                    className="relative -mt-8 h-auto w-9 -rotate-6 drop-shadow-lg md:mt-0 md:w-4.5"
+                  />
+                )}
+                <span className="whitespace-nowrap">
+                  {label}
+                  {count > 0 ? (
+                    <>
+                      {" "}
+                      <span className="text-pitch tabular-nums">
+                        {count}
+                      </span>{" "}
+                      <span className="sr-only">à ouvrir</span>
+                    </>
+                  ) : null}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }

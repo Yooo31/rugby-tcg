@@ -39,8 +39,8 @@ function Season({ game }: { readonly game: ReadyGame }) {
         <ScreenHeader eyebrow="Passe de saison" title="Hors saison" />
         <EmptyState
           title="Pas de saison en cours"
-          description="La prochaine saison sera annoncée sur l'accueil. En attendant, les missions du jour continuent."
-          action={<ButtonLink href="/missions">Missions du jour</ButtonLink>}
+          description="La prochaine saison sera annoncée dans Mon club. En attendant, les missions du jour continuent."
+          action={<ButtonLink href="/">Mes boosters</ButtonLink>}
         />
       </div>
     );

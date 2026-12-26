@@ -15,6 +15,7 @@ export * from "./cosmetic";
 export * from "./geo";
 export * from "./giveaway";
 export * from "./mission";
+export * from "./pending-rewards";
 export * from "./player";
 export * from "./power";
 export * from "./reward";

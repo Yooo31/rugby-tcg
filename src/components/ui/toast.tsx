@@ -95,11 +95,12 @@ export function ToastProvider({
           aria-hidden
           className={cn(
             "bg-surface-raised text-chalk ease-out-expo pointer-events-none fixed inset-x-0 z-50 m-0 mx-auto flex w-fit max-w-[calc(100vw-2rem)] items-center gap-2.5 rounded-full border px-5 py-3 text-sm font-medium shadow-2xl shadow-black transition duration-300 starting:opacity-0",
-            // Jamais sur les boutons : au-dessus des onglets dans la page, en haut
-            // sur une fenêtre, dont les actions sont en bas.
+            // Jamais sur les boutons, qui sont en bas : sous la barre du haut
+            // dans la page, tout en haut sur une fenêtre.
+            "bottom-auto starting:-translate-y-3",
             toast.dialog
-              ? "top-[calc(0.75rem+env(safe-area-inset-top))] bottom-auto starting:-translate-y-3"
-              : "top-auto bottom-[calc(6.5rem+env(safe-area-inset-bottom))] md:bottom-8 starting:translate-y-3",
+              ? "top-[calc(0.75rem+env(safe-area-inset-top))]"
+              : "top-[calc(var(--hud-height)+0.5rem)]",
             toast.isError ? "border-danger/60" : "border-pitch/60",
           )}
         >

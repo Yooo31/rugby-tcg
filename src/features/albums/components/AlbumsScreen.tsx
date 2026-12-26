@@ -46,7 +46,7 @@ function Albums({ game }: { readonly game: ReadyGame }) {
 
       {france ? (
         <Link
-          href={`/albums/${france.id}`}
+          href={`/classeur/${france.id}`}
           className="panel hover:border-line-strong flex items-center gap-4 p-4 transition duration-200 active:scale-[0.99] sm:gap-5 sm:p-5"
         >
           <ProgressRing

@@ -16,8 +16,8 @@ description: Créer une nouvelle feature ou un nouvel écran de Rugby TCG en res
      lib/…                            fonctions pures propres à la feature (+ tests)
      index.ts                         exports publics uniquement
    ```
-5. **La route.** `src/app/(game)/<route>/page.tsx` : exporte `metadata` et rend l'écran, rien d'autre. Un paramètre d'URL, comme la session, se lit sous `<Suspense>` **dans la page elle-même** (voir `albums/[albumId]/page.tsx`) : celui d'un layout ne couvre pas la navigation.
-6. **La navigation.** Si l'écran mérite un onglet, l'ajouter à `NAV_ITEMS` dans `src/components/layout/AppShell.tsx` (4 à 5 onglets au plus).
+5. **La route.** `src/app/(game)/<route>/page.tsx` : exporte `metadata` et rend l'écran, rien d'autre. Un paramètre d'URL, comme la session, se lit sous `<Suspense>` **dans la page elle-même** (voir `classeur/[albumId]/page.tsx`) : celui d'un layout ne couvre pas la navigation.
+6. **La navigation.** Trois onglets, pas un de plus : rattacher la route à un onglet (`sections` dans `TABS`, `src/components/layout/AppShell.tsx`) et choisir son cadre (`layoutOf` : scène plein écran ou page qui défile).
 7. **Vérifier.** Le skill `quality-gate`.
 
 ## À ne pas faire

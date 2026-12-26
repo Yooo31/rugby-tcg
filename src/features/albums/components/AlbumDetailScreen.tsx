@@ -1,7 +1,5 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
 import { useState } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -58,7 +56,7 @@ function AlbumDetail({
       <EmptyState
         title="Album introuvable"
         description="Cet album n'existe pas ou n'existe plus."
-        action={<ButtonLink href="/albums">Tous les albums</ButtonLink>}
+        action={<ButtonLink href="/classeur">Tous les albums</ButtonLink>}
       />
     );
   }
@@ -73,14 +71,6 @@ function AlbumDetail({
 
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        href="/albums"
-        className="text-chalk-muted hover:text-chalk -ml-1 flex min-h-11 items-center gap-1.5 self-start text-sm transition"
-      >
-        <ArrowLeft aria-hidden className="size-4" />
-        Albums
-      </Link>
-
       <AlbumThemeSurface theme={game.cosmetics.equipped["album-theme"]}>
         <header className="flex items-center gap-5">
           <ProgressRing progress={progress} />

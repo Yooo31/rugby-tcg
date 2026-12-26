@@ -646,7 +646,7 @@
   .slot .name,
   .slot .locality {
     text-align: center;
-    color: var(--color-chalk-faint);
+    color: var(--color-chalk-muted);
   }
 
   .slot .name {

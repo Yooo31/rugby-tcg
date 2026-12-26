@@ -12,7 +12,7 @@ interface VipBoosterCardProps {
   readonly onReady: () => void;
 }
 
-/** Booster VIP sur l'accueil (toutes les `VIP_BOOSTER_INTERVAL_HOURS` heures) : rien à montrer hors VIP. */
+/** Booster VIP du joueur (toutes les `VIP_BOOSTER_INTERVAL_HOURS` heures) : rien à montrer hors VIP. */
 export function VipBoosterCard({ vip, onReady }: VipBoosterCardProps) {
   if (!vip.isActive) return null;
   const isReady = vip.booster.status === "ready";
@@ -49,7 +49,7 @@ export function VipBoosterCard({ vip, onReady }: VipBoosterCardProps) {
         )}
       </div>
       {isReady ? (
-        <ButtonLink href="/boosters" className="w-full sm:w-auto">
+        <ButtonLink href="/" className="w-full sm:w-auto">
           Ouvrir
         </ButtonLink>
       ) : null}

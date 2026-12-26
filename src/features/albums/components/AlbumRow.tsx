@@ -20,7 +20,7 @@ export function AlbumRow({ album, progress, rewardStatus }: AlbumRowProps) {
 
   return (
     <Link
-      href={`/albums/${album.id}`}
+      href={`/classeur/${album.id}`}
       className={cn(
         "panel hover:border-line-strong flex h-full min-h-18 flex-col justify-between gap-2.5 px-3.5 py-3 transition duration-200 active:scale-[0.99] sm:px-4",
         hasRewardWaiting && "border-gold/60",

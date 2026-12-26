@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { PendingLabel } from "@/components/ui/pending-label";
 import { useToast } from "@/components/ui/toast";
 import { GameGate, type OpenedBooster, type ReadyGame } from "@/features/game";
+import { PanelButtons, type GamePanel } from "@/features/rewards";
 import { BoosterReveal } from "./BoosterReveal";
 import { BoosterStage } from "./BoosterStage";
 import { BoosterSummary } from "./BoosterSummary";
@@ -40,6 +41,7 @@ function BoosterFlow({ game }: { readonly game: ReadyGame }) {
   const [phase, setPhase] = useState<Phase>({ step: "idle" });
   const toast = useToast();
   const [hasFailed, setHasFailed] = useState(false);
+  const [panel, setPanel] = useState<GamePanel | null>(null);
   const available = game.boosters.free + game.boosters.bonus;
 
   const openButton = useRef<HTMLButtonElement>(null);
@@ -122,12 +124,19 @@ function BoosterFlow({ game }: { readonly game: ReadyGame }) {
   const isSpent = available === 0 && !isOpening;
 
   return (
-    <div className="flex flex-col gap-5 sm:gap-8">
+    // Provisoire : l'écran d'avant défile dans le cadre, jusqu'à sa refonte (#151).
+    <div className="mx-auto flex h-full max-w-6xl scrollbar-none flex-col gap-5 overflow-y-auto pt-1 pb-6 sm:gap-8">
       <ScreenHeader eyebrow="Boosters" title="Coup d'envoi">
         <BoosterPips stock={game.boosters} className="mb-2" />
       </ScreenHeader>
 
-      <div className="flex flex-col items-center gap-5 sm:gap-8 sm:pt-2">
+      <div className="relative flex flex-col items-center gap-5 sm:gap-8 sm:pt-2">
+        <PanelButtons
+          game={game}
+          open={panel}
+          onOpenChange={setPanel}
+          className="absolute top-2 right-1 z-10"
+        />
         <BoosterStage
           variant={isOpening ? phase.variant : "general"}
           isSpent={isSpent}

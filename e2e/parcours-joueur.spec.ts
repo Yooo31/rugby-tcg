@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signUp, uniquePlayer } from "./helpers";
+import { claimFirstStreak, signUp, uniquePlayer } from "./helpers";
 
 test("un nouveau joueur s'inscrit, ouvre un booster et entre au classement", async ({
   page,
@@ -8,13 +8,9 @@ test("un nouveau joueur s'inscrit, ouvre un booster et entre au classement", asy
   await signUp(page, player);
 
   // Série de connexion : la récompense du premier jour.
-  const streak = page.getByRole("region", { name: "Jour 1" });
-  await streak.getByRole("button", { name: "Récupérer" }).click();
-  await expect(streak.getByText("Récupéré")).toBeVisible();
-  await expect(page.getByRole("status")).toHaveText("Récupéré : +10 lingots");
+  await claimFirstStreak(page);
 
   // Ouverture d'un booster gratuit.
-  await page.goto("/boosters");
   await expect(page.locator("canvas")).toBeVisible();
   await page.getByRole("button", { name: "Ouvrir le booster" }).click();
   // Le bouton « Passer » n'existe qu'en 3D : la scène se lance vraiment.
@@ -25,8 +21,8 @@ test("un nouveau joueur s'inscrit, ouvre un booster et entre au classement", asy
     page.getByRole("heading", { name: "Essai transformé" }),
   ).toBeVisible();
 
-  // Les cartes sont rangées dans la collection.
-  await page.goto("/collection");
+  // Les cartes sont rangées dans le classeur.
+  await page.goto("/classeur");
   await expect(
     page.getByRole("button", { name: /, carte / }).first(),
   ).toBeVisible();
@@ -51,7 +47,18 @@ test("un nouveau joueur s'inscrit, ouvre un booster et entre au classement", asy
 test("un visiteur sans compte est renvoyé vers la connexion", async ({
   page,
 }) => {
-  await page.goto("/collection");
-  await expect(page).toHaveURL(/\/connexion\?next=%2Fcollection/);
+  await page.goto("/classeur");
+  await expect(page).toHaveURL(/\/connexion\?next=%2Fclasseur$/);
   await expect(page.getByRole("heading", { name: "Connexion" })).toBeVisible();
+});
+
+test("une ancienne adresse mène au bon écran, album compris", async ({
+  page,
+}) => {
+  await signUp(page, uniquePlayer());
+  await page.goto("/albums/region-bre");
+  await expect(page).toHaveURL(/\/classeur\/region-bre$/);
+  await expect(page.getByRole("heading", { name: "Bretagne" })).toBeVisible();
+  await page.goto("/missions");
+  await expect(page.getByRole("button", { name: /^Missions/ })).toBeVisible();
 });

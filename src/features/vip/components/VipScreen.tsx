@@ -17,6 +17,7 @@ import { GameGate, type ReadyGame } from "@/features/game";
 import { CheckoutButton, PriceTag } from "@/features/payments";
 import { formatEuros } from "@/lib/money";
 import { VIP_DATE_FORMAT } from "../lib/format";
+import { VipBoosterCard } from "./VipBoosterCard";
 
 export function VipScreen() {
   return <GameGate>{(game) => <Vip game={game} />}</GameGate>;
@@ -75,6 +76,8 @@ function Vip({ game }: { readonly game: ReadyGame }) {
           </p>
         </div>
       </section>
+
+      <VipBoosterCard vip={vip} onReady={game.refresh} />
 
       <section aria-labelledby="vip-avantages" className="flex flex-col gap-3">
         <h2 id="vip-avantages" className="text-2xl font-bold">

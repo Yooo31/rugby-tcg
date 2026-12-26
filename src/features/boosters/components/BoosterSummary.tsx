@@ -160,11 +160,7 @@ export function BoosterSummary({
         }
         onAction={remaining > 0 ? onOpenAnother : onBack}
         secondary={
-          <ButtonLink
-            href="/collection"
-            variant="ghost"
-            className={QUIET_ACTION}
-          >
+          <ButtonLink href="/classeur" variant="ghost" className={QUIET_ACTION}>
             Ma collection
           </ButtonLink>
         }
