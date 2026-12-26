@@ -16,11 +16,13 @@ import {
   claimGiveaway,
   claimMission,
   claimSeasonTier,
+  claimWelcomeMission,
   claimStreak,
   drawBooster,
   drawVipBooster,
   EMPTY_STREAK,
   EMPTY_WALLET,
+  EMPTY_WELCOME_LOG,
   gainSeasonXp,
   giveawayProgress,
   grantReward,
@@ -43,6 +45,7 @@ import {
   VIP_MAX_FREE_BOOSTERS,
   vipStatus,
   vipUntil,
+  welcomeProgress,
   type VipMembership,
   type Adjustment,
   type Album,
@@ -63,6 +66,7 @@ import {
   type SpecialCollection,
   type Streak,
   type Wallet,
+  type WelcomeLog,
 } from "@/domain";
 import { toDayKey } from "@/lib/dates";
 import type { Rng } from "@/lib/rng";
@@ -93,6 +97,8 @@ export interface PlayerRecord {
   readonly vipBoosterAt: number | null;
   /** L'offre de bienvenue a déjà été achetée (une seule fois par compte). */
   readonly welcomeOfferTaken: boolean;
+  /** Missions de bienvenue : ce qui en est noté, à vie. */
+  readonly welcomeMissions: WelcomeLog;
 }
 
 /**
@@ -126,7 +132,16 @@ export const EMPTY_PLAYER_RECORD: PlayerRecord = {
   vipMemberships: [],
   vipBoosterAt: null,
   welcomeOfferTaken: false,
+  welcomeMissions: EMPTY_WELCOME_LOG,
 };
+
+/**
+ * Ce que les missions de bienvenue lisent du reste de l'état : un booster
+ * ouvert laisse toujours des cartes (le recyclage en garde une de chaque).
+ */
+const welcomeFacts = (record: PlayerRecord) => ({
+  hasOpenedBooster: record.collection.length > 0,
+});
 
 /** Le joueur est-il VIP à cet instant ? */
 function isVipAt(record: PlayerRecord, at: Date): boolean {
@@ -280,6 +295,10 @@ export function createPlayerRepository({
     missions: missionProgress(
       missionLogFor(record.missions, toDayKey(at)),
       isVipAt(record, at),
+    ),
+    welcomeMissions: welcomeProgress(
+      record.welcomeMissions,
+      welcomeFacts(record),
     ),
     claimedAlbumIds: record.claimedAlbumIds,
     giveaways: giveawayProgress(
@@ -474,6 +493,20 @@ export function createPlayerRepository({
             SEASON_XP_PER_MISSION,
             at.getTime(),
           ),
+        };
+      }),
+
+    claimWelcomeMission: (missionId) =>
+      update((record) => {
+        const { log, reward } = claimWelcomeMission(
+          record.welcomeMissions,
+          welcomeFacts(record),
+          missionId,
+        );
+        return {
+          ...record,
+          welcomeMissions: log,
+          wallet: grantReward(record.wallet, reward),
         };
       }),
 

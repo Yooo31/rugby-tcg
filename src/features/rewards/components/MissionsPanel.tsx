@@ -12,15 +12,19 @@ import {
 import type { ReadyGame } from "@/features/game";
 import { ClaimButton, PanelTile } from "./PanelTile";
 import { RewardPanel, type PanelProps } from "./RewardPanel";
+import { WelcomeMissions } from "./WelcomeMissions";
 
-const isMission = ({ source }: PendingReward) => source.type === "mission";
+/** Ce que ce panneau récupère : missions du jour et de bienvenue. */
+export const isMissionReward = ({ source }: PendingReward) =>
+  source.type === "mission" || source.type === "welcome";
 
 /** Missions du jour : avancement, récompense, et de quoi les prendre. */
 export function MissionsPanel(props: PanelProps) {
   const { game, rewards } = props;
   return (
-    <RewardPanel {...props} title="Missions du jour" concerns={isMission}>
-      <ul className="grid gap-2.5">
+    <RewardPanel {...props} title="Missions du jour" concerns={isMissionReward}>
+      <WelcomeMissions game={game} rewards={rewards} />
+      <ul className="grid gap-2.5" aria-label="Missions du jour">
         {game.missions.map((entry) => (
           <MissionTile
             key={entry.mission.id}

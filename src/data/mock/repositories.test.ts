@@ -19,6 +19,8 @@ import {
   InsufficientIngotsError,
   isPlayableDivision,
   RewardNotClaimableError,
+  FIRST_BOOSTER_REWARD,
+  NOTIFICATIONS_REWARD,
 } from "@/domain";
 import { createSeededRng } from "@/lib/rng";
 import { makeClubs } from "@/test/fixtures";
@@ -123,6 +125,55 @@ describe("boosters", () => {
     store.setItem("rugby-tcg:collection", "{pas du json");
     store.setItem("rugby-tcg:wallet", JSON.stringify({ ingots: -5 }));
     expect(await player.get()).toMatchObject({ collection: [], ingots: 0 });
+  });
+});
+
+describe("missions de bienvenue", () => {
+  const statuses = (snapshot: {
+    welcomeMissions: readonly { mission: { id: string }; status: string }[];
+  }) =>
+    snapshot.welcomeMissions.map(({ mission, status }) => [mission.id, status]);
+
+  it("récompense le premier booster, puis les notifications une fois activées", async () => {
+    const { player } = setup({
+      welcomeMissions: { notifications: "completed" },
+    });
+    expect(statuses(await player.get())).toEqual([
+      ["first-booster", "locked"],
+      ["notifications", "locked"],
+    ]);
+    await expect(
+      player.claimWelcomeMission("notifications"),
+    ).rejects.toBeInstanceOf(RewardNotClaimableError);
+
+    const opened = await player.openBooster();
+    expect(statuses(opened.player)[0]).toEqual(["first-booster", "claimable"]);
+    const first = await player.claimWelcomeMission("first-booster");
+    expect(first.boosters.bonus).toBe(FIRST_BOOSTER_REWARD.boosters);
+
+    const second = await player.claimWelcomeMission("notifications");
+    expect(second.ingots).toBe(first.ingots + NOTIFICATIONS_REWARD.ingots);
+    expect(second.boosters.bonus).toBe(
+      FIRST_BOOSTER_REWARD.boosters + NOTIFICATIONS_REWARD.boosters,
+    );
+    expect(statuses(second)).toEqual([
+      ["first-booster", "claimed"],
+      ["notifications", "claimed"],
+    ]);
+    await expect(
+      player.claimWelcomeMission("notifications"),
+    ).rejects.toBeInstanceOf(RewardNotClaimableError);
+  });
+
+  it("ne propose aux joueurs déjà inscrits que les notifications", async () => {
+    const { player } = setup({
+      welcomeMissions: { "first-booster": "waived" },
+    });
+    await player.openBooster();
+    expect(statuses(await player.get())).toEqual([["notifications", "locked"]]);
+    await expect(
+      player.claimWelcomeMission("first-booster"),
+    ).rejects.toBeInstanceOf(RewardNotClaimableError);
   });
 });
 

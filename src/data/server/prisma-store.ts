@@ -82,6 +82,10 @@ async function loadRecord(db: Db, playerId: string): Promise<PlayerRecord> {
     select: { startsAt: true, endsAt: true },
     orderBy: { startsAt: "asc" },
   });
+  const welcomeMissions = await db.welcomeMission.findMany({
+    where: { playerId },
+    select: { missionId: true, status: true },
+  });
   return recordFromRows({
     player,
     ownedCards,
@@ -94,6 +98,7 @@ async function loadRecord(db: Db, playerId: string): Promise<PlayerRecord> {
     seasonPassIds: seasonPasses.map(({ seasonId }) => seasonId),
     vipMemberships,
     welcomeOfferTaken: welcomeOffers > 0,
+    welcomeMissions,
   });
 }
 
@@ -170,6 +175,13 @@ async function saveWrites(
         playerId,
         giveawayId,
       })),
+    });
+  }
+  for (const { missionId, status } of writes.welcomeMissions) {
+    await db.welcomeMission.upsert({
+      where: { playerId_missionId: { playerId, missionId } },
+      create: { playerId, missionId, status },
+      update: { status, updatedAt: new Date() },
     });
   }
   if (writes.newCosmeticIds.length > 0) {

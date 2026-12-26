@@ -20,6 +20,7 @@ function fakePlayer(): PlayerRepository {
     buyBoosters: snapshot,
     recycleDuplicates: snapshot,
     claimMission: snapshot,
+    claimWelcomeMission: snapshot,
     claimAlbumReward: snapshot,
     claimSeasonTier: snapshot,
     claimGiveaway: snapshot,
@@ -49,6 +50,7 @@ describe("commande du joueur", () => {
     ["paramètre en trop", "openBooster", ["x"]],
     ["paramètre invalide", "claimMission", ["../../etc"]],
     ["palier hors limites", "claimSeasonTier", [999, "free"]],
+    ["mission de bienvenue inconnue", "claimWelcomeMission", ["parrainage"]],
     [
       "région inconnue",
       "openLocalBooster",

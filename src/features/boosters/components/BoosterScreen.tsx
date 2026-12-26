@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { areaName, pendingRewards, type LocalArea } from "@/domain";
 import { GameGate, type ReadyGame } from "@/features/game";
 import { WelcomeOfferLink } from "@/features/payments";
-import { PanelButtons, type GamePanel } from "@/features/rewards";
+import { PanelButtons, WelcomeTab, type GamePanel } from "@/features/rewards";
 import { ODDS_PATH } from "@/lib/supabase/routes";
 import { useOpenAndStore } from "../hooks/useOpenAndStore";
 import { canOpen, type BoosterRequest } from "../lib/booster-request";
@@ -94,10 +94,11 @@ function Boosters({ game }: { readonly game: ReadyGame }) {
       >
         Probabilités <span className="sr-only">du tirage</span>
       </Link>
-      <WelcomeOfferLink
-        isAvailable={game.welcomeOffer}
-        className="absolute top-[calc(var(--hud-height)+3rem)] left-0"
-      />
+      <div className="absolute top-[calc(var(--hud-height)+3rem)] left-0 grid justify-items-start gap-2">
+        <WelcomeOfferLink isAvailable={game.welcomeOffer} />
+        {/* Là où arrive un nouveau joueur : ce qui le guide au départ. */}
+        <WelcomeTab game={game} onOpen={() => setPanel("missions")} />
+      </div>
       <PanelButtons
         game={game}
         open={panel}

@@ -2,7 +2,12 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { createInMemoryRepositories, type Repositories } from "@/data";
-import { RewardNotClaimableError, type Giveaway } from "@/domain";
+import {
+  NOTIFICATIONS_REWARD,
+  RewardNotClaimableError,
+  type Giveaway,
+  type WelcomeLog,
+} from "@/domain";
 import { GameGate, GameProvider, type ReadyGame } from "@/features/game";
 import { createSeededRng } from "@/lib/rng";
 import { PanelButtons, type GamePanel } from "./PanelButtons";
@@ -20,14 +25,22 @@ function Buttons({ game }: { readonly game: ReadyGame }) {
   return <PanelButtons game={game} open={panel} onOpenChange={setPanel} />;
 }
 
+/** Joueur inscrit avant les missions de bienvenue, qui a déjà ses notifications. */
+const VETERAN: WelcomeLog = {
+  "first-booster": "waived",
+  notifications: "waived",
+};
+
 async function renderButtons(
   openings: number,
   override: (
     player: Repositories["player"],
   ) => Partial<Repositories["player"]> = () => ({}),
+  welcomeMissions: WelcomeLog = VETERAN,
 ) {
   const repositories = createInMemoryRepositories(createSeededRng(3), {
     giveaways: [giveaway],
+    welcomeMissions,
   });
   const { player } = repositories;
   await player.setUsername("Testeur");
@@ -150,5 +163,53 @@ describe("Panneau Missions", () => {
     );
     // Seulement les missions : la série et le cadeau attendent toujours.
     expect((await player.get()).streak.status).toBe("claimable");
+  });
+});
+
+describe("Missions de bienvenue", () => {
+  it("débloquent les notifications après le premier booster récupéré", async () => {
+    const user = userEvent.setup();
+    const player = await renderButtons(1, undefined, {
+      notifications: "completed",
+    });
+    await user.click(await screen.findByRole("button", { name: /^Missions/ }));
+    const welcome = screen.getByRole("region", { name: "Bienvenue" });
+    expect(
+      within(welcome).getByText("Après la première mission"),
+    ).toBeInTheDocument();
+
+    await user.click(
+      within(welcome).getByRole("button", {
+        name: /^Récupérer Ouvrir votre premier booster/,
+      }),
+    );
+    await user.click(
+      await within(welcome).findByRole("button", {
+        name: /^Récupérer Activer les notifications/,
+      }),
+    );
+    // Tout récupéré : la section s'en va.
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("region", { name: "Bienvenue" }),
+      ).not.toBeInTheDocument(),
+    );
+    expect((await player.get()).ingots).toBe(NOTIFICATIONS_REWARD.ingots);
+  });
+
+  it("montrent de quoi activer les notifications tant qu'elles ne le sont pas", async () => {
+    const user = userEvent.setup();
+    await renderButtons(0, undefined, { "first-booster": "waived" });
+    await user.click(await screen.findByRole("button", { name: /^Missions/ }));
+    const welcome = screen.getByRole("region", { name: "Bienvenue" });
+    expect(
+      within(welcome).getByText("Activer les notifications"),
+    ).toBeInTheDocument();
+    // jsdom ne connaît pas Web Push : le jeu le dit plutôt que d'échouer.
+    expect(
+      await within(welcome).findByText(
+        "Ce navigateur ne permet pas les notifications.",
+      ),
+    ).toBeInTheDocument();
   });
 });

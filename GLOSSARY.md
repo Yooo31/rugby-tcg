@@ -85,12 +85,16 @@ _À éviter_ : set, liste
 Un objectif du jour, le même pour tous les joueurs, qui avance aux ouvertures de boosters.
 _À éviter_ : quête, défi
 
+**Mission de bienvenue** :
+Un objectif fait une seule fois par compte pour guider un nouveau joueur (ouvrir son premier booster, puis activer les notifications), sans date, et dont la récompense se récupère d'un geste.
+_À éviter_ : tutoriel, quête de départ
+
 **Série** :
 Le nombre de jours de connexion consécutifs, à l'heure de Paris.
 _À éviter_ : streak (sauf dans le code)
 
 **Récompense** :
-Ce qu'un album, une mission, une série, un palier ou un cadeau rapporte. Elle est verrouillée, à récupérer, ou récupérée, et se récupère toujours par un geste.
+Ce qu'un album, une mission (du jour ou de bienvenue), une série, un palier ou un cadeau rapporte. Elle est verrouillée, à récupérer, ou récupérée, et se récupère toujours par un geste.
 
 **Cadeau** :
 Une récompense offerte par l'administration à tous les joueurs pendant une période.
