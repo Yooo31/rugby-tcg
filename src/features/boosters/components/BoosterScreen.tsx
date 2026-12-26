@@ -7,11 +7,11 @@ import { areaName, pendingRewards, type LocalArea } from "@/domain";
 import { GameGate, type ReadyGame } from "@/features/game";
 import { PanelButtons, type GamePanel } from "@/features/rewards";
 import { ODDS_PATH } from "@/lib/supabase/routes";
+import { useOpenAndStore } from "../hooks/useOpenAndStore";
 import { canOpen, type BoosterRequest } from "../lib/booster-request";
 import type { PackVariant } from "../lib/pack-variant";
 import { AreaPicker } from "./AreaPicker";
 import { GeneralActions, LocalActions, VipActions } from "./BoosterActions";
-import { useBoosterOpening, useIsOpening } from "./BoosterOpening";
 import { BoosterShelf } from "./BoosterShelf";
 import { StadiumBackdrop } from "./StadiumBackdrop";
 
@@ -30,8 +30,7 @@ export function BoosterScreen() {
 }
 
 function Boosters({ game }: { readonly game: ReadyGame }) {
-  const { open } = useBoosterOpening();
-  const isOpening = useIsOpening();
+  const { open, isOpening } = useOpenAndStore();
   const [selected, setSelected] = useState<PackVariant>("general");
   const [panel, setPanel] = useState<GamePanel | null>(null);
   const [area, setArea] = useState(DEFAULT_AREA);

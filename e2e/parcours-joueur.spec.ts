@@ -21,7 +21,14 @@ test("un nouveau joueur s'inscrit, ouvre un booster et entre au classement", asy
     page.getByRole("dialog", { name: "Résumé du booster" }),
   ).toBeVisible();
 
-  // Les cartes sont rangées dans le classeur, signalées comme nouvelles.
+  // Rangées, les cartes rejoignent leur région sur Le Tour, une seule fois.
+  await page.getByRole("button", { name: "Ranger dans leur région" }).click();
+  await expect(page).toHaveURL(/\/tour$/);
+  await expect(
+    page.getByRole("status").filter({ hasText: /^5 cartes rangées : / }),
+  ).toBeAttached({ timeout: 15_000 });
+
+  // Elles sont aussi dans le classeur, signalées comme nouvelles.
   await page.goto("/classeur");
   await expect(
     page.getByRole("button", { name: /, carte .*nouvelle carte/ }).first(),

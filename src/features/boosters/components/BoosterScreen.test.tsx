@@ -14,6 +14,12 @@ import { createSeededRng } from "@/lib/rng";
 import { BoosterOpeningProvider } from "./BoosterOpening";
 import { BoosterScreen } from "./BoosterScreen";
 
+const router = vi.hoisted(() => ({ push: vi.fn() }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useRouter: () => router,
+}));
+
 const HOUR_MS = 60 * 60 * 1000;
 
 interface Setup {
@@ -81,7 +87,7 @@ describe("BoosterScreen", () => {
     await user.click(pick("Ouvrir le booster"));
     await user.click(await findReveal());
     await user.click(
-      await screen.findByRole("button", { name: "Ranger mes cartes" }),
+      await screen.findByRole("button", { name: "Ranger dans leur région" }),
     );
     expect(
       await screen.findByRole("heading", {
@@ -89,6 +95,8 @@ describe("BoosterScreen", () => {
       }),
     ).toBeInTheDocument();
     expect((await player.get()).collection).toHaveLength(BOOSTER_SIZE);
+    // Les cartes rejoignent leur région sur Le Tour.
+    expect(router.push).toHaveBeenCalledExactlyOnceWith("/tour");
   });
 
   it("change de sachet au toucher d'un voisin et aux flèches du clavier", async () => {
