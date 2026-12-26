@@ -21,10 +21,10 @@ test("un nouveau joueur s'inscrit, ouvre un booster et entre au classement", asy
     page.getByRole("dialog", { name: "Résumé du booster" }),
   ).toBeVisible();
 
-  // Les cartes sont rangées dans le classeur.
+  // Les cartes sont rangées dans le classeur, signalées comme nouvelles.
   await page.goto("/classeur");
   await expect(
-    page.getByRole("button", { name: /, carte / }).first(),
+    page.getByRole("button", { name: /, carte .*nouvelle carte/ }).first(),
   ).toBeVisible();
 
   // Le joueur apparaît au classement, sous son pseudo.

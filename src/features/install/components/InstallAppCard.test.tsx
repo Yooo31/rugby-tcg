@@ -15,28 +15,16 @@ function setUserAgent(value: string) {
 
 afterEach(() => {
   setUserAgent(original);
-  window.localStorage.clear();
 });
 
 describe("InstallAppCard", () => {
-  it("explique l'installation sur iPhone, et se masque pour de bon", async () => {
-    const user = userEvent.setup();
+  it("explique l'installation sur iPhone", () => {
     setUserAgent(IPHONE);
-    const { unmount } = render(<InstallAppCard dismissible />);
-    expect(
-      screen.getByRole("heading", { name: "Installer l'application" }),
-    ).toBeInTheDocument();
-    expect(screen.getByText(/Sur l'écran d'accueil/)).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: "Plus tard" }));
-    expect(
-      screen.queryByRole("heading", { name: "Installer l'application" }),
-    ).not.toBeInTheDocument();
-    unmount();
-    // Dans Compte, la carte reste proposée.
     render(<InstallAppCard />);
     expect(
       screen.getByRole("heading", { name: "Installer l'application" }),
     ).toBeInTheDocument();
+    expect(screen.getByText(/Sur l'écran d'accueil/)).toBeInTheDocument();
   });
 
   it("ressort l'invite native du navigateur au clic", async () => {

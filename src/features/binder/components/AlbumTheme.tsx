@@ -3,7 +3,7 @@ import { DEFAULT_COSMETICS, type CosmeticIdOf } from "@/domain";
 import { cn } from "@/lib/utils";
 import styles from "./AlbumTheme.module.css";
 
-/** Surface habillée par un thème d'album (en-tête de page, aperçu en boutique). */
+/** Surface habillée par un thème d'album (titre et couverture du classeur, aperçu en boutique). */
 export function AlbumThemeSurface({
   theme,
   className,
@@ -11,7 +11,8 @@ export function AlbumThemeSurface({
 }: {
   readonly theme: CosmeticIdOf<"album-theme">;
   readonly className?: string;
-  readonly children: ReactNode;
+  /** Sans contenu : un simple décor. */
+  readonly children?: ReactNode;
 }) {
   return (
     <div

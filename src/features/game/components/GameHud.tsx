@@ -2,8 +2,8 @@ import { Plus, Shield } from "lucide-react";
 import Link from "next/link";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { IngotAmount } from "@/components/ui/reward";
-import { bestCard, ownedClubIds } from "@/domain";
-import { ClubCrest } from "@/features/cards";
+import { ownedClubIds } from "@/domain";
+import { ClubCrest, useFeaturedCard } from "@/features/cards";
 import type { ReadyGame } from "../GameProvider";
 
 const PILL =
@@ -13,8 +13,8 @@ const PILL =
 export function GameHud({ game }: { readonly game: ReadyGame }) {
   const owned = ownedClubIds(game.collection).size;
   const total = game.clubs.length;
-  const best = bestCard(game.collection, game.clubsById);
-  const club = best && game.clubsById.get(best.clubId);
+  const { card } = useFeaturedCard(game);
+  const club = card && game.clubsById.get(card.clubId);
 
   return (
     <>

@@ -83,7 +83,8 @@ function MissionTile({
         <ProgressBar
           ratio={progress / mission.goal}
           label={`Avancement : ${mission.title}`}
-          className="bg-ink/15 h-2 flex-1"
+          onPaper
+          className="h-2 flex-1"
         />
         <span className="text-ink-muted text-sm tabular-nums">
           {progress}/{mission.goal}

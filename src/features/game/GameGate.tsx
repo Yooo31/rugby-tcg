@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 import { EmptyState } from "@/components/ui/empty-state";
-import { CardCosmeticsProvider } from "@/features/cards";
+import { CardCosmeticsProvider, FeaturedCardProvider } from "@/features/cards";
 import { UsernamePrompt } from "./components/UsernamePrompt";
 import { useGame, type ReadyGame } from "./GameProvider";
 
@@ -56,10 +56,13 @@ export function GameGate({
         <UsernamePrompt game={game} />
       </GateFrame>
     );
-  // Les cartes affichées portent les cosmétiques équipés (dos, cadre).
+  // Les cartes affichées portent les cosmétiques équipés (dos, cadre) ; leur
+  // fiche permet de les accrocher au casier.
   return (
     <CardCosmeticsProvider equipped={game.cosmetics.equipped}>
-      {children(game)}
+      <FeaturedCardProvider player={game}>
+        {children(game)}
+      </FeaturedCardProvider>
     </CardCosmeticsProvider>
   );
 }

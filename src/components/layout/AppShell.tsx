@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { CountBadge } from "@/components/ui/count-badge";
+import { newCardsText } from "@/components/ui/new-cards";
 import { cn } from "@/lib/utils";
 
 interface Tab {
@@ -17,12 +19,13 @@ interface Tab {
 }
 
 const BOOSTERS_PATH = "/";
+const CLUB_PATH = "/club";
 
 const TABS: readonly Tab[] = [
   { href: "/tour", label: "Le Tour", icon: Map, sections: [] },
   { href: BOOSTERS_PATH, label: "Boosters", icon: null, sections: [] },
   {
-    href: "/club",
+    href: CLUB_PATH,
     label: "Mon club",
     icon: UserRound,
     sections: ["/saison", "/classement", "/compte"],
@@ -50,7 +53,7 @@ function currentState(pathname: string, tab: Tab): "page" | "true" | undefined {
  */
 type Layout = "scene" | "book" | "page";
 
-const SCENE_PATHS: readonly string[] = ["/", "/tour", "/club"];
+const SCENE_PATHS: readonly string[] = ["/", "/tour", CLUB_PATH];
 const BOOK_PATH = "/classeur";
 
 function layoutOf(pathname: string): Layout {
@@ -79,12 +82,19 @@ interface AppShellProps {
   readonly children: ReactNode;
   /** Boosters à ouvrir, affichés sous le sachet de l'onglet central. */
   readonly boosters?: number;
+  /** Cartes pas encore vues dans le classeur : pastille de Mon club. */
+  readonly newCards?: number;
   /** Barre du haut : progression à gauche, lingots à droite. */
   readonly hud?: ReactNode;
 }
 
 /** Coquille du jeu : barre du haut, écran, trois onglets. */
-export function AppShell({ children, boosters = 0, hud }: AppShellProps) {
+export function AppShell({
+  children,
+  boosters = 0,
+  newCards = 0,
+  hud,
+}: AppShellProps) {
   const pathname = usePathname();
   const layout = layoutOf(pathname);
   // Toucher l'onglet déjà ouvert ramène à son écran de départ (comme dans les
@@ -122,6 +132,7 @@ export function AppShell({ children, boosters = 0, hud }: AppShellProps) {
         <TabBar
           pathname={pathname}
           boosters={boosters}
+          newCards={newCards}
           onReselect={() => setScreenKey((key) => key + 1)}
         />
       )}
@@ -133,10 +144,12 @@ export function AppShell({ children, boosters = 0, hud }: AppShellProps) {
 function TabBar({
   pathname,
   boosters,
+  newCards,
   onReselect,
 }: {
   readonly pathname: string;
   readonly boosters: number;
+  readonly newCards: number;
   /** L'onglet déjà ouvert vient d'être touché. */
   readonly onReselect: () => void;
 }) {
@@ -149,6 +162,7 @@ function TabBar({
         {TABS.map((tab) => {
           const { href, label, icon: Icon } = tab;
           const count = href === BOOSTERS_PATH ? boosters : 0;
+          const unseen = href === CLUB_PATH ? newCards : 0;
           return (
             <li key={href}>
               <Link
@@ -162,7 +176,10 @@ function TabBar({
                   className="bg-pitch absolute inset-x-1/4 top-0 hidden h-1 rounded-b group-aria-[current]:block md:top-auto md:bottom-0 md:rounded-t md:rounded-b-none"
                 />
                 {Icon ? (
-                  <Icon aria-hidden className="size-7 md:size-5" />
+                  <span className="relative">
+                    <Icon aria-hidden className="size-7 md:size-5" />
+                    <CountBadge count={unseen} className="-top-1.5 -right-4" />
+                  </span>
                 ) : (
                   <Image
                     {...PACK_IMAGE}
@@ -181,6 +198,12 @@ function TabBar({
                         {count}
                       </span>{" "}
                       <span className="sr-only">à ouvrir</span>
+                    </>
+                  ) : null}
+                  {unseen > 0 ? (
+                    <>
+                      {" "}
+                      <span className="sr-only">{newCardsText(unseen)}</span>
                     </>
                   ) : null}
                 </span>

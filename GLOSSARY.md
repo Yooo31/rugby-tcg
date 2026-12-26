@@ -69,7 +69,13 @@ _À éviter_ : tirage (seulement pour l'aléa lui-même)
 ## Collection et progression
 
 **Collection** :
-L'ensemble des cartes d'un joueur, montrées une par club à sa meilleure rareté.
+L'ensemble des cartes d'un joueur.
+
+**Classeur** :
+Là où le joueur feuillette sa collection, neuf cartes par page : ses dernières cartes, puis chaque album.
+
+**Carte à la une** :
+La carte que le joueur accroche dans son casier, à défaut sa plus rare. Un choix gardé sur l'appareil.
 
 **Album** :
 Une règle qui désigne un ensemble de clubs (une division, une région, un département) et que le joueur complète en possédant chacun d'eux.

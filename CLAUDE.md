@@ -79,12 +79,11 @@ src/
     game/         état du jeu partagé (GameProvider, GameGate, GameShell) et actions serveur du joueur
     cards/        ClubCard, ClubCrest, CardDialog, inclinaison 3D
     boosters/     écran principal, et module d'ouverture appelable partout (`useBoosterOpening`)
-    collection/   grille, filtres, tri
-    albums/       liste, détail, progression, récompense d'album
+    collection/   échange de doublons contre un booster
     rewards/      panneaux Récompenses et Missions, « Tout récupérer »
     tour/         Le Tour (/tour) : carte de France, objectif, fiche d'une région
-    club/         Mon club (/club), provisoire
-    binder/       le classeur (/classeur), provisoire : réunit collection et albums
+    club/         Mon club (/club) : casier, étagère de la saison, rang, caisse de doublons
+    binder/       le classeur (/classeur, une adresse par album) : pages de neuf cartes, choix d'album, thèmes
     leaderboard/  classement des collectionneurs (/classement)
     admin/        administration (/admin), entièrement côté serveur
     referral/     parrainage (panneau du compte)
@@ -107,7 +106,7 @@ Sens des dépendances : `app → features → (domain, data, components, lib)` ;
 - Commentaires en français, pour dire le pourquoi. Textes d'interface en français, vouvoiement, vocabulaire du rugby sans excès.
 - Albums = règles (`AlbumRule`), jamais des listes de clubs : c'est ce qui permet à une carte d'appartenir à plusieurs albums.
 - La région d'un club se déduit de son département ; elle n'est jamais stockée.
-- Collection et albums montrent **une carte par club**, à sa meilleure rareté (la rareté filtrée si un filtre est actif). La fiche ouverte au clic (`CardDialog`) montre les quatre raretés : celles obtenues avec leurs exemplaires, à afficher et partager, les autres grisées. Regroupement : `holdingsByClub` (`domain/collection.ts`).
+- Un album du classeur montre **une carte par club**, à sa meilleure rareté, avec les exemplaires de cette rareté ; « Dernières cartes » montre une carte par club et par rareté, de la plus récente à la plus ancienne, cartes spéciales en tête. La fiche ouverte au clic (`CardDialog`) montre les quatre raretés : celles obtenues avec leurs exemplaires, à afficher et partager, les autres grisées. Regroupement : `holdingsByClub` (`domain/collection.ts`).
 - Tout l'état du joueur passe par `PlayerRepository` : chaque action (ouvrir, acheter, récupérer) renvoie un `PlayerSnapshot` complet, que `GameProvider` publie tel quel. L'interface ne recalcule jamais un solde ou un avancement.
 - **Toute action qui attend le serveur le dit** : `AsyncButton` (`components/ui`) montre un témoin et ce qui se passe (`pendingLabel`, « Paiement… »), puis annonce le résultat (`doneMessage`) par `useToast` ; un refus est expliqué par `gameErrorMessage`. Pas de bouton simplement grisé.
 - Une récompense a trois états (`RewardStatus`) : `locked`, `claimable`, `claimed`. Elle se récupère par un geste du joueur, jamais automatiquement.
@@ -160,9 +159,10 @@ Sens des dépendances : `app → features → (domain, data, components, lib)` ;
 - **Navigation** : trois onglets (`TABS`, `AppShell`), en bas sur téléphone, dans la barre du haut dès `md` : Le Tour, Boosters (à la racine), Mon club. En haut, la progression ouvre le classeur et les lingots mènent à la boutique ; classement, saison et compte s'ouvrent depuis Mon club. Anciennes adresses : `lib/legacy-redirects.ts`.
 - **Écran-scène** (`/`, `/tour`, `/club`, `/classeur`) : plein écran, la page ne défile jamais. `AppShell` retire barres et encoches : l'écran prend `h-full`, `100cqh` y vaut la hauteur utile, et un décor en `absolute inset-0` passe sous la barre du haut. Le classeur n'a ni barre ni onglets. Les autres adresses sont des pages qui défilent. Une fiche posée en bas d'une scène efface les onglets du téléphone par `useHiddenTabs` (`components/layout`).
 - **Panneau** : `PaperSheet` (`components/ui`), papier crème, texte `ink`. Récompenses et missions : `PanelButtons` (`features/rewards`), liste composée par `pendingRewards` (`domain`).
+- **Réglages de confort sur l'appareil** (`lib/device-storage.ts`, clé par pseudo) : la carte à la une (`useFeaturedCard`, sinon `bestCard`) et le repère « Nouveau » (`useNewCards` : cartes obtenues depuis la dernière visite des dernières cartes ; sans repère, tout est réputé vu). Jamais une donnée du jeu. Tous deux dans `features/cards`, que la coquille, Mon club et le classeur lisent.
 - Mobile d'abord, cibles tactiles ≥ 44 px, pas de défilement horizontal de page, encoches respectées (`--hud-height`, `--tabs-height`).
 - Tout effet animé respecte `prefers-reduced-motion`.
-- **Installer l'application** (`InstallAppCard`) : dans Mon club (masquable, choix gardé sur l'appareil) et dans Compte. Invite native quand le navigateur en fournit une (`beforeinstallprompt`, gardée dès le chargement), marche à suivre sur iPhone et iPad (Partager → Sur l'écran d'accueil, condition des notifications), rien une fois le jeu ouvert en mode application.
+- **Installer l'application** (`InstallAppCard`) : dans Compte. Invite native quand le navigateur en fournit une (`beforeinstallprompt`, gardée dès le chargement), marche à suivre sur iPhone et iPad (Partager → Sur l'écran d'accueil, condition des notifications), rien une fois le jeu ouvert en mode application.
 - Chaque carte porte un nom accessible complet (club, division, puissance, rareté).
 
 ## Garde-fous de production

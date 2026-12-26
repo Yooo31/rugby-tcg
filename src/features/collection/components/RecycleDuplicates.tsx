@@ -11,7 +11,7 @@ const duplicatesText = (count: number) =>
 
 /**
  * Échange de doublons contre un booster bonus. Contenu seul, sans titre ni
- * cadre, et sans couleur de texte : il prend celle du panneau qui l'accueille.
+ * cadre : il se pose sur le papier crème d'un `PaperSheet`.
  */
 export function RecycleDuplicates({ game }: { readonly game: ReadyGame }) {
   const duplicates = duplicateCount(game.collection);
@@ -29,7 +29,8 @@ export function RecycleDuplicates({ game }: { readonly game: ReadyGame }) {
       <ProgressBar
         ratio={duplicates / DUPLICATES_PER_BOOSTER}
         label={`${duplicatesText(duplicates)} sur ${DUPLICATES_PER_BOOSTER}`}
-        complete={isReady}
+        onPaper
+        className="h-3"
       />
       <p className="text-sm">
         {isReady

@@ -8,6 +8,7 @@ import {
   getSpecialCard,
   IS_RECENT_FORM_SHOWN,
   rarityLabel,
+  rarityRank,
   DEFAULT_COSMETICS,
   type Club,
   type CosmeticIdOf,
@@ -94,6 +95,8 @@ export function ClubCard({
               {club.city} · {departmentName(club.department)}
             </p>
 
+            <RarityPips rarity={rarity} />
+
             <div className={styles.footer}>
               {IS_RECENT_FORM_SHOWN ? (
                 <RecentForm results={club.recentResults} />
@@ -117,6 +120,20 @@ export function ClubCard({
         </div>
       </div>
     </article>
+  );
+}
+
+/**
+ * Un à quatre losanges, sur les cartes trop petites pour le nom de la rareté :
+ * elle se lit sans la couleur. Muets, la carte la dit déjà dans son nom.
+ */
+function RarityPips({ rarity }: { readonly rarity: Rarity }) {
+  return (
+    <div className={styles.pips} aria-hidden data-testid="rarity-pips">
+      {Array.from({ length: rarityRank(rarity) + 1 }, (_, index) => (
+        <i key={index} />
+      ))}
+    </div>
   );
 }
 
@@ -266,7 +283,7 @@ export function CardBack({
   );
 }
 
-/** Emplacement d'une carte que le joueur ne possède pas encore. */
+/** Emplacement vide, imprimé sur le papier d'une page ou d'un panneau. */
 export function CardSlot({
   club,
   className,
