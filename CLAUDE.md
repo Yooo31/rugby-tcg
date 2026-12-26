@@ -35,7 +35,7 @@ Jeu de cartes à collectionner (PWA mobile d'abord) sur les clubs de rugby fran�
 - Next.js 16 (version exacte dans `package.json` ; App Router, Cache Components, Turbopack), React 19, TypeScript strict, pnpm, Node 22.
 - Tailwind CSS v4 en CSS-first (pas de `tailwind.config`), CSS Modules pour les objets très visuels (carte).
 - Zod pour les schémas de domaine ; les types en sont inférés (`z.infer`), jamais redéclarés.
-- Motion (`motion/react`) pour les animations ; lucide-react pour les icônes. three pour le sachet en 3D, chargé seulement sur l'écran Boosters (`/`).
+- Motion (`motion/react`) pour les animations ; lucide-react pour les icônes. three pour le sachet en 3D, chargé au premier besoin (écran Boosters, ou ouverture lancée d'un autre écran).
 - Vitest + Testing Library. ESLint + Prettier. Husky + lint-staged + commitlint.
 - Données : Postgres (Supabase) et Prisma 7 ; l'état du joueur est arbitré par le serveur (actions serveur).
 
@@ -60,7 +60,7 @@ Jeu de cartes à collectionner (PWA mobile d'abord) sur les clubs de rugby fran�
 src/
   app/            routes : fines, elles ne font que rendre un écran de feature
     (auth)/       connexion, inscription, mot de passe oublié
-    (game)/       toutes les pages du jeu et le compte, sous GameProvider + AppShell
+    (game)/       toutes les pages du jeu et le compte, sous GameProvider + AppShell + BoosterOpeningProvider
     auth/confirm  retour des liens reçus par e-mail
   components/
     ui/           primitives sans métier (Button, AsyncButton, RoundButton, CountBadge, PaperSheet, RewardLabel…)
@@ -78,7 +78,7 @@ src/
     auth/         connexion, inscription, mot de passe, session côté serveur
     game/         état du jeu partagé (GameProvider, GameGate, GameShell) et actions serveur du joueur
     cards/        ClubCard, ClubCrest, CardDialog, inclinaison 3D
-    boosters/     sachet, ouverture, révélation, résumé
+    boosters/     écran principal, et module d'ouverture appelable partout (`useBoosterOpening`)
     collection/   grille, filtres, tri
     albums/       liste, détail, progression, récompense d'album
     rewards/      panneaux Récompenses et Missions, « Tout récupérer »

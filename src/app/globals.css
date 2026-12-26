@@ -48,6 +48,13 @@
   --color-hud: #04120dcc;
   /* Fond des écrans-scènes : la nuit verte du stade. */
   --color-scene: #082019;
+  /* Décor du stade (écran Boosters, ouverture) : tribune, pelouse, projecteurs. */
+  --color-stadium-stand: #12503a;
+  --color-stadium-heart: #1d6247;
+  --color-stadium-glow: #3aa87366;
+  --color-lawn: #1b7547;
+  --color-lawn-deep: #0f5233;
+  --color-floodlight: #e6ffee33;
 
   /* Le Tour : la pelouse s'éclaire avec l'avancement d'un territoire. */
   --color-field-dark: #28524a;

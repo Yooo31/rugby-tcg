@@ -20,9 +20,9 @@ function renderSummary(
       cards={cards}
       special={special}
       clubsById={clubsById}
-      remaining={0}
-      onOpenAnother={vi.fn()}
-      onBack={vi.fn()}
+      again={null}
+      onAgain={vi.fn()}
+      onStore={vi.fn()}
     />,
   );
 }
@@ -35,8 +35,8 @@ describe("BoosterSummary", () => {
 
   it("annonce une carte spéciale nouvelle, même parmi des doublons", () => {
     renderSummary({ id: "equipe-de-france", isNew: true });
-    expect(screen.queryByText(/Que des doublons/)).not.toBeInTheDocument();
-    expect(screen.getByText(/Une carte spéciale/)).toBeInTheDocument();
+    expect(screen.queryByText(/font un booster/)).not.toBeInTheDocument();
+    expect(screen.getByText(/une carte spéciale/)).toBeInTheDocument();
     expect(
       screen.getByRole("article", { name: "Équipe de France, carte spéciale" }),
     ).toBeInTheDocument();
@@ -47,8 +47,17 @@ describe("BoosterSummary", () => {
       { ...duplicate, isNewClub: true, isNewCard: true },
     ] as never);
     expect(
-      screen.getByText(/1 nouveau club .* Et une carte spéciale/),
+      screen.getByRole("heading", { name: "1 nouveau club" }),
     ).toBeInTheDocument();
+    expect(screen.getByText(/Et une carte spéciale/)).toBeInTheDocument();
+  });
+
+  it("ne parle pas de doublons quand un club possédé gagne une rareté", () => {
+    renderSummary(null, [{ ...duplicate, isNewCard: true }] as never);
+    expect(
+      screen.getByRole("heading", { name: "1 nouvelle rareté" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/doublons/)).not.toBeInTheDocument();
   });
 
   it("montre une carte spéciale déjà possédée, sans la dire nouvelle", () => {

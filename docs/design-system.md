@@ -19,6 +19,7 @@ Un match en nocturne : la nuit autour, la pelouse éclairée, la craie des ligne
 | Secondaire | `turf`, `turf-deep` (boutons, ronds)            | `#2b5849`, `#153429`            |
 | Le Tour    | `field-dark` → `field-blazing`, `soil`, `stand` | pelouse qui s'éclaire           |
 | Coquille   | `scene`, `tabs`, `hud`                          | `#082019`, `#061a13`…           |
+| Stade      | `stadium-*`, `lawn`, `lawn-deep`, `floodlight`  | tribune, pelouse, projecteurs   |
 | Alerte     | `alert` (pastille de nombre)                    | `#d92a41`                       |
 | Raretés    | `rarity-common`, `-rare`, `-epic`, `-legendary` | gris, bleu, violet, or          |
 
@@ -55,4 +56,4 @@ Courbe `ease-out-expo`, durées courtes (200 à 700 ms). Le mouvement sert un é
 
 ## Ton
 
-Français, vouvoiement, clins d'œil au rugby dans les titres (« Coup d'envoi », « Essai transformé », « Vestiaire vide »), consignes claires dans les boutons (« Ouvrir le booster »).
+Français, vouvoiement, clins d'œil au rugby dans les titres (« Coup d'envoi », « En-avant ! », « Vestiaire vide »), consignes claires dans les boutons (« Ouvrir le booster »).

@@ -21,9 +21,12 @@ export function gameTabs(page: Page) {
 export async function claimFirstStreak(page: Page) {
   await page.getByRole("button", { name: /^Récompenses/ }).click();
   const panel = page.getByRole("dialog", { name: "Récompenses" });
-  await panel.getByRole("button", { name: /^Récupérer Jour 1/ }).click();
+  // L'annonce ne reste que 3,5 s : on la guette avant même de cliquer.
+  await Promise.all([
+    expect(panel.getByRole("alert")).toHaveText("Récupéré : +10 lingots"),
+    panel.getByRole("button", { name: /^Récupérer Jour 1/ }).click(),
+  ]);
   await expect(panel.getByText("Tout est récupéré")).toBeVisible();
-  await expect(panel.getByRole("alert")).toHaveText("Récupéré : +10 lingots");
   await panel.getByRole("button", { name: "Fermer" }).click();
 }
 

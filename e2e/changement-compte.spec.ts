@@ -22,7 +22,7 @@ test("un second compte sur le même navigateur ne voit rien du premier", async (
   await page.getByRole("button", { name: "Ouvrir le booster" }).click();
   await page.getByRole("button", { name: "Tout révéler" }).click();
   await expect(
-    page.getByRole("heading", { name: "Essai transformé" }),
+    page.getByRole("dialog", { name: "Résumé du booster" }),
   ).toBeVisible();
 
   // Déconnexion depuis le compte.

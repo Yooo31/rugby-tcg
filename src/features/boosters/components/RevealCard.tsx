@@ -26,16 +26,18 @@ const PILE_OFFSET = { x: 1.64, y: 1.05 };
 
 const TREMBLE = [0, -1.2, 1.4, -1.8, 2, -2.2, 2.2, 0];
 
-function flipTiming(pull: BestPull) {
+/** `lead` : la carte suivante se retourne en avançant, pas sous celle qui part. */
+function flipTiming(pull: BestPull, isFirst: boolean) {
+  const lead = isFirst ? 0 : STEP_DELAY;
   return PULL_EFFECTS[pull].isCharged
-    ? { charge: CHARGE, flip: CHARGED_FLIP }
-    : { charge: 0, flip: FLIP };
+    ? { lead, charge: CHARGE, flip: CHARGED_FLIP }
+    : { lead, charge: 0, flip: FLIP };
 }
 
 /** Moment où la face apparaît, en millisecondes : celui des éclats. */
-export function faceShownAt(pull: BestPull): number {
-  const { charge, flip } = flipTiming(pull);
-  return (charge + flip * 0.45) * 1000;
+export function faceShownAt(pull: BestPull, isFirst: boolean): number {
+  const { lead, charge, flip } = flipTiming(pull, isFirst);
+  return (lead + charge + flip * 0.45) * 1000;
 }
 
 interface RevealCardProps {
@@ -47,6 +49,8 @@ interface RevealCardProps {
    * devant la suivante, même quand celle-ci prend la première place.
    */
   readonly order: number;
+  /** Première de la pile : déjà en place quand on la retourne. */
+  readonly isFirst: boolean;
   readonly isTurned: boolean;
   readonly onTurned: () => void;
 }
@@ -55,11 +59,12 @@ export function RevealCard({
   revealed,
   depth,
   order,
+  isFirst,
   isTurned,
   onTurned,
 }: RevealCardProps) {
   const { isCharged } = PULL_EFFECTS[revealed.pull];
-  const { charge, flip } = flipTiming(revealed.pull);
+  const { lead, charge, flip } = flipTiming(revealed.pull, isFirst);
 
   return (
     <motion.div
@@ -87,12 +92,12 @@ export function RevealCard({
             ? { rotate: TREMBLE, scale: [1, 1.04, 1.04, 1] }
             : { rotate: 0, scale: 1 }
         }
-        transition={{ duration: CHARGE }}
+        transition={{ duration: CHARGE, delay: lead }}
       >
         <FlipCard
           face={depth === 0 ? <CardFace revealed={revealed} /> : null}
           isTurned={isTurned}
-          delay={charge}
+          delay={lead + charge}
           duration={flip}
           bump={1.14}
           onTurned={onTurned}

@@ -9,14 +9,16 @@ const cards = [
   { clubId: "pau", rarity: "rare", isNewClub: true, isNewCard: true },
 ] as const;
 
-/** Retourne la carte du dessus et attend sa face. */
-async function turnCard(
-  user: ReturnType<typeof userEvent.setup>,
-  next: "Carte suivante" | "Voir le résumé",
-) {
-  await user.click(screen.getByRole("button", { name: "Retourner la carte" }));
-  return screen.findByRole("button", { name: next }, { timeout: 4000 });
+type User = ReturnType<typeof userEvent.setup>;
+
+/** Touche le bouton principal : la carte (la première, puis chaque suivante) se retourne. */
+async function touch(user: User, label = "Carte suivante") {
+  await user.click(screen.getByRole("button", { name: label }));
 }
+
+/** La carte montre sa face : sa légende (rareté, nouveauté) est arrivée. */
+const seeCaption = (text: string | RegExp) =>
+  screen.findByText(text, { selector: "p" }, { timeout: 4000 });
 
 describe("BoosterReveal", () => {
   it("révèle la carte spéciale en dernier, après les clubs", async () => {
@@ -35,22 +37,22 @@ describe("BoosterReveal", () => {
     ).toBeInTheDocument();
     // De dos, rien ne trahit la carte.
     expect(screen.queryByRole("article")).not.toBeInTheDocument();
-    const next = await turnCard(user, "Carte suivante");
+    await touch(user, "Retourner la carte");
+    await seeCaption("Rare");
     expect(
       screen.getByRole("article", { name: /Section Paloise.*carte rare/ }),
     ).toBeInTheDocument();
 
-    await user.click(next);
-    const summary = await turnCard(user, "Voir le résumé");
+    await touch(user);
     expect(
       await screen.findByRole("article", {
         name: "Équipe de France, carte spéciale",
       }),
     ).toBeInTheDocument();
-    expect(screen.getByText("Carte spéciale !")).toBeInTheDocument();
+    await seeCaption("Carte spéciale !");
     expect(screen.getByText(/cent mille/)).toBeInTheDocument();
 
-    await user.click(summary);
+    await touch(user, "Voir le résumé");
     expect(onDone).toHaveBeenCalled();
   });
 
@@ -64,11 +66,10 @@ describe("BoosterReveal", () => {
         onDone={vi.fn()}
       />,
     );
-    await user.click(await turnCard(user, "Carte suivante"));
-    await turnCard(user, "Voir le résumé");
-    expect(
-      await screen.findByText(/un exemplaire de plus/),
-    ).toBeInTheDocument();
+    await touch(user, "Retourner la carte");
+    await seeCaption("Rare");
+    await touch(user);
+    await seeCaption(/un exemplaire de plus/);
   });
 
   it("garde devant la carte qui s'envole quand la suivante avance", async () => {
@@ -86,7 +87,9 @@ describe("BoosterReveal", () => {
       );
     const [leaving, next] = orders();
     expect(leaving).toBeGreaterThan(next);
-    await user.click(await turnCard(user, "Carte suivante"));
+    await touch(user, "Retourner la carte");
+    await seeCaption("Rare");
+    await touch(user);
     // La première est encore à l'écran, en train de partir.
     expect(orders()).toEqual([leaving, next]);
   });
@@ -101,7 +104,28 @@ describe("BoosterReveal", () => {
       screen.getByRole("button", { name: "Retourner la carte" }),
     );
     expect(onDone).not.toHaveBeenCalled();
-    await screen.findByRole("button", { name: "Voir le résumé" });
+    await seeCaption("Rare");
+  });
+
+  it("retourne chaque carte suivante d'une seule touche, sans en manquer une", async () => {
+    const user = userEvent.setup();
+    const onDone = vi.fn();
+    render(
+      <BoosterReveal
+        cards={[cards[0], { ...cards[0], rarity: "epic" }]}
+        clubsById={clubsById}
+        onDone={onDone}
+      />,
+    );
+    await touch(user, "Retourner la carte");
+    await seeCaption("Rare");
+    // Un double toucher : une seule carte avance, et elle se retourne seule.
+    await user.dblClick(screen.getByRole("button", { name: "Carte suivante" }));
+    expect(
+      screen.getByRole("list", { name: "Carte 2 sur 2" }),
+    ).toBeInTheDocument();
+    await seeCaption("Épique");
+    expect(onDone).not.toHaveBeenCalled();
   });
 
   it("finit de retourner la carte avant de tout révéler", async () => {
@@ -132,6 +156,7 @@ describe("BoosterReveal", () => {
     expect(
       screen.getByRole("list", { name: "Carte 1 sur 1" }),
     ).toBeInTheDocument();
-    await turnCard(user, "Voir le résumé");
+    await touch(user, "Retourner la carte");
+    await seeCaption("Rare");
   });
 });
