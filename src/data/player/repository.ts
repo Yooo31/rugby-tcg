@@ -29,6 +29,7 @@ import {
   missionProgress,
   ownedClubIds,
   recordOpening,
+  recycleDuplicates,
   rollSpecialCard,
   RewardNotClaimableError,
   SEASON_XP_PER_BOOSTER,
@@ -54,6 +55,7 @@ import {
   type Giveaway,
   type IngotPackId,
   type MissionLog,
+  type OwnedCard,
   type PlayerSnapshot,
   type Promotion,
   type Season,
@@ -236,6 +238,9 @@ export function createPlayerRepository({
 }: PlayerRepositoryDependencies): PlayerRepository {
   const clubsById = new Map(clubs.map((club) => [club.id, club]));
 
+  /** Une carte d'une division masquée reste en base, mais hors du jeu. */
+  const isInGame = (card: OwnedCard) => clubsById.has(card.clubId);
+
   /** Taille de la réserve gratuite : plus grande pour un VIP. */
   const reserveSize = (record: PlayerRecord, at: Date) =>
     isVipAt(record, at)
@@ -263,8 +268,7 @@ export function createPlayerRepository({
     }: ActionContext,
   ): PlayerSnapshot => ({
     username: record.username,
-    // Une carte d'une division masquée reste en base, mais hors du jeu.
-    collection: record.collection.filter((card) => clubsById.has(card.clubId)),
+    collection: record.collection.filter(isInGame),
     specialCards: record.specialCards,
     ingots: record.wallet.ingots,
     boosters: boosterStock(
@@ -434,6 +438,24 @@ export function createPlayerRepository({
         ...record,
         wallet: buyBoosters(record.wallet, offerId),
       })),
+
+    recycleDuplicates: () =>
+      update((record) => {
+        // Seulement les cartes montrées au joueur : le nombre qu'il voit est
+        // celui qu'il peut échanger.
+        const recycled = recycleDuplicates(
+          record.collection.filter(isInGame),
+          record.wallet,
+        );
+        return {
+          ...record,
+          wallet: recycled.wallet,
+          collection: [
+            ...recycled.collection,
+            ...record.collection.filter((card) => !isInGame(card)),
+          ],
+        };
+      }),
 
     claimMission: (missionId) =>
       update((record, { at, season: currentSeason }) => {

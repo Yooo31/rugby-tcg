@@ -6,6 +6,7 @@ export * from "./card";
 export * from "./club";
 export * from "./crest";
 export * from "./collection";
+export * from "./recycling";
 export * from "./special-card";
 export * from "./season";
 export * from "./vip";

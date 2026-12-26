@@ -69,7 +69,7 @@ export function totalCards(collection: Collection): number {
   return collection.reduce((total, owned) => total + owned.count, 0);
 }
 
-/** Exemplaires en trop (au-delà du premier), futurs candidats à l'échange. */
+/** Exemplaires en trop (au-delà du premier de chaque carte), à recycler. */
 export function duplicateCount(collection: Collection): number {
   return totalCards(collection) - collection.length;
 }
