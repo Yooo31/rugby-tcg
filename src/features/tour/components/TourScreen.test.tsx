@@ -8,9 +8,15 @@ import {
 import userEvent from "@testing-library/user-event";
 import { createInMemoryRepositories } from "@/data";
 import { clubRegion, regionName, type Club } from "@/domain";
+import { BoosterOpeningProvider } from "@/features/boosters";
 import { GameProvider } from "@/features/game";
 import { createSeededRng } from "@/lib/rng";
 import { TourScreen } from "./TourScreen";
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/tour",
+  useRouter: () => ({ push: vi.fn() }),
+}));
 
 /** Monte Le Tour ; le joueur possède les clubs d'un booster si `boosters` vaut 1. */
 async function renderTour({ boosters = 0 } = {}) {
@@ -24,7 +30,9 @@ async function renderTour({ boosters = 0 } = {}) {
   const clubs = await repositories.clubs.list();
   render(
     <GameProvider repositories={repositories}>
-      <TourScreen />
+      <BoosterOpeningProvider>
+        <TourScreen />
+      </BoosterOpeningProvider>
     </GameProvider>,
   );
   await screen.findByRole("group", { name: "Carte de France" });

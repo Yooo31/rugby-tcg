@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   type CSSProperties,
@@ -43,6 +44,8 @@ interface FranceMapProps {
   readonly onDepartment: (code: DepartmentCode) => void;
   /** Toucher hors de la région cadrée. */
   readonly onLeave: () => void;
+  /** Les contours sont chargés : la carte est à l'écran. */
+  readonly onShown: () => void;
 }
 
 /** La carte de France : une région touchée se cadre, puis ses départements répondent. */
@@ -54,7 +57,10 @@ export function FranceMap({
   onRegion,
   onDepartment,
   onLeave,
+  onShown,
 }: FranceMapProps) {
+  const show = useEffectEvent(onShown);
+  useEffect(() => show(), []);
   const { frameRef, mapRef } = useZoom(region, cover);
   const [focused, setFocused] = useState<RegionId | null>(null);
   const focusedShape = REGION_SHAPES.find(({ id }) => id === focused);
