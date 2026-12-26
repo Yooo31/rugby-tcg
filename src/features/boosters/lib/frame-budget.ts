@@ -3,7 +3,7 @@ const SAMPLE_SIZE = 8;
 /** Au-delà, le sachet saccade et l'écran répond mal au doigt. */
 const SLOW_FRAME_MS = 80;
 
-export interface FrameBudget {
+interface FrameBudget {
   /** À appeler à chaque image, avec son heure ; définitif une fois vrai. */
   readonly isTooSlow: (time: number) => boolean;
 }
