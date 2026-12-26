@@ -48,6 +48,29 @@ Conséquences :
 - **Récompenses d'album** : 5 lingots par club (20 au moins), plus 1 booster
   dès 10 clubs. Elles restent un objectif de moyen terme.
 
+### Recyclage des doublons
+
+20 doublons s'échangent contre 1 booster bonus (#152). Effet attendu, estimé
+pour le joueur régulier ci-dessus (40 boosters par semaine, 371 clubs, quatre
+raretés, chaque échange fait dès que possible) :
+
+| Moment    | Boosters recyclés par semaine |
+| --------- | ----------------------------- |
+| Semaine 1 | ~1                            |
+| Semaine 4 | ~8                            |
+| Semaine 8 | ~11                           |
+| Ensuite   | ~12 à 13                      |
+
+- **L'effet est borné** : un booster donne au plus 5 doublons, soit un quart de
+  booster. Au mieux, le recyclage ajoute donc un tiers de boosters, jamais une
+  boucle sans fin.
+- **Il aide surtout les collections avancées**, là où les nouveautés se font
+  rares. Il pèse alors autant que les lingots gagnés convertis (~11 par
+  semaine).
+- **À suivre une fois en ligne** : les boosters ouverts par joueur gratuit et
+  par semaine, et les ventes de lingots. Si elles baissent, le réglage est
+  `DUPLICATES_PER_BOOSTER`.
+
 À ne pas toucher en V1 : ces rythmes. On mesure d'abord la rétention réelle
 (tableau de bord de l'admin) avant de rééquilibrer.
 

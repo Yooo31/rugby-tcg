@@ -35,6 +35,8 @@ interface GameActions {
   /** Cartes tirées (et carte spéciale éventuelle) ; l'état suit tout seul. */
   readonly openBooster: () => Promise<OpenedBooster>;
   readonly buyBoosters: (offerId: BoosterOfferId) => Promise<void>;
+  /** Recycle 20 doublons contre un booster bonus. */
+  readonly recycleDuplicates: () => Promise<void>;
   readonly claimMission: (missionId: string) => Promise<void>;
   readonly claimAlbumReward: (albumId: string) => Promise<void>;
   readonly claimGiveaway: (giveawayId: string) => Promise<void>;
@@ -152,6 +154,7 @@ export function GameProvider({
       openVipBooster: () => reveal(store.openVipBooster()),
       openLocalBooster: (area) => reveal(store.openLocalBooster(area)),
       buyBoosters: (offerId) => publish(store.buyBoosters(offerId)),
+      recycleDuplicates: () => publish(store.recycleDuplicates()),
       claimMission: (missionId) => publish(store.claimMission(missionId)),
       claimAlbumReward: (albumId) => publish(store.claimAlbumReward(albumId)),
       claimGiveaway: (giveawayId) => publish(store.claimGiveaway(giveawayId)),

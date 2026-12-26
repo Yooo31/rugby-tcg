@@ -17,6 +17,7 @@ import {
   type CollectionFilters as Filters,
 } from "../lib/filterCollection";
 import { CollectionFilters } from "./CollectionFilters";
+import { RecycleDuplicates } from "./RecycleDuplicates";
 
 export function CollectionScreen() {
   return <GameGate>{(game) => <Collection game={game} />}</GameGate>;
@@ -69,6 +70,13 @@ function Collection({ game }: { readonly game: ReadyGame }) {
           </div>
         ))}
       </dl>
+
+      <section aria-labelledby="recyclage" className="panel p-4 sm:p-5">
+        <h2 id="recyclage" className="eyebrow mb-2">
+          Recycler vos doublons
+        </h2>
+        <RecycleDuplicates game={game} />
+      </section>
 
       {game.specialCards.length > 0 ? (
         <section

@@ -4,7 +4,12 @@ import { X } from "lucide-react";
 import { motion } from "motion/react";
 import { useRef, useState, type ReactNode } from "react";
 import { ButtonLink } from "@/components/ui/button";
-import type { Club, PulledCard, PulledSpecialCard } from "@/domain";
+import {
+  DUPLICATES_PER_BOOSTER,
+  type Club,
+  type PulledCard,
+  type PulledSpecialCard,
+} from "@/domain";
 import { cn } from "@/lib/utils";
 import { dealDuration, useDealFrom } from "../hooks/useDealFrom";
 import { PULL_EFFECTS } from "../lib/best-pull";
@@ -62,7 +67,10 @@ function summaryMessage(
     return clubs
       ? `${clubs} Et une carte spéciale, une chance sur cent mille !`
       : "Une carte spéciale, une chance sur cent mille !";
-  return clubs ?? "Que des doublons cette fois : ils serviront bientôt.";
+  return (
+    clubs ??
+    `Que des doublons cette fois : ${DUPLICATES_PER_BOOSTER} doublons font un booster.`
+  );
 }
 
 /** Toutes les cartes du booster d'un coup d'œil, dans `BoosterOverlay`. */
