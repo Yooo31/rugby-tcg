@@ -4,6 +4,8 @@ import { E2E_BASE_URL, E2E_PORT, e2eEnv } from "./scripts/e2e/env.mjs";
 /** Recette visuelle (#99) : hors de la CI, lancée par `pnpm recette`. */
 const RECETTE = Boolean(process.env["RECETTE"]);
 const RECETTE_DIR = "recette/**/*.spec.ts";
+/** Suite du serveur simulé (#123), lancée par `pnpm e2e:simule`. */
+const SIMULATED_DIR = "simule/**";
 
 /** Téléphones et bureau de la recette ; l'iPhone passe par Chromium (WebKit non installé). */
 const RECETTE_PROJECTS = [
@@ -23,7 +25,8 @@ const RECETTE_PROJECTS = [
 export default defineConfig({
   testDir: "./e2e",
   // Serveur simulé : sa propre configuration (playwright.simule.config.ts).
-  testIgnore: "simule/**",
+  // Un `testIgnore` de projet remplace celui-ci : chaque projet le reprend.
+  testIgnore: SIMULATED_DIR,
   fullyParallel: true,
   forbidOnly: Boolean(process.env["CI"]),
   // La 3D sans carte graphique occupe tout le processeur de la CI : les délais
@@ -48,7 +51,10 @@ export default defineConfig({
     : [
         { name: "mobile", use: { ...devices["Pixel 7"] } },
         { name: "bureau", use: { ...devices["Desktop Chrome"] } },
-      ].map((project) => ({ ...project, testIgnore: RECETTE_DIR })),
+      ].map((project) => ({
+        ...project,
+        testIgnore: [RECETTE_DIR, SIMULATED_DIR],
+      })),
   webServer: {
     command: `pnpm build && pnpm exec next start --port ${E2E_PORT}`,
     url: `${E2E_BASE_URL}/connexion`,
