@@ -1,0 +1,56 @@
+---
+/** La France du jeu : une forme par région, posée sur sa tranche de terre. `data-region` permet de l'allumer. */
+import { DEPARTMENT_OUTLINES } from "@/features/tour/data/outlines";
+import { FRANCE_OUTLINE, REGION_SHAPES } from "@/features/tour/lib/geography";
+import { departmentName, regionName } from "@/domain";
+import { slug } from "../lib/catalogue";
+
+interface Props {
+  /** Régions allumées au départ, par leur adresse. */
+  allumees?: readonly string[];
+  /** Départements marqués un à un : utile quand on en montre un seul. */
+  departements?: boolean;
+}
+const { allumees = [], departements = false } = Astro.props;
+---
+
+<svg class="france" viewBox="-9 -10 638 630" aria-hidden="true">
+  <path class="terre" d={FRANCE_OUTLINE} transform="translate(0 13)" />
+  {
+    REGION_SHAPES.map(({ id, departments, outline }) => {
+      const region = slug(regionName(id));
+      return (
+        <g class:list={["region", { la: allumees.includes(region) }]} data-region={region}>
+          {departements ? departments.map((code) => <path d={DEPARTMENT_OUTLINES[code]} data-departement={departmentName(code)} />) : <path d={outline} />}
+        </g>
+      );
+    })
+  }
+</svg>
+
+<style is:global>
+  .france {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    stroke-linejoin: round;
+  }
+  .france .terre {
+    fill: #6b4a2c;
+    stroke: #6b4a2c;
+    stroke-width: 2;
+  }
+  .france .region path {
+    fill: #28524a;
+    stroke: #9cc7b4;
+    stroke-width: 0.9;
+    transition: fill 0.6s;
+  }
+  .france .region.la path {
+    fill: #45b563;
+    stroke: #eef4f0;
+  }
+  .france .region path.ici {
+    fill: var(--or);
+  }
+</style>

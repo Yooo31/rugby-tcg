@@ -7,7 +7,7 @@ const EXEMPLES = ["stade-rochelais", "blagnac-scr", "as-tournefeuille"].flatMap(
 const donnees = [{ "@type": "VideoGame", name: "Quiz des blasons de rugby", url: "https://rugby-tcg.fr/jouer/quiz-blasons-rugby/", description: "Dix blasons de clubs de rugby français à reconnaître, sur trois niveaux.", genre: "Quiz", gamePlatform: "Navigateur web", inLanguage: "fr", isAccessibleForFree: true }];
 ---
 
-<Page titre="Quiz rugby : reconnaissez les clubs à leur blason" description="Dix blasons de clubs de rugby français sans leur nom, quatre réponses. Trois niveaux, du Top 14 à la Fédérale 3. Gratuit et sans compte." fil={[{ nom: "Jouer", adresse: "/jouer/" }, { nom: "Quiz des blasons", adresse: "/jouer/quiz-blasons-rugby/" }]} donnees={donnees}>
+<Page titre="Quiz rugby : reconnaissez les clubs à leur blason" description="Dix blasons de clubs de rugby français sans leur nom, quatre réponses. Trois niveaux, du Top 14 à la Fédérale 3. Gratuit et sans compte." fil={[{ nom: "Mini-jeux", adresse: "/jouer/" }, { nom: "Quiz des blasons", adresse: "/jouer/quiz-blasons-rugby/" }]} donnees={donnees}>
   <div class="cadre etroit" id="quiz">
     <h1 id="titre">À qui est ce blason ?</h1>
     <noscript><p>Ce quiz demande JavaScript. Sans lui, vous pouvez parcourir <a href="/clubs/">la carte des clubs</a>.</p></noscript>
@@ -64,6 +64,7 @@ const donnees = [{ "@type": "VideoGame", name: "Quiz des blasons de rugby", url:
     fin.hidden = true;
     partie.hidden = false;
     quiz.classList.add("en-jeu");
+    trouver("titre").classList.remove("invisible");
     poser();
   }
 
@@ -115,6 +116,7 @@ const donnees = [{ "@type": "VideoGame", name: "Quiz des blasons de rugby", url:
   function terminer() {
     partie.hidden = true;
     fin.hidden = false;
+    trouver("titre").classList.add("invisible");
     quiz.scrollIntoView({ block: "start" });
     const titre = document.createElement("h2");
     titre.textContent = `${points} sur ${QUESTIONS}`;
@@ -136,7 +138,7 @@ const donnees = [{ "@type": "VideoGame", name: "Quiz des blasons de rugby", url:
     const suite = document.createElement("a");
     suite.href = "/jouer/club-du-jour/";
     suite.textContent = "Essayer le club du jour";
-    fin.replaceChildren(titre, mot, action("Partager mon score", "bouton", async () => (retour.textContent = await partager(texte))), action("Rejouer", "bouton clair", () => { fin.hidden = true; depart.hidden = false; quiz.classList.remove("en-jeu"); }), retour, suite);
+    fin.replaceChildren(titre, mot, action("Partager mon score", "bouton", async () => (retour.textContent = await partager(texte))), action("Rejouer", "bouton clair", () => { fin.hidden = true; depart.hidden = false; quiz.classList.remove("en-jeu"); trouver("titre").classList.remove("invisible"); }), retour, suite);
     titre.tabIndex = -1;
     titre.focus({ preventScroll: true });
   }
@@ -167,9 +169,11 @@ const donnees = [{ "@type": "VideoGame", name: "Quiz des blasons de rugby", url:
     display: grid;
     min-height: 3.5rem;
     padding: 0.625rem 1.125rem;
-    border: 2px solid var(--encre);
+    border: 0;
     border-radius: var(--rayon);
-    background: #fff;
+    background: var(--papier);
+    color: var(--encre);
+    box-shadow: inset 0 -3px 0 var(--papier-trait);
     text-align: left;
     align-content: center;
     cursor: pointer;
@@ -183,18 +187,18 @@ const donnees = [{ "@type": "VideoGame", name: "Quiz des blasons de rugby", url:
     height: auto;
   }
   .niveaux strong {
-    font: 1.1875rem/1.3 var(--titre);
+    font: 700 1.5rem/1.1 var(--titre);
   }
   .niveaux span {
-    color: var(--gris);
+    color: var(--encre-douce);
   }
   .niveaux button:hover,
   #reponses button:not(:disabled):hover {
-    background: var(--voile);
+    background: #fffdf4;
   }
   /* Question, réponses et « Suivant » tiennent sur un petit téléphone. */
   .en-jeu h1 {
-    font-size: 1.25rem;
+    font-size: 1.6rem;
   }
   #quiz.en-jeu {
     gap: 0.5rem;
@@ -208,29 +212,28 @@ const donnees = [{ "@type": "VideoGame", name: "Quiz des blasons de rugby", url:
   }
   #reponses button {
     padding: 0.5rem 0.75rem;
-    line-height: 1.2;
-    font-weight: 600;
+    font: 700 1.25rem/1.1 var(--titre);
   }
   #reponses button:disabled {
-    border-color: var(--trait);
-    color: var(--gris);
+    background: #1d3a30;
+    color: var(--doux);
+    box-shadow: none;
     cursor: default;
   }
   #reponses .oui:disabled {
-    border-color: var(--oui);
-    background: var(--oui);
-    color: #fff;
+    background: var(--vert);
+    color: var(--nuit);
   }
   #reponses .faux:disabled {
-    border-color: #b3121d;
-    color: #b3121d;
+    background: #5a1820;
+    color: #ffd9d9;
     text-decoration: line-through;
   }
   #blason {
     justify-self: center;
     width: 7rem;
     height: auto;
-    filter: drop-shadow(0 0 1px #14181a);
+    filter: drop-shadow(0 0.75rem 1rem #000a);
   }
   #verdict {
     min-height: 1.5em;
@@ -257,5 +260,8 @@ const donnees = [{ "@type": "VideoGame", name: "Quiz des blasons de rugby", url:
     display: grid;
     gap: 0.75rem;
     margin-top: 3rem;
+  }
+  .en-jeu + .regles {
+    display: none;
   }
 </style>

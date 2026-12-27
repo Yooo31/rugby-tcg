@@ -150,15 +150,6 @@ export const DIVISIONS_DU_SITE = PLAYABLE_DIVISIONS.map(({ label, tier }) => ({
 export const compter = (n: number, nom = "club") =>
   `${n} ${nom}${n > 1 ? "s" : ""}`;
 
-/** Ce que ces clubs ont en commun, par division : « 2 en Top 14, 1 en Pro D2 et 14 en Fédérale 3 ». */
-export function parDivision(clubs: readonly ClubDuSite[]): string {
-  const parts = DIVISIONS_DU_SITE.flatMap(({ rang, nom }) => {
-    const n = clubs.filter((c) => c.rang === rang).length;
-    return n > 0 ? [`${n} en ${nom}`] : [];
-  });
-  return new Intl.ListFormat("fr", { type: "conjunction" }).format(parts);
-}
-
 const LONGUEUR_DESCRIPTION = 155;
 
 /**

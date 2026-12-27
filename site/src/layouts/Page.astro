@@ -17,7 +17,7 @@ const {
   description,
   fil = [],
   donnees = [],
-  image = "/partage.png",
+  image = "/partage.jpg",
 } = Astro.props;
 const canonique = new URL(Astro.url.pathname, Astro.site).href;
 const absolue = (adresse: string) => new URL(adresse, Astro.site).href;
@@ -48,9 +48,9 @@ const ouvert = LANCEMENT.etat === "ouvert";
     <meta name="description" content={description} />
     <link rel="canonical" href={canonique} />
     {DEMO && <meta name="robots" content="noindex" />}
-    <link rel="preload" href="/fonts/archivo-titre.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/barlow-800.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#05090d" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:site_name" content="Rugby TCG" />
@@ -65,12 +65,15 @@ const ouvert = LANCEMENT.etat === "ouvert";
   </head>
   <body>
     <a class="saut" href="#contenu">Aller au contenu</a>
-    <header class="cadre tete">
-      <a class="marque" href="/">Rugby TCG</a>
+    <header class="tete">
+      <a class="marque" href="/">
+        <svg viewBox="0 0 32 24" width="34" height="25" aria-hidden="true"><g transform="rotate(-28 16 12)"><ellipse cx="16" cy="12" rx="14" ry="8.6" fill="#f2c14e" /><path d="M8.5 12h15M11.5 9.4v5.2M14.5 9.4v5.2M17.5 9.4v5.2M20.5 9.4v5.2" stroke="#05090d" stroke-width="1.7" stroke-linecap="round" fill="none" /></g></svg>
+        <span>Rugby TCG<small>Cartes à collectionner</small></span>
+      </a>
       <nav aria-label="Principale">
-        <a href="/jouer/">Jouer</a>
+        <a href="/jouer/">Mini-jeux</a>
         <a href="/clubs/">Clubs</a>
-        {ouvert ? <a class="sortie" href={ADRESSE_DU_JEU}>Ouvrir le jeu</a> : <a class="sortie" href="/#sortie">La sortie</a>}
+        {ouvert && <a href={ADRESSE_DU_JEU}>Jouer</a>}
       </nav>
     </header>
     <main id="contenu">
@@ -83,19 +86,14 @@ const ouvert = LANCEMENT.etat === "ouvert";
     </main>
     <footer class="cadre pied">
       <nav aria-label="Pied de page">
-        <a href="/jouer/club-du-jour/">Club du jour</a>
-        <a href="/jouer/quiz-blasons-rugby/">Quiz des blasons</a>
-        <a href="/clubs/">Clubs de rugby</a>
+        <a href="/questions/">Questions</a>
         <a href="/espace-clubs/">Vous dirigez un club ?</a>
         <a href="/partenaires/">Partenaires</a>
         <a href={`${ADRESSE_DU_JEU}/mentions-legales`}>Mentions légales</a>
         <a href={`${ADRESSE_DU_JEU}/confidentialite`}>Confidentialité</a>
       </nav>
       <p class="discret">
-        Rugby TCG est un jeu indépendant, sans lien avec la FFR, la LNR ni les clubs cités. Les blasons sont dessinés pour le jeu : ce ne sont pas les logos officiels.
-      </p>
-      <p class="discret">
-        Clubs : Wikipédia (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>) et Wikidata. Carte : Victor Cazanave, svg-maps (<a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>), modifiée.
+        Jeu indépendant, sans lien avec la FFR, la LNR ni les clubs cités. Les blasons sont dessinés pour le jeu : ce ne sont pas les logos officiels. Clubs : Wikipédia (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>) et Wikidata. Carte : Victor Cazanave, svg-maps (<a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>), modifiée.
       </p>
     </footer>
   </body>
@@ -111,22 +109,37 @@ const ouvert = LANCEMENT.etat === "ouvert";
     top: 1rem;
     z-index: 9;
     padding: 0.75rem 1rem;
-    background: #fff;
+    background: var(--craie);
+    color: var(--nuit);
   }
   .tete {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 4rem;
+    gap: 1rem;
+    height: 4rem;
+    padding-inline: var(--marge);
+    background: var(--nuit);
   }
   .marque {
-    font: 1.1875rem/1 var(--titre);
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    font: 800 1.4rem/0.95 var(--titre);
     text-decoration: none;
-    padding-block: 0.875rem;
+    text-transform: uppercase;
+  }
+  .marque small {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--or-clair);
+    font: 700 0.95rem/1 var(--titre);
+    text-transform: none;
   }
   .tete nav {
     display: flex;
-    gap: clamp(0.875rem, 4vw, 2rem);
+    gap: clamp(0.875rem, 4vw, 2.25rem);
   }
   .tete nav a,
   .fil a,
@@ -134,8 +147,10 @@ const ouvert = LANCEMENT.etat === "ouvert";
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
-    font-weight: 600;
     text-decoration: none;
+  }
+  .tete nav a {
+    font: 700 1.2rem/1 var(--titre);
   }
   nav a:hover {
     text-decoration: underline;
@@ -143,9 +158,8 @@ const ouvert = LANCEMENT.etat === "ouvert";
   .fil {
     display: flex;
     gap: 0.75em;
-  }
-  .fil a {
-    color: var(--gris);
+    padding-top: 0.5rem;
+    color: var(--doux);
     font-size: 0.9375rem;
   }
   .fil a::before {
@@ -158,10 +172,10 @@ const ouvert = LANCEMENT.etat === "ouvert";
   }
   .pied {
     display: grid;
-    gap: 0.75rem;
+    gap: 0.5rem;
     margin-top: 4.5rem;
-    padding-block: 1.5rem 2.5rem;
-    border-top: 2px solid var(--encre);
+    padding-block: 1.25rem 2.5rem;
+    border-top: 1px solid var(--trait);
   }
   .pied nav {
     display: flex;
@@ -171,5 +185,17 @@ const ouvert = LANCEMENT.etat === "ouvert";
   .pied .discret {
     max-width: 80ch;
     font-size: 0.875rem;
+  }
+  @media (width >= 64rem) {
+    .tete {
+      height: 5rem;
+      padding-inline: max(var(--marge), calc((100vw - 78rem) / 2));
+    }
+    .marque {
+      font-size: 1.7rem;
+    }
+    .marque small {
+      font-size: 1.05rem;
+    }
   }
 </style>

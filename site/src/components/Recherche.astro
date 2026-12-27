@@ -2,15 +2,17 @@
 /** Recherche d'un club. Le résultat mène à sa ligne dans la page de sa région. */
 interface Props {
   id?: string;
+  /** Choisir un club le montre sur la page au lieu de la quitter : évènement `club`, `null` quand rien ne correspond. */
+  "sur-place"?: boolean;
 }
-const { id = "recherche" } = Astro.props;
+const { id = "recherche", "sur-place": surPlace = false } = Astro.props;
 ---
 
-<club-recherche class="recherche">
+<club-recherche class="recherche" data-sur-place={surPlace ? "" : undefined}>
   <label for={id}>Club, ville ou département</label>
   <input class="champ" id={id} type="search" autocomplete="off" spellcheck="false" placeholder="Tournefeuille" aria-describedby={`${id}-info`} />
-  <p class="discret" id={`${id}-info`} role="status"></p>
   <ul></ul>
+  <p class="discret" id={`${id}-info`} role="status"></p>
   <noscript><p class="discret">La recherche demande JavaScript. Les clubs sont aussi classés <a href="/clubs/">par région</a>.</p></noscript>
 </club-recherche>
 
@@ -37,28 +39,66 @@ const { id = "recherche" } = Astro.props;
           return;
         }
         const trouves = chercher(clubs, saisie, LIMITE);
-        liste.replaceChildren(...trouves.map(ligne));
+        liste.replaceChildren(...trouves.map((club) => this.ligne(club)));
+        if (saisie.trim() && trouves.length === 0) this.annoncer(null);
         info.textContent =
           saisie.trim() && trouves.length === 0
             ? `Aucun club pour « ${saisie.trim()} ». Essayez sa ville. Les clubs en division régionale n’y sont pas encore.`
             : "";
       });
+      champ.addEventListener("keydown", (evenement) => {
+        if (evenement.key !== "Enter") return;
+        evenement.preventDefault();
+        liste.querySelector("a")?.click();
+      });
+      // Les flèches parcourent le champ et les réponses.
+      this.addEventListener("keydown", (evenement) => {
+        if (evenement.key === "Escape") liste.replaceChildren();
+        const pas = { ArrowDown: 1, ArrowUp: -1 }[evenement.key];
+        if (!pas) return;
+        const arrets: HTMLElement[] = [champ, ...liste.querySelectorAll("a")];
+        const suivant = arrets[arrets.indexOf(document.activeElement as HTMLElement) + pas];
+        if (!suivant) return;
+        evenement.preventDefault();
+        suivant.focus();
+      });
+      // Safari ne dit pas où part le focus quand on touche un lien : on se fie au doigt.
+      document.addEventListener("pointerdown", ({ target }) => {
+        if (!this.contains(target as Node)) liste.replaceChildren();
+      });
+      this.addEventListener("focusout", ({ relatedTarget }) => {
+        if (relatedTarget && !this.contains(relatedTarget as Node)) liste.replaceChildren();
+      });
     }
-  }
-  function ligne(club: Club): HTMLLIElement {
-    const li = document.createElement("li");
-    const a = document.createElement("a");
-    a.href = `/clubs/region/${club.regionSlug}/#${club.id}`;
-    const img = new Image(40, 46);
-    img.src = `/blasons/${club.id}.svg`;
-    img.alt = "";
-    const nom = document.createElement("strong");
-    nom.textContent = club.nom;
-    const detail = document.createElement("span");
-    detail.textContent = `${club.ville}, ${club.division}`;
-    a.append(img, nom, detail);
-    li.append(a);
-    return li;
+
+    private annoncer(club: Club | null) {
+      this.dispatchEvent(new CustomEvent("club", { detail: club, bubbles: true }));
+    }
+
+    private ligne(club: Club): HTMLLIElement {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = `/clubs/region/${club.regionSlug}/#${club.id}`;
+      const img = new Image(40, 46);
+      img.src = `/blasons/${club.id}.svg`;
+      img.alt = "";
+      const nom = document.createElement("strong");
+      nom.textContent = club.nom;
+      const detail = document.createElement("span");
+      detail.textContent = `${club.ville}, ${club.division}`;
+      a.append(img, nom, detail);
+      if ("surPlace" in this.dataset)
+        a.addEventListener("click", (evenement) => {
+          evenement.preventDefault();
+          this.querySelector("ul")?.replaceChildren();
+          const champ = this.querySelector("input");
+          if (champ) champ.value = club.nom;
+          champ?.blur();
+          this.annoncer(club);
+        });
+      li.append(a);
+      return li;
+    }
   }
   customElements.define("club-recherche", Recherche);
 </script>
@@ -66,6 +106,8 @@ const { id = "recherche" } = Astro.props;
 <style is:global>
   .recherche {
     display: block;
+    position: relative;
+    z-index: 2;
     width: 100%;
     max-width: 34rem;
   }
@@ -75,39 +117,51 @@ const { id = "recherche" } = Astro.props;
     font-weight: 600;
   }
   .recherche ul {
-    margin: 0.5rem 0 0;
-    padding: 0;
+    position: absolute;
+    inset-inline: 0;
+    margin: 0.375rem 0 0;
+    padding: 0.35rem;
+    max-height: 21rem;
+    overflow-y: auto;
+    border-radius: var(--rayon);
+    background: var(--papier);
+    color: var(--encre);
+    color-scheme: light;
+    box-shadow: 0 24px 50px -10px #000;
     list-style: none;
   }
-  .recherche ul:not(:empty) {
-    max-height: 26rem;
-    overflow-y: auto;
+  .recherche ul:empty {
+    display: none;
   }
   .recherche li a {
     display: grid;
-    grid-template-columns: 2.5rem 1fr;
-    column-gap: 0.875rem;
+    grid-template-columns: 2.25rem 1fr;
+    column-gap: 0.75rem;
     align-items: center;
-    padding: 0.5rem 0;
-    border-bottom: 1px solid var(--trait);
+    padding: 0.45rem 0.6rem;
+    border-radius: 0.6rem;
     text-decoration: none;
+  }
+  .recherche li a:hover,
+  .recherche li a:focus-visible {
+    background: var(--papier-fonce);
   }
   .recherche li img {
     grid-row: span 2;
+    width: 2.25rem;
+    height: auto;
   }
   .recherche li strong {
     align-self: end;
-    line-height: 1.2;
+    font: 700 1.2rem/1.1 var(--titre);
   }
   .recherche li span {
     align-self: start;
-    color: var(--gris);
-    font-size: 0.9375rem;
-  }
-  .recherche li a:hover strong {
-    text-decoration: underline;
+    color: var(--encre-douce);
+    font-size: 0.9rem;
+    line-height: 1.25;
   }
   .recherche [role="status"]:not(:empty) {
-    margin-top: 0.75rem;
+    margin-top: 0.6rem;
   }
 </style>

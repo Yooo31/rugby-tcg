@@ -1,13 +1,10 @@
 ---
 import PageLieu from "../../../components/PageLieu.astro";
-import { DIVISIONS_DU_SITE, lesMieuxRepresentes, SAISON } from "../../../lib/catalogue";
-export const getStaticPaths = () => DIVISIONS_DU_SITE.map((division, i) => ({ params: { slug: division.slug }, props: { division, dessus: DIVISIONS_DU_SITE[i - 1], dessous: DIVISIONS_DU_SITE[i + 1] } }));
-const { division, dessus, dessous } = Astro.props;
+import { DIVISIONS_DU_SITE, SAISON } from "../../../lib/catalogue";
+export const getStaticPaths = () => DIVISIONS_DU_SITE.map((division, i) => ({ params: { slug: division.slug }, props: { division, dessous: DIVISIONS_DU_SITE[i + 1] } }));
+const { division, dessous } = Astro.props;
 const { nom, clubs, slug, rang } = division;
 const n = clubs.length;
-const premieres = lesMieuxRepresentes(clubs, "region");
-/** « le Top 14 », « la Pro D2 ». */
-const article = (d: { rang: number; nom: string }) => `${d.rang === 1 ? "le" : "la"} ${d.nom}`;
 ---
 
 <PageLieu
@@ -21,5 +18,5 @@ const article = (d: { rang: number; nom: string }) => `${d.rang === 1 ? "le" : "
   precision={n > 30 ? "departement" : "region"}
   voisins={[{ titre: "Autres divisions", base: "/clubs/division/", lieux: DIVISIONS_DU_SITE.filter((d) => d.slug !== slug) }]}
 >
-  {`Saison ${SAISON}. ${rang === 1 ? "Le plus haut niveau du rugby français" : `Le ${rang}e niveau du rugby français, juste sous ${dessus && article(dessus)}`}${dessous ? `, au-dessus de ${article(dessous)}` : ", le dernier avant les championnats régionaux"}. ${premieres.plusieurs ? "Régions" : "Région"} en tête : ${premieres.noms}, avec ${premieres.nombre} clubs${premieres.plusieurs ? " chacune" : ""}.`}
+  {`Saison ${SAISON}. ${rang === 1 ? "Le plus haut niveau du rugby français" : `Le ${rang}e niveau du rugby français`}${dessous ? "" : ", le dernier avant les championnats régionaux"}.`}
 </PageLieu>

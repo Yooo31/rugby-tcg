@@ -5,7 +5,7 @@ import { ESSAIS, ESSAIS_AVANT_BLASON } from "../../lib/club-du-jour";
 const donnees = [{ "@type": "VideoGame", name: "Le club du jour", url: "https://rugby-tcg.fr/jouer/club-du-jour/", description: "Un club de rugby français à deviner chaque jour, en huit essais.", genre: "Jeu de déduction", gamePlatform: "Navigateur web", inLanguage: "fr", isAccessibleForFree: true }];
 ---
 
-<Page titre="Club du jour : devinez le club de rugby en 8 essais" description="Chaque jour, un club de rugby français à deviner en huit essais, du Top 14 à la Fédérale 3. Indices sur la division, la région et les couleurs. Gratuit." fil={[{ nom: "Jouer", adresse: "/jouer/" }, { nom: "Club du jour", adresse: "/jouer/club-du-jour/" }]} donnees={donnees}>
+<Page titre="Club du jour : devinez le club de rugby en 8 essais" description="Chaque jour, un club de rugby français à deviner en huit essais, du Top 14 à la Fédérale 3. Indices sur la division, la région et les couleurs. Gratuit." fil={[{ nom: "Mini-jeux", adresse: "/jouer/" }, { nom: "Club du jour", adresse: "/jouer/club-du-jour/" }]} donnees={donnees}>
   <div class="cadre etroit" id="jeu">
     <h1>Quel est le club du jour ?</h1>
     <p class="etat" id="etat" role="status">Proposez un club : les indices vous guident.</p>
@@ -113,7 +113,7 @@ const donnees = [{ "@type": "VideoGame", name: "Le club du jour", url: "https://
       suite.href = "/#sortie";
       const nom = element("h2", cible.nom);
       nom.tabIndex = -1;
-      fin.replaceChildren(nom, element("p", `${cible.ville}, ${cible.departement}. ${cible.division}.`), bouton, retour, lien, suite, element("p", "Prochain club à minuit, heure de Paris.", "discret"));
+      fin.replaceChildren(nom, element("p", `${cible.ville}, ${cible.departement}. ${cible.division}.`), bouton, retour, suite, element("p", "Prochain club à minuit, heure de Paris.", "discret"), lien);
     }
 
     function fermer() {
@@ -209,9 +209,11 @@ const donnees = [{ "@type": "VideoGame", name: "Le club du jour", url: "https://
     padding: 0.375rem;
     max-height: 21rem;
     overflow-y: auto;
-    border: 2px solid var(--encre);
     border-radius: var(--rayon);
-    background: #fff;
+    background: var(--papier);
+    color: var(--encre);
+    color-scheme: light;
+    box-shadow: 0 24px 50px -10px #000;
     list-style: none;
   }
   #choix li {
@@ -222,18 +224,24 @@ const donnees = [{ "@type": "VideoGame", name: "Le club du jour", url: "https://
     cursor: pointer;
   }
   #choix li span {
-    color: var(--gris);
+    color: var(--encre-douce);
     font-size: 0.9375rem;
+  }
+  #choix li strong {
+    font: 700 1.2rem/1.1 var(--titre);
+  }
+  #essais strong {
+    font: 700 1.35rem/1.1 var(--titre);
   }
   #choix li:hover,
   #choix [aria-selected="true"] {
-    background: var(--voile);
+    background: var(--papier-fonce);
   }
   #blason {
     justify-self: center;
     width: 7rem;
     height: auto;
-    filter: drop-shadow(0 0 1px #14181a);
+    filter: drop-shadow(0 0.75rem 1rem #000a);
   }
   #fin {
     display: grid;
@@ -274,14 +282,15 @@ const donnees = [{ "@type": "VideoGame", name: "Le club du jour", url: "https://
     text-align: center;
   }
   .cases .oui {
-    background: var(--oui);
-    color: #fff;
+    background: var(--vert);
+    color: var(--nuit);
   }
   .cases .presque {
-    background: #ffe45c;
+    background: var(--or);
+    color: var(--nuit);
   }
   .cases .non {
-    background: #e6eaec;
+    background: #1d3a30;
   }
   .regles {
     display: grid;

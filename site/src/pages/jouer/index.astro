@@ -1,40 +1,12 @@
 ---
+import Panneaux from "../../components/Panneaux.astro";
 import Page from "../../layouts/Page.astro";
 ---
 
-<Page titre="Jeux de rugby gratuits en ligne : club du jour et quiz" description="Deux jeux de rugby gratuits, sans compte : devinez le club du jour en huit essais, ou reconnaissez dix blasons de clubs français." fil={[{ nom: "Jouer", adresse: "/jouer/" }]}>
+<Page titre="Jeux de rugby gratuits en ligne : club du jour et quiz" description="Deux jeux de rugby gratuits, sans compte : devinez le club du jour en huit essais, ou reconnaissez dix blasons de clubs français." fil={[{ nom: "Mini-jeux", adresse: "/jouer/" }]}>
   <div class="cadre pile">
-    <h1>À quoi on joue ?</h1>
-    <p>Deux jeux gratuits, sans compte, dans votre navigateur.</p>
+    <h1>Deux jeux de rugby gratuits</h1>
+    <p>Sans compte. Un nouveau club à deviner chaque jour à minuit.</p>
   </div>
-  <div class="cadre jeux">
-    <section class="pile">
-      <h2>Le club du jour</h2>
-      <p>Un club à deviner en huit essais. Chaque essai dit si vous brûlez : division, région, département, couleurs. Nouveau club à minuit.</p>
-      <a class="bouton" href="/jouer/club-du-jour/">Deviner le club</a>
-    </section>
-    <section class="pile">
-      <h2>Le quiz des blasons</h2>
-      <p>Dix blasons sans nom, quatre réponses possibles. Trois niveaux, du Top 14 à la Fédérale 3.</p>
-      <a class="bouton" href="/jouer/quiz-blasons-rugby/">Lancer le quiz</a>
-    </section>
-  </div>
+  <Panneaux niveau="h2" />
 </Page>
-
-<style>
-  .jeux {
-    display: grid;
-    gap: 2.5rem;
-    margin-top: 2.5rem;
-  }
-  section {
-    align-content: start;
-    padding-top: 1.25rem;
-    border-top: 2px solid var(--encre);
-  }
-  @media (width >= 48rem) {
-    .jeux {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-</style>

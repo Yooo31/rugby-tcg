@@ -1,0 +1,212 @@
+---
+/** On cherche son club : son département passe à l'or, sa carte sort. Sans recherche, la France s'allume au passage. */
+import { CLUBS } from "../lib/catalogue";
+import { INSCRIPTION_OUVERTE } from "../lib/etat";
+import France from "./France.astro";
+import Recherche from "./Recherche.astro";
+---
+
+<section class="cadre club" id="club">
+  <div class="question">
+    <h2>Votre club <span>a-t-il</span> sa&nbsp;carte&nbsp;?</h2>
+    <Recherche id="q" sur-place />
+    <noscript><p><a href="/clubs/">Voir les {CLUBS.length} clubs</a></p></noscript>
+  </div>
+  <div class="terrain">
+    <France departements />
+    <div class="fiche" id="fiche" hidden>
+      <img width="320" height="448" alt="" />
+      <div role="status">
+        <p class="nom" tabindex="-1"></p>
+        <p class="lieu"></p>
+        {INSCRIPTION_OUVERTE && <a class="bouton" href="#sortie">Me prévenir</a>}
+        <a class="lien voisins" href="/clubs/">Voir sa région</a>
+      </div>
+    </div>
+  </div>
+  <a class="lien tous" href="/clubs/">Voir les {CLUBS.length} clubs par région</a>
+</section>
+
+<script>
+  import type { Club } from "../lib/club";
+
+  const section = document.getElementById("club");
+  const fiche = document.getElementById("fiche");
+  const regions = [...(section?.querySelectorAll(".region") ?? [])];
+  const image = fiche?.querySelector("img");
+  const france = section?.querySelector<SVGSVGElement>(".france");
+
+  const TOUTE_LA_FRANCE = france?.getAttribute("viewBox")?.split(" ").map(Number) ?? [];
+  const ANIME = matchMedia("(prefers-reduced-motion: no-preference)").matches;
+  const DUREE_DU_ZOOM = ANIME ? 700 : 0;
+  /** Part de la largeur de la carte que la fiche recouvre en bas. */
+  const SOUS_LA_FICHE = 0.2;
+  let zoom = 0;
+
+  function cadrer(arrivee: number[]) {
+    if (!france) return;
+    const depart = france.getAttribute("viewBox")!.split(" ").map(Number);
+    const debut = performance.now();
+    const avancer = (maintenant: number) => {
+      const t = DUREE_DU_ZOOM ? Math.min(1, Math.max(0, maintenant - debut) / DUREE_DU_ZOOM) : 1;
+      const doux = 1 - (1 - t) ** 3;
+      france.setAttribute("viewBox", arrivee.map((fin, i) => depart[i]! + (fin - depart[i]!) * doux).join(" "));
+      if (t < 1) zoom = requestAnimationFrame(avancer);
+    };
+    cancelAnimationFrame(zoom);
+    zoom = requestAnimationFrame(avancer);
+  }
+
+  /** Se rapproche de la région, en laissant la place de la fiche au-dessous. */
+  function approcher(region: Element | undefined) {
+    if (!france || !(region instanceof SVGGElement)) return;
+    const { x, y, width, height } = region.getBBox();
+    const ratio = france.clientHeight / france.clientWidth;
+    const visible = ratio - SOUS_LA_FICHE;
+    const cote = Math.max(width * 1.2, (height * 1.15) / visible);
+    cadrer([x + width / 2 - cote / 2, y + height / 2 - (cote * visible) / 2, cote, cote * ratio]);
+  }
+
+  function revenir() {
+    if (!fiche || fiche.hidden) return;
+    fiche.hidden = true;
+    section?.classList.remove("trouve");
+    for (const region of regions) region.classList.add("la");
+    section?.querySelectorAll(".ici").forEach((departement) => departement.classList.remove("ici"));
+    cadrer(TOUTE_LA_FRANCE);
+  }
+
+  section?.addEventListener("club", (evenement) => {
+    const club = (evenement as CustomEvent<Club | null>).detail;
+    if (!club) return revenir();
+    if (!fiche || !image) return;
+    for (const region of regions) {
+      region.classList.toggle("la", region.getAttribute("data-region") === club.regionSlug);
+      for (const departement of region.querySelectorAll("path"))
+        departement.classList.toggle("ici", departement.getAttribute("data-departement") === club.departement);
+    }
+    section.classList.add("trouve");
+    approcher(regions.find((region) => region.getAttribute("data-region") === club.regionSlug));
+    image.src = `/cartes/${club.id}.webp`;
+    image.alt = `Carte légendaire : ${club.nom}, ${club.division}`;
+    const nom = fiche.querySelector<HTMLElement>(".nom")!;
+    nom.textContent = club.nom;
+    fiche.querySelector(".lieu")!.textContent = `${club.ville}, ${club.division}`;
+    fiche.querySelector<HTMLAnchorElement>(".voisins")!.href = `/clubs/region/${club.regionSlug}/#${club.id}`;
+    fiche.hidden = false;
+    nom.focus({ preventScroll: true });
+    fiche.scrollIntoView({ block: "nearest", behavior: ANIME ? "smooth" : "auto" });
+    if (ANIME)
+      image.animate([{ transform: "translateY(35%) scale(.6) rotate(8deg)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 600, easing: "cubic-bezier(.16,1,.3,1)" });
+  });
+
+  /** Tant qu'on n'a rien cherché, les régions s'allument l'une après l'autre quand la carte arrive à l'écran. */
+  const ENTRE_DEUX_REGIONS = 130;
+  const terrain = section?.querySelector(".terrain");
+  if (terrain)
+    new IntersectionObserver(
+      ([entree], observateur) => {
+        if (!entree?.isIntersecting) return;
+        observateur.disconnect();
+        regions.slice(0, -2).forEach((region, i) =>
+          setTimeout(() => {
+            if (fiche?.hidden) region.classList.add("la");
+          }, ANIME ? i * ENTRE_DEUX_REGIONS : 0),
+        );
+      },
+      { threshold: 0.45 },
+    ).observe(terrain);
+</script>
+
+<style>
+  .club {
+    padding-top: 4rem;
+  }
+  h2 span {
+    white-space: nowrap;
+  }
+  .question {
+    display: grid;
+    gap: 1.1rem;
+    position: relative;
+    z-index: 2;
+  }
+  .terrain {
+    position: relative;
+    isolation: isolate;
+    max-width: 30rem;
+    margin: 1.25rem auto 0;
+  }
+  .terrain::before {
+    content: "";
+    position: absolute;
+    inset: -8% calc(-1 * var(--marge));
+    z-index: -1;
+    background: radial-gradient(closest-side, #1d6650, transparent);
+  }
+  .terrain :global(.france) {
+    aspect-ratio: 638 / 630;
+    overflow: hidden;
+    border-radius: 1.25rem;
+  }
+  .fiche {
+    display: grid;
+    grid-template-columns: 42% 1fr;
+    gap: 1rem;
+    align-items: center;
+    margin-top: -4.5rem;
+    scroll-margin-bottom: 1rem;
+    position: relative;
+    padding: 1rem;
+    border-radius: 1.25rem;
+    background: #05120ef2;
+  }
+  .fiche img {
+    width: 100%;
+    height: auto;
+    margin-top: -2.5rem;
+    filter: drop-shadow(0 1rem 1.25rem #000a);
+  }
+  /* La fiche tient à l'écran avec sa région. */
+  .trouve .terrain :global(.france) {
+    aspect-ratio: 4 / 3;
+  }
+  .fiche .nom {
+    outline: none;
+    font: 800 1.75rem/0.95 var(--titre);
+  }
+  .fiche .lieu {
+    margin-top: 0.35rem;
+    line-height: 1.35;
+  }
+  .fiche .bouton {
+    width: 100%;
+    margin-top: 0.875rem;
+    padding-inline: 0.75rem;
+    font-size: 1.2rem;
+  }
+  .tous {
+    margin-top: 0.75rem;
+  }
+  @media (width >= 64rem) {
+    .club {
+      display: grid;
+      grid-template-columns: 1fr 1.1fr;
+      grid-template-rows: auto 1fr;
+      column-gap: 4rem;
+      padding-top: 7rem;
+    }
+    .question {
+      align-self: end;
+    }
+    .terrain {
+      grid-area: 1 / 2 / 3 / 3;
+      width: 100%;
+      margin-top: 0;
+    }
+    .tous {
+      align-self: start;
+      justify-self: start;
+    }
+  }
+</style>

@@ -1,0 +1,273 @@
+---
+/** Premier écran : les cartes posées sur la France, celle que l'on touche se soulève. */
+import { CLUBS } from "../lib/catalogue";
+import { ADRESSE_DU_JEU, dateDeSortie, INSCRIPTION_OUVERTE, LANCEMENT } from "../lib/etat";
+import France from "./France.astro";
+
+/** Place en % du plateau. Un peu décalées de leur ville pour rester lisibles. */
+const POSEES = [
+  { id: "rc-vannes", image: "/accueil/rc-vannes-rare.webp", rarete: "rare", x: 16.4, y: 33.5 },
+  { id: "rc-metz", image: "/cartes/rc-metz.webp", rarete: "légendaire", x: 91.1, y: 24.9 },
+  { id: "aviron-bayonnais", image: "/accueil/aviron-bayonnais-epic.webp", rarete: "épique", x: 23.4, y: 72.1 },
+  { id: "fc-grenoble", image: "/accueil/fc-grenoble-epic.webp", rarete: "épique", x: 85.3, y: 59.9 },
+  { id: "usa-perpignan", image: "/accueil/usa-perpignan-rare.webp", rarete: "rare", x: 67.1, y: 78.2 },
+].flatMap((posee) => {
+  const club = CLUBS.find(({ id }) => id === posee.id);
+  return club ? [{ ...posee, club }] : [];
+});
+const LEVEE = CLUBS.find(({ id }) => id === "asm-clermont");
+const allumees = [...POSEES.map(({ club }) => club.regionSlug), LEVEE?.regionSlug ?? ""];
+const ouvert = LANCEMENT.etat === "ouvert";
+---
+
+<section class="heros">
+  <div class="texte">
+    <p class="sortie">{ouvert ? "Disponible" : dateDeSortie ? `Sortie le ${dateDeSortie}` : "Bientôt disponible"}</p>
+    <h1>{CLUBS.length} clubs de rugby,<br />{CLUBS.length} cartes à&nbsp;collectionner</h1>
+    <p class="sous">Ouvrez des boosters gratuits. Chaque carte obtenue éclaire sa région.</p>
+  </div>
+  <div class="scene">
+    <div class="plateau">
+      <div class="table">
+        <France allumees={allumees} />
+        {POSEES.map(({ club, image, rarete, x, y }, i) => (
+          <button type="button" class="posee" style={`left:${x}%;top:${y}%;--i:${i}`} data-image={image} data-nom={`Carte ${rarete} : ${club.nom}, ${club.division}`} aria-label={`Soulever la carte : ${club.nom}`}>
+            <img src={image} width="320" height="448" alt="" />
+          </button>
+        ))}
+      </div>
+      <div class="sachet"><img src="/accueil/booster.webp" width="360" height="440" alt="" /></div>
+      <div class="levee"><img src="/accueil/asm-clermont-rare.webp" width="420" height="588" alt={`Carte rare : ${LEVEE?.nom}, ${LEVEE?.division}`} fetchpriority="high" /></div>
+    </div>
+  </div>
+  <div class="actions">
+    {ouvert ? <a class="bouton" href={ADRESSE_DU_JEU}>Ouvrir un booster</a> : INSCRIPTION_OUVERTE ? <a class="bouton" href="#sortie">Me prévenir de la sortie</a> : <a class="bouton" href="/jouer/club-du-jour/">Jouer au club du jour</a>}
+    <a class="lien" href="#club">Chercher mon club</a>
+  </div>
+</section>
+
+<script>
+  /** Toucher une carte posée la soulève à la place de l'autre. */
+  const levee = document.querySelector<HTMLImageElement>(".levee img");
+  const cadre = levee?.parentElement;
+  for (const posee of document.querySelectorAll<HTMLElement>(".posee"))
+    posee.addEventListener("click", () => {
+      if (!levee || !cadre) return;
+      levee.src = posee.dataset["image"] ?? levee.src;
+      levee.alt = posee.dataset["nom"] ?? "";
+      if (matchMedia("(prefers-reduced-motion: no-preference)").matches)
+        cadre.animate([{ translate: "0 12%", scale: 0.86, opacity: 0.4 }, { translate: "0 0", scale: 1, opacity: 1 }], { duration: 420, easing: "cubic-bezier(.16,1,.3,1)" });
+    });
+</script>
+
+<style>
+  .heros {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: max(calc(100svh - 4rem), 34rem);
+    max-height: 52rem;
+    padding: 0.5rem var(--marge) 0.75rem;
+    overflow: clip;
+    isolation: isolate;
+    background:
+      radial-gradient(75% 42% at 50% 56%, #2c7a62 0, #14503f 48%, #0c372ce0 70%, transparent 100%),
+      linear-gradient(var(--nuit), #0a2b22 50%, var(--scene));
+  }
+  /* Le public, dans l'ombre des tribunes. */
+  .heros::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: 0.45;
+    background: radial-gradient(circle, #3f8069 2px, transparent 2.6px) 0 0 / 13px 11px;
+    mask-image: linear-gradient(#000, transparent 30% 72%, #000 90%, transparent);
+  }
+  .sortie {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--or);
+    font: 700 1.1rem/1.2 var(--titre);
+  }
+  .sortie::before {
+    content: "";
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  h1 {
+    margin-top: 0.3rem;
+    font-size: clamp(2.1rem, 10.4vw, 2.9rem);
+    line-height: 0.92;
+  }
+  .sous {
+    margin-top: 0.5rem;
+    max-width: 22rem;
+    font-size: 1rem;
+    line-height: 1.38;
+    text-wrap: balance;
+  }
+  .texte {
+    position: relative;
+    z-index: 3;
+  }
+  .scene {
+    position: relative;
+    container-type: size;
+    margin-inline: calc(-1 * var(--marge));
+  }
+  /* Une unité (em) vaut 1 % de la largeur du plateau : tout grandit ensemble. */
+  .plateau {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 100em;
+    height: 98em;
+    margin: -49em 0 0 -50em;
+    font-size: min(1cqw, 1.02cqh);
+    perspective: 150em;
+  }
+  .table {
+    position: absolute;
+    left: -3em;
+    top: 2em;
+    width: 96em;
+    height: 94.9em;
+    transform: rotateX(36deg);
+    transform-style: preserve-3d;
+  }
+  .table :global(.france) {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+  }
+  .posee {
+    position: absolute;
+    width: 21em;
+    margin: -14.7em 0 0 -10.5em;
+    padding: 0;
+    border: 0;
+    background: none;
+    transform: translateZ(1px);
+    font-size: inherit;
+    filter: drop-shadow(0.3em 1em 0.5em #0009);
+  }
+  /* Un cran au-dessus de la France, et pas de mouvement au doigt : sinon le toucher se perd sur la carte. */
+  @media (hover: hover) {
+    .posee:hover {
+      translate: 0 -1.5em;
+    }
+  }
+  .posee img,
+  .levee img,
+  .sachet img {
+    width: 100%;
+    height: auto;
+  }
+  .levee {
+    position: absolute;
+    left: 28.5em;
+    top: 2.5em;
+    width: 42em;
+    transform: rotate(-4deg);
+    filter: drop-shadow(0 4em 2.4em #000b);
+    pointer-events: none;
+  }
+  .sachet {
+    position: absolute;
+    left: 25em;
+    top: 64em;
+    width: 29em;
+    transform: rotate(-9deg);
+    pointer-events: none;
+    mask-image: linear-gradient(#000 68%, transparent 95%);
+  }
+  .actions {
+    position: relative;
+    z-index: 3;
+    display: grid;
+    justify-items: center;
+    padding-top: 0.6rem;
+  }
+  .actions .bouton {
+    width: 100%;
+    max-width: 24rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .posee {
+      transition: translate 0.25s var(--vif);
+      animation: pose 0.4s calc(0.15s + var(--i) * 80ms) cubic-bezier(0.3, 0.8, 0.4, 1) backwards;
+    }
+    @keyframes pose {
+      from {
+        transform: translateY(-26em) scale(1.4);
+        opacity: 0;
+      }
+    }
+    .levee {
+      animation: leve 0.6s var(--vif) backwards;
+    }
+    @keyframes leve {
+      from {
+        transform: translateY(5em) scale(0.92);
+      }
+    }
+  }
+  @media (width < 64rem) and (height < 42rem) {
+    h1 {
+      font-size: 2.05rem;
+    }
+    .sous {
+      font-size: 0.9375rem;
+      line-height: 1.3;
+    }
+  }
+  @media (40rem <= width < 64rem) {
+    h1 {
+      font-size: 4rem;
+    }
+  }
+  @media (width >= 64rem) {
+    .heros {
+      grid-template: 1fr auto auto 1fr / minmax(26rem, 33rem) 1fr;
+      column-gap: 1rem;
+      height: max(calc(100svh - 5rem), 38rem);
+      max-height: 60rem;
+      padding-inline: max(var(--marge), calc((100vw - 78rem) / 2));
+      background:
+        radial-gradient(48% 62% at 68% 54%, #2c7a62 0, #175745 45%, #0c372ce6 68%, transparent 100%),
+        linear-gradient(var(--nuit), #071a14);
+    }
+    .texte {
+      grid-area: 2 / 1;
+    }
+    .actions {
+      grid-area: 3 / 1;
+      justify-items: start;
+      padding-top: 1.6rem;
+    }
+    .actions .bouton {
+      width: auto;
+      min-width: 19rem;
+      font-size: 1.5rem;
+    }
+    .scene {
+      grid-area: 1 / 2 / 5 / 3;
+      margin: 0 -2.5rem 0 -3rem;
+    }
+    h1 {
+      font-size: clamp(3.4rem, 4.6vw, 4.4rem);
+    }
+    .sortie {
+      font-size: 1.35rem;
+    }
+    .sous {
+      margin-top: 1rem;
+      font-size: 1.2rem;
+      max-width: 26rem;
+    }
+  }
+</style>

@@ -21,6 +21,8 @@ interface Props {
   voisins: { titre: string; base: string; lieux: readonly { nom: string; slug: string; clubs: readonly ClubDuSite[] }[] }[];
 }
 const { titre, description, h1, nom, adresse, clubs, precision, par, parent, voisins } = Astro.props;
+/** En dessous, les bandes sont si larges qu’on dirait un défaut. */
+const MIN_ECHARPE = 3;
 const fil = [{ nom: "Clubs", adresse: "/clubs/" }, ...(parent ? [parent] : []), { nom, adresse }];
 const donnees = [
   {
@@ -46,7 +48,7 @@ const donnees = [
     <h1>{h1}</h1>
     <p><slot /></p>
   </div>
-  <Echarpe clubs={clubs} />
+  {clubs.length >= MIN_ECHARPE && <Echarpe clubs={clubs} />}
   <div class="cadre liste"><ListeClubs clubs={clubs} precision={precision} par={par} /></div>
   <aside class="cadre defi">
     <h2>{clubs.length > 1 ? "Vous les connaissez tous ?" : "Et les autres, vous les connaissez ?"}</h2>
@@ -84,6 +86,6 @@ const donnees = [
     margin-top: 3.5rem;
   }
   .voisins h2 {
-    font-size: 1.25rem;
+    font-size: 1.6rem;
   }
 </style>
