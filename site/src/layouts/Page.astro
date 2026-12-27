@@ -1,5 +1,6 @@
 ---
 import "../styles/site.css";
+import { A_SA_PLACE } from "../lib/adresse";
 import { ADRESSE_DU_JEU, DEMO, LANCEMENT } from "../lib/etat";
 
 interface Props {
@@ -47,7 +48,7 @@ const ouvert = LANCEMENT.etat === "ouvert";
     <title>{titre}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonique} />
-    {DEMO && <meta name="robots" content="noindex" />}
+    {(DEMO || !A_SA_PLACE) && <meta name="robots" content="noindex" />}
     <link rel="preload" href="/fonts/barlow-800.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#05090d" />
@@ -89,8 +90,7 @@ const ouvert = LANCEMENT.etat === "ouvert";
         <a href="/questions/">Questions</a>
         <a href="/espace-clubs/">Vous dirigez un club ?</a>
         <a href="/partenaires/">Partenaires</a>
-        <a href={`${ADRESSE_DU_JEU}/mentions-legales`}>Mentions légales</a>
-        <a href={`${ADRESSE_DU_JEU}/confidentialite`}>Confidentialité</a>
+        <a href="/mentions-legales/">Mentions légales</a>
       </nav>
       <p class="discret">
         Jeu indépendant, sans lien avec la FFR, la LNR ni les clubs cités. Les blasons sont dessinés pour le jeu : ce ne sont pas les logos officiels. Clubs : Wikipédia (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>) et Wikidata. Carte : Victor Cazanave, svg-maps (<a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>), modifiée.

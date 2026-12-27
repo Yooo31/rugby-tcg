@@ -4,6 +4,6 @@
     "jsx": "react-jsx",
     "paths": { "@/*": ["../src/*"] }
   },
-  "include": [".astro/types.d.ts", "src"],
+  "include": [".astro/types.d.ts", "src", "e2e", "playwright.config.ts"],
   "exclude": ["dist"]
 }

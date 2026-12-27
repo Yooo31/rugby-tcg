@@ -11,4 +11,23 @@ Le but : ramener des joueurs depuis Google et les réseaux. Astro, entièrement 
 - **Commandes** : `pnpm --filter site dev | build | test | typecheck`.
 - **Cible** : Lighthouse mobile à 100 sur les quatre notes, environ 100 Ko par page, 350 Ko pour l’accueil.
 
-Reste à faire : hébergement et domaine, API de pré-inscription (#117), CI du site, dépôt des logos (#118).
+## Vérifications
+
+Job **Site** de `ci.yml`, sur chaque PR et sur `main`. En local, dans l'ordre :
+
+1. `pnpm --filter site typecheck` et `pnpm --filter site test` ;
+2. `pnpm --filter site build`, puis `pnpm --filter site verifier` : titres, descriptions, h1, liens morts, données structurées ;
+3. `pnpm e2e:site` : toutes les sortes de pages (axe, débordement, erreurs), la recherche, une partie de chaque jeu, en mobile et en bureau.
+
+## Mise en ligne
+
+Projet Vercel **rugby-tcg-site**, à part de celui du jeu : même dépôt, dossier racine `site`, réglages dans `site/vercel.json`.
+
+- `main` met le site en production, les autres branches en ont un aperçu. Pas de secret ni de hook : le site n'a pas de base à migrer, et `main` ne reçoit que du code vérifié par la CI.
+- Rien n'est reconstruit si ni `site/`, ni `src/`, ni le verrou des dépendances n'ont changé (`ignoreCommand`).
+- **Domaine** : l'adresse du site (canoniques, plan, images de partage) suit le domaine de production du projet. Tant que ce n'est pas `rugby-tcg.fr`, les pages demandent à Google de ne pas les indexer (`src/lib/adresse.ts`). Après avoir branché le domaine : redéployer, puis déclarer le site et `sitemap-index.xml` dans la Search Console.
+- **Revenir en arrière** : Vercel → rugby-tcg-site → Deployments → l'ancien → _Instant Rollback_.
+
+La page `/mentions-legales/` dit que le site ne demande aucune donnée : **à réécrire avant d'ouvrir la pré-inscription** (`WAITLIST_URL`). L'éditeur vient de `src/features/legal/lib/editor.ts`.
+
+Reste à faire : domaine, API de pré-inscription (#117), dépôt des logos (#118).

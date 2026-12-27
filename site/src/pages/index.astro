@@ -4,7 +4,9 @@ import Panneaux from "../components/Panneaux.astro";
 import PreInscription from "../components/PreInscription.astro";
 import VotreClub from "../components/VotreClub.astro";
 import Page from "../layouts/Page.astro";
+import { ADRESSE } from "../lib/adresse";
 import { CLUBS } from "../lib/catalogue";
+import { INSCRIPTION_OUVERTE, LANCEMENT } from "../lib/etat";
 
 const total = CLUBS.length;
 const GESTES = [
@@ -13,11 +15,11 @@ const GESTES = [
   { nom: "Compléter", texte: "Région après région, la France s’allume.", image: "tour", alt: "La France du jeu, avec ses régions allumées" },
 ];
 const donnees = [
-  { "@type": "WebSite", name: "Rugby TCG", url: "https://rugby-tcg.fr/", inLanguage: "fr-FR" },
+  { "@type": "WebSite", name: "Rugby TCG", url: `${ADRESSE}/`, inLanguage: "fr-FR" },
   {
     "@type": "VideoGame",
     name: "Rugby TCG",
-    url: "https://rugby-tcg.fr/",
+    url: `${ADRESSE}/`,
     description: `Jeu de cartes à collectionner gratuit sur ${total} clubs de rugby français.`,
     genre: "Jeu de cartes à collectionner",
     gamePlatform: "Navigateur web",
@@ -49,7 +51,7 @@ const donnees = [
     <Panneaux />
   </section>
 
-  <PreInscription />
+  {(INSCRIPTION_OUVERTE || LANCEMENT.etat === "ouvert") && <PreInscription />}
 </Page>
 
 <style>

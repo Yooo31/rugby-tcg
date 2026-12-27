@@ -71,3 +71,5 @@ supabase/.branches/
 site/node_modules/
 site/dist/
 site/.astro/
+site/playwright-report
+site/test-results

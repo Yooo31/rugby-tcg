@@ -14,6 +14,7 @@ Jeu de cartes à collectionner (PWA mobile d'abord) sur les clubs de rugby fran�
 - **Produit**, ce que le jeu doit faire et la feuille de route : `docs/spec.md`.
 - **Mécanique** à modifier (boosters, missions, VIP, boutique, promotions, paiements, saison, cosmétiques, parrainage, série, classement, admin) : `docs/mecaniques.md`, puis `docs/economie.md` pour le pourquoi des montants et le cadre légal.
 - **Production**, hébergement, RGPD, notifications, Sentry, montée de Next.js, CI et versions : `docs/exploitation.md`.
+- **Site public** (`site/`, Astro) : `docs/site.md`.
 - **Interface** : `docs/design-system.md`. **Sources des clubs** : `docs/data-sources.md`.
 - **Décisions d'architecture** déjà tranchées : `docs/adr/`.
 
@@ -50,6 +51,7 @@ Jeu de cartes à collectionner (PWA mobile d'abord) sur les clubs de rugby fran�
 | `pnpm test:db`                | tests d'intégration (Postgres jetable, Docker) et couverture  |
 | `pnpm e2e`                    | tests de bout en bout (Playwright, Supabase local)            |
 | `pnpm e2e:simule`             | bout en bout sur le serveur simulé (sans Supabase ni base)    |
+| `pnpm e2e:site`               | parcours du site public construit (`docs/site.md`)            |
 | `pnpm recette`                | captures et contrôles visuels de chaque écran (hors CI)       |
 | `pnpm typecheck`              | régénère les types de routes puis `tsc`                       |
 | `pnpm icons`                  | régénère les icônes PWA                                       |

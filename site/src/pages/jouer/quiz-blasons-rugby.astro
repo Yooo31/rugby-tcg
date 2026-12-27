@@ -1,10 +1,11 @@
 ---
 import Page from "../../layouts/Page.astro";
+import { ADRESSE } from "../../lib/adresse";
 import { CLUBS } from "../../lib/catalogue";
 import { NIVEAUX, QUESTIONS } from "../../lib/quiz";
 /** Un blason par niveau, pour donner le ton. */
 const EXEMPLES = ["stade-rochelais", "blagnac-scr", "as-tournefeuille"].flatMap((id) => CLUBS.find((c) => c.id === id) ?? []);
-const donnees = [{ "@type": "VideoGame", name: "Quiz des blasons de rugby", url: "https://rugby-tcg.fr/jouer/quiz-blasons-rugby/", description: "Dix blasons de clubs de rugby français à reconnaître, sur trois niveaux.", genre: "Quiz", gamePlatform: "Navigateur web", inLanguage: "fr", isAccessibleForFree: true }];
+const donnees = [{ "@type": "VideoGame", name: "Quiz des blasons de rugby", url: `${ADRESSE}/jouer/quiz-blasons-rugby/`, description: "Dix blasons de clubs de rugby français à reconnaître, sur trois niveaux.", genre: "Quiz", gamePlatform: "Navigateur web", inLanguage: "fr", isAccessibleForFree: true }];
 ---
 
 <Page titre="Quiz rugby : reconnaissez les clubs à leur blason" description="Dix blasons de clubs de rugby français sans leur nom, quatre réponses. Trois niveaux, du Top 14 à la Fédérale 3. Gratuit et sans compte." fil={[{ nom: "Mini-jeux", adresse: "/jouer/" }, { nom: "Quiz des blasons", adresse: "/jouer/quiz-blasons-rugby/" }]} donnees={donnees}>

@@ -1,0 +1,34 @@
+---
+import { EDITOR } from "@/features/legal/lib/editor";
+import Page from "../layouts/Page.astro";
+---
+
+<Page titre="Mentions légales et confidentialité" description="Éditeur, hébergement, marques et données personnelles du site de Rugby TCG, le jeu de cartes sur les clubs de rugby français." fil={[{ nom: "Mentions légales", adresse: "/mentions-legales/" }]}>
+  <div class="cadre etroit pile texte">
+    <h1>Mentions légales</h1>
+    <h2>Éditeur</h2>
+    <p>
+      {EDITOR.name}, {EDITOR.status}<br />
+      SIRET : {EDITOR.siret}<br />
+      {EDITOR.town}<br />
+      Contact : <a href={`mailto:${EDITOR.email}`}>{EDITOR.email}</a><br />
+      Directeur de la publication : {EDITOR.name}
+    </p>
+    <h2>Hébergement</h2>
+    <p>Vercel Inc., 440 N Barranca Avenue #4133, Covina, CA 91723, États-Unis (vercel.com, privacy@vercel.com).</p>
+    <h2>Clubs et marques</h2>
+    <p>Rugby TCG est un jeu indépendant, sans lien avec la Fédération française de rugby, la Ligue nationale de rugby ou les clubs cités. Les noms des clubs servent à les désigner ; leurs marques et logos appartiennent à leurs détenteurs et ne sont pas utilisés. Les blasons affichés sont dessinés pour le jeu.</p>
+    <h2 id="confidentialite">Confidentialité</h2>
+    <p>Ce site ne demande aucune donnée personnelle, ne pose aucun cookie et ne mesure pas votre visite.</p>
+    <p>Votre partie du club du jour est gardée dans votre navigateur seulement. Pour l’effacer, supprimez les données de ce site dans ses réglages.</p>
+    <p>Comme tout hébergeur, Vercel reçoit l’adresse IP des visiteurs pour leur envoyer les pages et protéger le service.</p>
+    <p>Pour toute question ou pour exercer vos droits, écrivez à <a href={`mailto:${EDITOR.email}`}>{EDITOR.email}</a>. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>
+  </div>
+</Page>
+
+<style>
+  h2 {
+    margin-top: 1rem;
+    font-size: 1.75rem;
+  }
+</style>

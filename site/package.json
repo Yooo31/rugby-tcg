@@ -8,7 +8,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "test": "vitest run",
-    "typecheck": "astro check"
+    "typecheck": "astro check",
+    "verifier": "node scripts/verifier.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
