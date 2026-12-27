@@ -1,0 +1,38 @@
+---
+/** Liste compacte de liens avec leur nombre de clubs. */
+import type { Lieu } from "../lib/catalogue";
+interface Props {
+  base: string;
+  lieux: readonly Pick<Lieu, "nom" | "slug" | "clubs">[];
+}
+const { base, lieux } = Astro.props;
+---
+
+<ul>
+  {lieux.map(({ nom, slug, clubs }) => <li><a href={`${base}${slug}/`}>{nom}</a> <span>{clubs.length}</span></li>)}
+</ul>
+
+<style>
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.375rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    min-height: 2.75rem;
+  }
+  a {
+    font-weight: 600;
+    padding-block: 0.625rem;
+  }
+  span {
+    color: var(--gris);
+    font-size: 0.9375rem;
+  }
+</style>

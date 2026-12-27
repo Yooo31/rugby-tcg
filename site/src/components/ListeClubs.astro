@@ -1,0 +1,126 @@
+---
+/** Les clubs, groupés par division : c'est la réponse que le visiteur est venu chercher. */
+import { compter, DIVISIONS_DU_SITE, REGIONS_DU_SITE, type ClubDuSite } from "../lib/catalogue";
+interface Props {
+  clubs: readonly ClubDuSite[];
+  /** Écrit à côté de la ville. */
+  precision?: "departement" | "region";
+  par?: "division" | "region";
+}
+const { clubs, precision, par = "division" } = Astro.props;
+const groupes =
+  par === "region"
+    ? REGIONS_DU_SITE.map((r) => ({ nom: r.nom, slug: r.slug, base: "region", siens: clubs.filter((c) => c.regionSlug === r.slug) }))
+    : DIVISIONS_DU_SITE.map((d) => ({ nom: d.nom, slug: d.slug, base: "division", siens: clubs.filter((c) => c.rang === d.rang) }));
+const presents = groupes.filter(({ siens }) => siens.length > 0).sort((a, b) => (par === "region" ? b.siens.length - a.siens.length : 0));
+const seul = presents.length === 1;
+/** Au-delà, un sommaire évite de tout faire défiler. */
+const LISTE_LONGUE = 30;
+---
+
+{
+  clubs.length > LISTE_LONGUE && !seul && (
+    <nav class="sommaire" aria-label="Aller à">
+      {presents.map(({ nom, slug, siens }) => <a href={`#${slug}`}>{nom} <small>{siens.length}</small></a>)}
+    </nav>
+  )
+}
+{
+  presents.map(({ nom, slug, base, siens }) => (
+    <section class="groupe" id={slug}>
+      {!seul && (
+        <h2>
+          <a href={`/clubs/${base}/${slug}/`}>{nom}</a> <small>{compter(siens.length)}</small>
+        </h2>
+      )}
+      <ul>
+        {siens.map((club) => (
+          <li id={club.id}>
+            <img src={`/blasons/${club.id}.svg`} width="40" height="46" alt="" loading="lazy" decoding="async" />
+            <strong>{club.nom}</strong>
+            <span>{club.ville}{precision && club[precision] !== club.ville && `, ${club[precision]}`}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))
+}
+
+<style>
+  .groupe + .groupe {
+    margin-top: 2.25rem;
+  }
+  h2 {
+    font-size: 1.375rem;
+  }
+  .sommaire {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+  .sommaire a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
+  }
+  .groupe {
+    scroll-margin-top: 1rem;
+  }
+  h2 a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+  h2 a:hover {
+    text-decoration: underline;
+  }
+  small {
+    margin-left: 0.35em;
+    color: var(--gris);
+    font: 400 1rem "Archivo Texte", sans-serif;
+    letter-spacing: 0;
+  }
+  ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.5rem), 1fr));
+    column-gap: 2rem;
+    margin: 0.625rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    grid-template-rows: auto auto;
+    align-content: center;
+    column-gap: 0.875rem;
+    min-height: 4.25rem;
+    border-bottom: 1px solid var(--trait);
+    content-visibility: auto;
+    contain-intrinsic-size: auto 4.25rem;
+  }
+  li:target {
+    margin-inline: -0.75rem;
+    padding-inline: 0.75rem;
+    border-radius: var(--rayon);
+    background: #ffe45c;
+  }
+  img {
+    grid-row: span 2;
+    align-self: center;
+  }
+  strong {
+    line-height: 1.2;
+    font-weight: 600;
+  }
+  span {
+    color: var(--gris);
+    font-size: 0.9375rem;
+  }
+  li:target span {
+    color: var(--encre);
+  }
+</style>

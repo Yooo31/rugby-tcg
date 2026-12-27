@@ -1,0 +1,261 @@
+---
+import Page from "../../layouts/Page.astro";
+import { CLUBS } from "../../lib/catalogue";
+import { NIVEAUX, QUESTIONS } from "../../lib/quiz";
+/** Un blason par niveau, pour donner le ton. */
+const EXEMPLES = ["stade-rochelais", "blagnac-scr", "as-tournefeuille"].flatMap((id) => CLUBS.find((c) => c.id === id) ?? []);
+const donnees = [{ "@type": "VideoGame", name: "Quiz des blasons de rugby", url: "https://rugby-tcg.fr/jouer/quiz-blasons-rugby/", description: "Dix blasons de clubs de rugby français à reconnaître, sur trois niveaux.", genre: "Quiz", gamePlatform: "Navigateur web", inLanguage: "fr", isAccessibleForFree: true }];
+---
+
+<Page titre="Quiz rugby : reconnaissez les clubs à leur blason" description="Dix blasons de clubs de rugby français sans leur nom, quatre réponses. Trois niveaux, du Top 14 à la Fédérale 3. Gratuit et sans compte." fil={[{ nom: "Jouer", adresse: "/jouer/" }, { nom: "Quiz des blasons", adresse: "/jouer/quiz-blasons-rugby/" }]} donnees={donnees}>
+  <div class="cadre etroit" id="quiz">
+    <h1 id="titre">À qui est ce blason ?</h1>
+    <noscript><p>Ce quiz demande JavaScript. Sans lui, vous pouvez parcourir <a href="/clubs/">la carte des clubs</a>.</p></noscript>
+    <div id="depart">
+      <p>{QUESTIONS} blasons, quatre réponses à chaque fois. Choisissez votre niveau.</p>
+      <div class="niveaux">
+        {NIVEAUX.map(({ id, nom, detail }, i) => <button type="button" data-niveau={id}><img src={`/blasons/muets/${EXEMPLES[i]?.muet}.svg`} width="100" height="116" alt="" /><strong>{nom}</strong><span>{detail}</span></button>)}
+      </div>
+    </div>
+    <div id="partie" hidden>
+      <p id="avancee" class="discret"></p>
+      <img id="blason" width="100" height="116" alt="Blason à reconnaître, sans son sigle" />
+      <div id="reponses"></div>
+      <p id="verdict" role="status"></p>
+      <button type="button" class="bouton" id="suivant" hidden>Suivant</button>
+    </div>
+    <div id="fin" hidden></div>
+  </div>
+
+  <section class="cadre etroit regles">
+    <h2>D’où viennent ces blasons ?</h2>
+    <p>Ils sont dessinés pour le jeu de cartes Rugby TCG, avec les couleurs de chaque club et parfois un symbole de sa ville. Ce ne sont pas les logos officiels. Les étoiles indiquent la division : trois pour le Top 14, deux pour la Pro D2, une pour la Nationale.</p>
+    <p>Pour réviser : <a href="/clubs/division/top-14/">les clubs de Top 14</a>, <a href="/clubs/division/pro-d2/">de Pro D2</a> ou <a href="/clubs/">toute la carte</a>.</p>
+  </section>
+</Page>
+
+<script>
+  import type { Club } from "../../lib/club";
+  import { chargerClubs, partager } from "../../lib/navigateur";
+  import { creerQuiz, NIVEAUX, QUESTIONS, type NiveauId, type Question } from "../../lib/quiz";
+
+  const trouver = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const quiz = trouver("quiz");
+  const [depart, partie, avancee, blason, reponses, verdict, suivant, fin] = [trouver("depart"), trouver("partie"), trouver("avancee"), trouver<HTMLImageElement>("blason"), trouver("reponses"), trouver("verdict"), trouver<HTMLButtonElement>("suivant"), trouver("fin")];
+  let questions: Question[] = [];
+  let niveau: NiveauId = "pro";
+  let numero = 0;
+  let points = 0;
+  let resultats: boolean[] = [];
+
+  depart.addEventListener("click", async (e) => {
+    const bouton = (e.target as Element).closest<HTMLElement>("[data-niveau]");
+    if (!bouton) return;
+    niveau = bouton.dataset["niveau"] as NiveauId;
+    await lancer().catch(() => (depart.querySelector("p")!.textContent = "Le quiz n’a pas pu se charger. Réessayez."));
+  });
+
+  async function lancer() {
+    questions = creerQuiz(await chargerClubs(), niveau, Math.random);
+    numero = 0;
+    points = 0;
+    resultats = [];
+    depart.hidden = true;
+    fin.hidden = true;
+    partie.hidden = false;
+    quiz.classList.add("en-jeu");
+    poser();
+  }
+
+  function poser() {
+    const { reponse, choix } = questions[numero]!;
+    avancee.textContent = `${numero + 1} sur ${QUESTIONS}, ${points} ${points > 1 ? "bonnes réponses" : "bonne réponse"}`;
+    blason.src = `/blasons/muets/${reponse.muet}.svg`;
+    blason.alt = `Blason sans sigle. Couleurs : ${reponse.couleurs.join(", ")}`;
+    // En Fédérale 2 et 3, beaucoup de clubs partagent leurs couleurs : le département aide.
+    if (niveau === "clocher") avancee.textContent += `. Indice : ${reponse.departement}`;
+    quiz.scrollIntoView({ block: "start" });
+    verdict.textContent = "";
+    suivant.hidden = true;
+    reponses.replaceChildren(
+      ...choix.map((club) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = club.nom;
+        b.onclick = () => repondre(club, b);
+        return b;
+      }),
+    );
+  }
+
+  function repondre(club: Club, bouton: HTMLButtonElement) {
+    const { reponse, choix } = questions[numero]!;
+    const juste = club.id === reponse.id;
+    if (juste) points++;
+    resultats.push(juste);
+    [...reponses.children].forEach((b, n) => {
+      (b as HTMLButtonElement).disabled = true;
+      if (choix[n]!.id === reponse.id) b.className = "oui";
+    });
+    if (!juste) bouton.className = "faux";
+    blason.src = `/blasons/${reponse.id}.svg`;
+    blason.alt = `Blason : ${reponse.nom}`;
+    verdict.textContent = `${juste ? "Oui" : "Non"} : ${reponse.nom}, ${reponse.ville}, ${reponse.division}.`;
+    suivant.textContent = numero + 1 === QUESTIONS ? "Voir mon score" : "Suivant";
+    suivant.hidden = false;
+    suivant.focus({ preventScroll: true });
+  }
+
+  suivant.addEventListener("click", () => {
+    numero++;
+    if (numero < QUESTIONS) return poser();
+    terminer();
+  });
+
+  function terminer() {
+    partie.hidden = true;
+    fin.hidden = false;
+    quiz.scrollIntoView({ block: "start" });
+    const titre = document.createElement("h2");
+    titre.textContent = `${points} sur ${QUESTIONS}`;
+    const mot = document.createElement("p");
+    mot.textContent = points === QUESTIONS ? "Sans faute." : points >= 7 ? "Solide. Le niveau du dessus vous attend." : points >= 4 ? "Pas mal. On remet ça ?" : "La revanche est ouverte.";
+    const retour = document.createElement("p");
+    retour.className = "discret";
+    retour.setAttribute("role", "status");
+    const action = (texte: string, classe: string, faire: () => void) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = classe;
+      b.textContent = texte;
+      b.onclick = faire;
+      return b;
+    };
+    const nom = NIVEAUX.find(({ id }) => id === niveau)!.nom;
+    const texte = `Quiz des blasons de rugby, niveau ${nom} : ${points}/${QUESTIONS}\n${resultats.map((r) => (r ? "🟩" : "⬜")).join("")}\n${location.href.split("#")[0]}`;
+    const suite = document.createElement("a");
+    suite.href = "/jouer/club-du-jour/";
+    suite.textContent = "Essayer le club du jour";
+    fin.replaceChildren(titre, mot, action("Partager mon score", "bouton", async () => (retour.textContent = await partager(texte))), action("Rejouer", "bouton clair", () => { fin.hidden = true; depart.hidden = false; quiz.classList.remove("en-jeu"); }), retour, suite);
+    titre.tabIndex = -1;
+    titre.focus({ preventScroll: true });
+  }
+</script>
+
+<style is:global>
+  .etroit {
+    max-width: 40rem;
+  }
+  #quiz {
+    display: grid;
+    gap: 1rem;
+    min-height: 60svh;
+    align-content: start;
+  }
+  #depart,
+  #partie {
+    display: grid;
+    gap: 1.25rem;
+  }
+  .niveaux,
+  #reponses {
+    display: grid;
+    gap: 0.625rem;
+  }
+  .niveaux button,
+  #reponses button {
+    display: grid;
+    min-height: 3.5rem;
+    padding: 0.625rem 1.125rem;
+    border: 2px solid var(--encre);
+    border-radius: var(--rayon);
+    background: #fff;
+    text-align: left;
+    align-content: center;
+    cursor: pointer;
+  }
+  .niveaux button {
+    grid-template-columns: 2.75rem 1fr;
+    column-gap: 1rem;
+  }
+  .niveaux img {
+    grid-row: span 2;
+    height: auto;
+  }
+  .niveaux strong {
+    font: 1.1875rem/1.3 var(--titre);
+  }
+  .niveaux span {
+    color: var(--gris);
+  }
+  .niveaux button:hover,
+  #reponses button:not(:disabled):hover {
+    background: var(--voile);
+  }
+  /* Question, réponses et « Suivant » tiennent sur un petit téléphone. */
+  .en-jeu h1 {
+    font-size: 1.25rem;
+  }
+  #quiz.en-jeu {
+    gap: 0.5rem;
+    scroll-margin-top: 0.5rem;
+  }
+  .en-jeu #partie {
+    gap: 0.75rem;
+  }
+  #reponses {
+    grid-template-columns: 1fr 1fr;
+  }
+  #reponses button {
+    padding: 0.5rem 0.75rem;
+    line-height: 1.2;
+    font-weight: 600;
+  }
+  #reponses button:disabled {
+    border-color: var(--trait);
+    color: var(--gris);
+    cursor: default;
+  }
+  #reponses .oui:disabled {
+    border-color: var(--oui);
+    background: var(--oui);
+    color: #fff;
+  }
+  #reponses .faux:disabled {
+    border-color: #b3121d;
+    color: #b3121d;
+    text-decoration: line-through;
+  }
+  #blason {
+    justify-self: center;
+    width: 7rem;
+    height: auto;
+    filter: drop-shadow(0 0 1px #14181a);
+  }
+  #verdict {
+    min-height: 1.5em;
+    font-weight: 600;
+  }
+  #suivant {
+    justify-self: start;
+  }
+  #fin {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  #fin h2 {
+    flex: 1 1 100%;
+    font-size: clamp(3rem, 16vw, 6rem);
+    outline: none;
+  }
+  #fin p,
+  #fin a {
+    flex: 1 1 100%;
+  }
+  .regles {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 3rem;
+  }
+</style>

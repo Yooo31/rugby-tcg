@@ -1,0 +1,170 @@
+---
+import PreInscription from "../components/PreInscription.astro";
+import Recherche from "../components/Recherche.astro";
+import Page from "../layouts/Page.astro";
+import { CLUBS } from "../lib/catalogue";
+import { ADRESSE_DU_JEU, INSCRIPTION_OUVERTE, LANCEMENT } from "../lib/etat";
+
+/** Cartes montrées tour à tour : du village au Top 14. Images : `public/cartes`. */
+const VEDETTES = ["as-tournefeuille", "aviron-bayonnais", "blagnac-scr", "usa-perpignan", "rc-vannes", "stade-rochelais"].flatMap((id) => CLUBS.find((c) => c.id === id) ?? []);
+const total = CLUBS.length;
+const donnees = [
+  { "@type": "WebSite", name: "Rugby TCG", url: "https://rugby-tcg.fr/", inLanguage: "fr-FR" },
+  {
+    "@type": "VideoGame",
+    name: "Rugby TCG",
+    url: "https://rugby-tcg.fr/",
+    description: `Jeu de cartes à collectionner gratuit sur ${total} clubs de rugby français.`,
+    genre: "Jeu de cartes à collectionner",
+    gamePlatform: "Navigateur web",
+    inLanguage: "fr",
+  },
+];
+---
+
+<Page titre="Rugby TCG : le jeu de cartes des clubs de rugby français" description={`Ouvrez des boosters gratuits et collectionnez ${total} clubs de rugby français, du Top 14 à la Fédérale 3. En attendant la sortie, jouez au club du jour.`} donnees={donnees}>
+  <div class="terrain" aria-hidden="true">
+    {
+      VEDETTES.map((club, i) => (
+        <div class:list={["maillot", { la: i === 0 }]} style={`--un:${club.jeu.colors.primary};--deux:${club.jeu.colors.secondary}`}>
+          <img src={`/cartes/${club.id}.webp`} width="320" height="448" alt="" loading={i === 0 ? "eager" : "lazy"} fetchpriority={i === 0 ? "high" : "auto"} />
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="cadre pile accroche">
+    <h1>Collectionnez les clubs de rugby français</h1>
+    <p>Un jeu de cartes gratuit : {total} clubs, du Top 14 à la Fédérale 3. Ouvrez un booster, tombez peut-être sur le vôtre.</p>
+    {LANCEMENT.etat === "ouvert" ? <a class="bouton" href={ADRESSE_DU_JEU}>Ouvrir un booster</a> : INSCRIPTION_OUVERTE ? <a class="bouton" href="#sortie">Me prévenir de la sortie</a> : <a class="bouton" href="/jouer/club-du-jour/">Jouer au club du jour</a>}
+  </div>
+
+  <section class="cadre jeux">
+    <h2>Jouez tout de suite</h2>
+    <a href="/jouer/club-du-jour/">
+      <svg viewBox="0 0 100 116" aria-hidden="true"><path d="M50 4 92 16V58C92 86 72 104 50 112 28 104 8 86 8 58V16Z" fill="#14181a" /><text x="50" y="62">?</text></svg>
+      <h3>Le club du jour</h3>
+      <p>Un club à deviner, huit essais. Le même pour toute la France.</p>
+    </a>
+    <a href="/jouer/quiz-blasons-rugby/">
+      <img src={`/blasons/muets/${VEDETTES[3]?.muet}.svg`} width="100" height="116" alt="" loading="lazy" />
+      <h3>Le quiz des blasons</h3>
+      <p>Dix blasons sans nom. Combien en reconnaissez-vous ?</p>
+    </a>
+  </section>
+
+  <section class="cadre pile clubs">
+    <h2>Votre club y est-il ?</h2>
+    <Recherche />
+    <a class="bouton clair" href="/clubs/">Voir la carte des clubs</a>
+  </section>
+
+  <PreInscription />
+</Page>
+
+<script>
+  /** Une vedette toutes les trois secondes et demie, un seul tour ; aucune si le visiteur a réduit les animations. */
+  const DUREE = 3500;
+  const maillots = [...document.querySelectorAll(".maillot")];
+  let i = 0;
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const tour = setInterval(() => {
+      if (document.hidden) return;
+      maillots[i]?.classList.remove("la");
+      i = (i + 1) % maillots.length;
+      maillots[i]?.classList.add("la");
+      if (i === 0) clearInterval(tour);
+    }, DUREE);
+  }
+</script>
+
+<style>
+  .terrain {
+    position: relative;
+    height: clamp(19.5rem, 46svh, 30rem);
+    overflow: hidden;
+    border-block: 2px solid var(--encre);
+  }
+  .maillot {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: 100%;
+    place-items: center;
+    background: repeating-linear-gradient(var(--un) 0 25%, var(--deux) 25% 50%);
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 0.01s 0.7s;
+  }
+  .maillot.la {
+    z-index: 1;
+    clip-path: inset(0);
+    transition: clip-path 0.7s cubic-bezier(0.7, 0, 0.2, 1);
+  }
+  .maillot img {
+    width: auto;
+    height: 86%;
+    rotate: -4deg;
+    border-radius: 6%;
+    box-shadow: 0 1.25rem 2.5rem rgb(0 0 0 / 0.45);
+  }
+  .accroche {
+    padding-top: 1.75rem;
+  }
+  .jeux {
+    display: grid;
+    gap: 0.875rem;
+    margin-top: 4rem;
+  }
+  .jeux a {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    column-gap: 1.125rem;
+    align-content: center;
+    padding: 1.125rem;
+    border: 2px solid var(--encre);
+    border-radius: var(--rayon);
+    text-decoration: none;
+  }
+  .jeux a:hover {
+    background: var(--voile);
+  }
+  .jeux a > :first-child {
+    grid-row: span 2;
+    width: 100%;
+    height: auto;
+    align-self: center;
+  }
+  .jeux h3 {
+    align-self: end;
+  }
+  .jeux p {
+    color: var(--gris);
+    line-height: 1.4;
+  }
+  .jeux text {
+    fill: #fff;
+    font: 56px var(--titre);
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
+  .clubs,
+  :global(#sortie) {
+    margin-top: 4rem;
+  }
+  @media (width >= 48rem) {
+    .accroche {
+      padding-top: 2.5rem;
+    }
+    .jeux {
+      grid-template-columns: 1fr 1fr;
+      column-gap: 1.25rem;
+    }
+    .jeux h2 {
+      grid-column: 1 / -1;
+    }
+    .jeux a {
+      grid-template-columns: 6.5rem 1fr;
+      padding: 1.5rem;
+    }
+  }
+</style>

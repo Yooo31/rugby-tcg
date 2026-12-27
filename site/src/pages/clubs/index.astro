@@ -1,0 +1,49 @@
+---
+import CarteFrance from "../../components/CarteFrance.astro";
+import Liens from "../../components/Liens.astro";
+import Recherche from "../../components/Recherche.astro";
+import Page from "../../layouts/Page.astro";
+import { CLUBS, DEPARTEMENTS_DU_SITE, DIVISIONS_DU_SITE, REGIONS_DU_SITE, SAISON } from "../../lib/catalogue";
+const total = CLUBS.length;
+const [premiere, deuxieme] = REGIONS_DU_SITE;
+const part = Math.round((100 * ((premiere?.clubs.length ?? 0) + (deuxieme?.clubs.length ?? 0))) / total);
+---
+
+<Page titre={`Carte des ${total} clubs de rugby français, saison ${SAISON}`} description={`Tous les clubs de rugby du Top 14 à la Fédérale 3 : ${total} clubs à trouver par région, par département, par division ou par nom. Saison ${SAISON}.`} fil={[{ nom: "Clubs", adresse: "/clubs/" }]}>
+  <div class="cadre pile">
+    <h1>Où jouent les {total} clubs de rugby ?</h1>
+    <p>Du Top 14 à la Fédérale 3, saison {SAISON}. Plus la région est foncée, plus elle compte de clubs : {part} % jouent {premiere?.dans} ou {deuxieme?.dans}.</p>
+  </div>
+  <div class="cadre deux">
+    <CarteFrance />
+    <div class="pile">
+      <Recherche />
+      <h2>Par division</h2>
+      <Liens base="/clubs/division/" lieux={DIVISIONS_DU_SITE} />
+      <h2>Par région</h2>
+      <Liens base="/clubs/region/" lieux={REGIONS_DU_SITE} />
+      <h2>Par département</h2>
+      <Liens base="/clubs/departement/" lieux={DEPARTEMENTS_DU_SITE} />
+      <p class="discret">Un département a sa page à partir de cinq clubs. Les autres sont dans celle de leur région.</p>
+    </div>
+  </div>
+</Page>
+
+<style>
+  .deux {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 1.25rem;
+  }
+  h2 {
+    margin-top: 1rem;
+    font-size: 1.375rem;
+  }
+  @media (width >= 56rem) {
+    .deux {
+      grid-template-columns: 1.1fr 1fr;
+      gap: 3.5rem;
+      align-items: start;
+    }
+  }
+</style>

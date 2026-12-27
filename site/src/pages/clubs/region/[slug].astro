@@ -1,0 +1,26 @@
+---
+import PageLieu from "../../../components/PageLieu.astro";
+import { decrire, DEPARTEMENTS_DU_SITE, lesMieuxRepresentes, parDivision, REGIONS_DU_SITE } from "../../../lib/catalogue";
+export const getStaticPaths = () => REGIONS_DU_SITE.map((region) => ({ params: { slug: region.slug }, props: { region } }));
+const { region } = Astro.props;
+const { nom, clubs, slug, id } = region;
+const n = clubs.length;
+const premiers = lesMieuxRepresentes(clubs, "departement");
+const departements = DEPARTEMENTS_DU_SITE.filter((d) => d.clubs[0]?.region === nom);
+---
+
+<PageLieu
+  titre={n === 1 ? `Rugby ${region.dans} : un club en ${clubs[0]?.division}` : `Clubs de rugby ${region.dans} : ${n} clubs`}
+  description={n === 1 ? `${clubs[0]?.nom}, à ${clubs[0]?.ville}, est le seul club ${region.dans} à jouer entre le Top 14 et la Fédérale 3 cette saison.` : decrire(clubs, `les clubs de rugby ${region.dans} par division, du Top 14 à la Fédérale 3.`)}
+  h1={n === 1 ? `Rugby ${region.dans} : un club en ${clubs[0]?.division}` : `${n} clubs de rugby ${region.dans}`}
+  nom={nom}
+  adresse={`/clubs/region/${slug}/`}
+  clubs={clubs}
+  precision="departement"
+  voisins={[
+    { titre: "Par département", base: "/clubs/departement/", lieux: departements },
+    { titre: "Autres régions", base: "/clubs/region/", lieux: REGIONS_DU_SITE.filter((r) => r.id !== id) },
+  ]}
+>
+  {n === 1 ? "Le seul de l’île entre le Top 14 et la Fédérale 3. Les clubs de division régionale ne sont pas encore dans cette liste." : `Du Top 14 à la Fédérale 3, hors divisions régionales : ${parDivision(clubs)}. ${premiers.plusieurs ? "En tête" : "Premier département"} : ${premiers.noms}, avec ${premiers.nombre} clubs${premiers.plusieurs ? " chacun" : ""}.`}
+</PageLieu>

@@ -1,0 +1,161 @@
+/*
+ * Le site est blanc et noir ; les couleurs viennent des clubs. Une page, une
+ * chose à faire. Voir docs/site.md.
+ */
+@font-face {
+  font-family: "Archivo Titre";
+  src: url("/fonts/archivo-titre.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Archivo Texte";
+  src: url("/fonts/archivo-texte.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  --encre: #14181a;
+  --gris: #586066;
+  --trait: #dfe3e5;
+  --fond: #ffffff;
+  --voile: #f3f5f6;
+  --oui: #157a43;
+  --presque: #8a6100;
+  --rayon: 14px;
+  --marge: clamp(1rem, 4vw, 2rem);
+  --titre: "Archivo Titre", "Arial Black", sans-serif;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 5rem;
+}
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--encre);
+  font:
+    400 1.0625rem/1.55 "Archivo Texte",
+    system-ui,
+    sans-serif;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--titre);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+h1 {
+  font-size: clamp(2.125rem, 8.6vw, 4rem);
+}
+h2 {
+  font-size: clamp(1.5rem, 5.4vw, 2.25rem);
+}
+h3 {
+  font-size: 1.1875rem;
+  line-height: 1.2;
+}
+p {
+  margin: 0;
+  max-width: 62ch;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid #0a58d6;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.cadre {
+  width: min(100% - 2 * var(--marge), 66rem);
+  margin-inline: auto;
+}
+.pile {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+.discret {
+  color: var(--gris);
+  font-size: 0.9375rem;
+}
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.5rem 1.375rem;
+  border: 2px solid var(--encre);
+  border-radius: 999px;
+  background: var(--encre);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.bouton:hover {
+  background: #343c40;
+}
+.bouton.clair {
+  background: transparent;
+  color: var(--encre);
+}
+.bouton.clair:hover {
+  background: var(--voile);
+}
+.champ {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0 1rem;
+  border: 2px solid var(--encre);
+  border-radius: var(--rayon);
+  background: #fff;
+}
+.champ::placeholder {
+  color: var(--gris);
+  opacity: 1;
+}
+.invisible {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+[hidden] {
+  display: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

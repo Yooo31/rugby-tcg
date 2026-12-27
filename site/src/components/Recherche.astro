@@ -1,0 +1,113 @@
+---
+/** Recherche d'un club. Le résultat mène à sa ligne dans la page de sa région. */
+interface Props {
+  id?: string;
+}
+const { id = "recherche" } = Astro.props;
+---
+
+<club-recherche class="recherche">
+  <label for={id}>Club, ville ou département</label>
+  <input class="champ" id={id} type="search" autocomplete="off" spellcheck="false" placeholder="Tournefeuille" aria-describedby={`${id}-info`} />
+  <p class="discret" id={`${id}-info`} role="status"></p>
+  <ul></ul>
+  <noscript><p class="discret">La recherche demande JavaScript. Les clubs sont aussi classés <a href="/clubs/">par région</a>.</p></noscript>
+</club-recherche>
+
+<script>
+  import type { Club } from "../lib/club";
+  import { chercher } from "../lib/recherche";
+  import { chargerClubs } from "../lib/navigateur";
+
+  const LIMITE = 20;
+
+  class Recherche extends HTMLElement {
+    connectedCallback() {
+      const champ = this.querySelector("input");
+      const info = this.querySelector("[role=status]");
+      const liste = this.querySelector("ul");
+      if (!champ || !info || !liste) return;
+      champ.addEventListener("focus", () => void chargerClubs(), { once: true });
+      champ.addEventListener("input", async () => {
+        const saisie = champ.value;
+        const clubs = await chargerClubs().catch(() => null);
+        if (champ.value !== saisie) return;
+        if (!clubs) {
+          info.textContent = "La liste n’a pas pu être chargée. Réessayez.";
+          return;
+        }
+        const trouves = chercher(clubs, saisie, LIMITE);
+        liste.replaceChildren(...trouves.map(ligne));
+        info.textContent =
+          saisie.trim() && trouves.length === 0
+            ? `Aucun club pour « ${saisie.trim()} ». Essayez sa ville. Les clubs en division régionale n’y sont pas encore.`
+            : "";
+      });
+    }
+  }
+  function ligne(club: Club): HTMLLIElement {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = `/clubs/region/${club.regionSlug}/#${club.id}`;
+    const img = new Image(40, 46);
+    img.src = `/blasons/${club.id}.svg`;
+    img.alt = "";
+    const nom = document.createElement("strong");
+    nom.textContent = club.nom;
+    const detail = document.createElement("span");
+    detail.textContent = `${club.ville}, ${club.division}`;
+    a.append(img, nom, detail);
+    li.append(a);
+    return li;
+  }
+  customElements.define("club-recherche", Recherche);
+</script>
+
+<style is:global>
+  .recherche {
+    display: block;
+    width: 100%;
+    max-width: 34rem;
+  }
+  .recherche label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-weight: 600;
+  }
+  .recherche ul {
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .recherche ul:not(:empty) {
+    max-height: 26rem;
+    overflow-y: auto;
+  }
+  .recherche li a {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    column-gap: 0.875rem;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--trait);
+    text-decoration: none;
+  }
+  .recherche li img {
+    grid-row: span 2;
+  }
+  .recherche li strong {
+    align-self: end;
+    line-height: 1.2;
+  }
+  .recherche li span {
+    align-self: start;
+    color: var(--gris);
+    font-size: 0.9375rem;
+  }
+  .recherche li a:hover strong {
+    text-decoration: underline;
+  }
+  .recherche [role="status"]:not(:empty) {
+    margin-top: 0.75rem;
+  }
+</style>

@@ -73,6 +73,9 @@ const eslintConfig = defineConfig([
   prettier,
   globalIgnores([
     ".claude/**",
+    // Site public (Astro) : vérifié par `astro check`.
+    "site/dist/**",
+    "site/.astro/**",
     ".next/**",
     "out/**",
     "build/**",

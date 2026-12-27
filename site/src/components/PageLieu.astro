@@ -1,0 +1,89 @@
+---
+/** Page d'un groupe de clubs : région, département ou division. */
+import Page from "../layouts/Page.astro";
+import type { ClubDuSite } from "../lib/catalogue";
+import { compter, SAISON } from "../lib/catalogue";
+import Echarpe from "./Echarpe.astro";
+import Liens from "./Liens.astro";
+import ListeClubs from "./ListeClubs.astro";
+
+interface Props {
+  titre: string;
+  description: string;
+  h1: string;
+  nom: string;
+  adresse: string;
+  clubs: readonly ClubDuSite[];
+  precision?: "departement" | "region";
+  /** Regroupement de la liste. */
+  par?: "division" | "region";
+  parent?: { nom: string; adresse: string };
+  voisins: { titre: string; base: string; lieux: readonly { nom: string; slug: string; clubs: readonly ClubDuSite[] }[] }[];
+}
+const { titre, description, h1, nom, adresse, clubs, precision, par, parent, voisins } = Astro.props;
+const fil = [{ nom: "Clubs", adresse: "/clubs/" }, ...(parent ? [parent] : []), { nom, adresse }];
+const donnees = [
+  {
+    "@type": "ItemList",
+    name: h1,
+    numberOfItems: clubs.length,
+    itemListElement: clubs.map((club, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      item: {
+        "@type": "SportsTeam",
+        name: club.nom,
+        sport: "Rugby à XV",
+        location: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: club.ville, addressRegion: club.region, addressCountry: "FR" } },
+      },
+    })),
+  },
+];
+---
+
+<Page titre={titre} description={description} fil={fil} donnees={donnees}>
+  <div class="cadre pile entete">
+    <h1>{h1}</h1>
+    <p><slot /></p>
+  </div>
+  <Echarpe clubs={clubs} />
+  <div class="cadre liste"><ListeClubs clubs={clubs} precision={precision} par={par} /></div>
+  <aside class="cadre defi">
+    <h2>{clubs.length > 1 ? "Vous les connaissez tous ?" : "Et les autres, vous les connaissez ?"}</h2>
+    <a class="bouton" href="/jouer/quiz-blasons-rugby/">Quiz des blasons</a>
+    <a class="bouton clair" href="/jouer/club-du-jour/">Club du jour</a>
+  </aside>
+  <div class="cadre voisins">
+    {voisins.filter(({ lieux }) => lieux.length > 0).map(({ titre, base, lieux }) => (
+      <section><h2>{titre}</h2><Liens base={base} lieux={lieux} /></section>
+    ))}
+    <p class="discret">{compter(clubs.length)} de seniors masculins, saison {SAISON}. Les divisions régionales, les féminines et les jeunes ne sont pas comptés. Une erreur sur votre club ? <a href="/espace-clubs/">Dites-le-nous</a>.</p>
+  </div>
+</Page>
+
+<style>
+  .entete {
+    padding-bottom: 1.5rem;
+  }
+  .liste {
+    margin-top: 2rem;
+  }
+  .defi {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 3.5rem;
+  }
+  .defi h2 {
+    flex: 1 1 100%;
+  }
+  .voisins {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+  }
+  .voisins h2 {
+    font-size: 1.25rem;
+  }
+</style>
