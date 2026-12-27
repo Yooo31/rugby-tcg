@@ -138,6 +138,47 @@ jobs:
             test-results/
           retention-days: 7
 
+  # Serveur simulé (`pnpm e2e:simule`) : `next dev`, état du joueur en mémoire,
+  # ni Supabase ni build. Les cas difficiles à fabriquer en base (album presque
+  # fini, réserve vide, VIP…). Pas (encore) une vérification obligatoire.
+  e2e-simulated:
+    name: Bout en bout simulé
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Version de Playwright
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Cache du navigateur
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - name: Navigateur
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install chromium
+      - name: Parcours sur le serveur simulé
+        run: pnpm e2e:simule
+      - name: Rapport en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapport-bout-en-bout-simule
+          path: |
+            playwright-report-simule/
+            test-results-simule/
+          retention-days: 7
+
   commits:
     name: Commits
     # Les messages des robots de dépendances ont des lignes trop longues pour

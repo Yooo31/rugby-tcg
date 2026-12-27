@@ -8,6 +8,8 @@ import { E2E_BASE_URL, E2E_PORT, e2eEnv } from "./scripts/e2e/env.mjs";
  */
 export default defineConfig({
   testDir: "./e2e",
+  // Serveur simulé : sa propre configuration (playwright.simule.config.ts).
+  testIgnore: "simule/**",
   fullyParallel: true,
   forbidOnly: Boolean(process.env["CI"]),
   // La 3D sans carte graphique occupe tout le processeur de la CI : les délais
