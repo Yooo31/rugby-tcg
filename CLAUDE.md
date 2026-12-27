@@ -174,7 +174,7 @@ Sens des dépendances : `app → features → (domain, data, components, lib)` ;
 ## Garde-fous de production
 
 - **CSP** (`next.config.ts`) : le navigateur ne parle qu'au site. Toute nouvelle ressource externe (police, image, API) doit y être ajoutée, sinon elle est bloquée sans bruit.
-- **Sentry** : aucune donnée personnelle ne part (`scrubEvent`, `src/lib/sentry/options.ts`). Un nouveau champ sensible s'y retire.
+- **Sentry** : aucune donnée personnelle ne part (`scrubEvent`, `src/lib/sentry/options.ts`). Un nouveau champ sensible s'y retire. Un problème rattrapé qui demande un geste humain (paiement à rembourser…) passe par `reportProblem` (`src/lib/sentry/report.ts`) : la console de Vercel ne garde qu'une heure. Où regarder selon le symptôme : `docs/exploitation.md` (Journaux et erreurs).
 - **Next.js** : versions exactes, `next` et `eslint-config-next` toujours ensemble ; `pnpm audit --prod` sans faille sur `next`. `next build` qui refuse de se lancer (« SecurityFatalError ») est le signal pour monter de version.
 - **Base Supabase injoignable** (`NXDOMAIN`) : le projet gratuit est en pause, bouton **Restore** dans le tableau de bord.
 - Coût : zéro. Ne pas ajouter de service payant (Vercel Hobby interdit l'usage commercial : voir `docs/exploitation.md` avant de monétiser).

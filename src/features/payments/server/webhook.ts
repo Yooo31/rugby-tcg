@@ -2,6 +2,7 @@ import "server-only";
 import type Stripe from "stripe";
 import type { CreditOutcome } from "@/data/server";
 import type { PurchaseProduct } from "@/domain";
+import { reportProblem } from "@/lib/sentry/report";
 import { paidPurchase } from "../lib/checkout";
 
 /** Ce dont le webhook a besoin : injecté pour les tests. */
@@ -54,9 +55,9 @@ async function handleEvent(
       if ("rejected" in purchase) {
         // Un paiement différé (virement) arrive plus tard : rien d'anormal.
         if (purchase.rejected !== "unpaid")
-          console.error(
-            `Paiement Stripe refusé (${purchase.rejected}) : ${event.data.object.id}`,
-          );
+          reportProblem(`Paiement Stripe refusé (${purchase.rejected})`, {
+            session: event.data.object.id,
+          });
         return `ignoré : ${purchase.rejected}`;
       }
       const outcome = await deps.credit(
@@ -72,9 +73,9 @@ async function handleEvent(
       // `charge.refunded`, qui ne trouve rien à retirer.
       const intent = paymentIntentId(event.data.object.payment_intent);
       if (!intent) {
-        console.error(
-          `Paiement à rembourser à la main : ${purchase.reference}`,
-        );
+        reportProblem("Paiement à rembourser à la main", {
+          reference: purchase.reference,
+        });
         return "refusé : à rembourser";
       }
       await deps.refund(intent, purchase.reference);
