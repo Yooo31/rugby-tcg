@@ -111,4 +111,7 @@ export default async function setup(): Promise<void> {
     env: { ...process.env, DIRECT_URL: TEST_DATABASE_URL },
   });
   process.env["TEST_DATABASE_URL"] = TEST_DATABASE_URL;
+  // Le client partagé de l'application (`@/lib/db`, utilisé par
+  // `@/data/server`) vise lui aussi la base jetable, jamais une autre.
+  process.env["DATABASE_URL"] = TEST_DATABASE_URL;
 }

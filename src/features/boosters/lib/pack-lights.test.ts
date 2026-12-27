@@ -1,5 +1,5 @@
-import { Vector3 } from "three";
-import { createSparks } from "./pack-lights";
+import { type PlaneGeometry, Vector3 } from "three";
+import { createBeam, createSparks } from "./pack-lights";
 
 const BURST = { count: 10, speed: 2, spread: 0 };
 
@@ -39,5 +39,21 @@ describe("createSparks", () => {
     const sparks = createSparks();
     sparks.emit(new Vector3(), { ...BURST, count: 1000 });
     expect(alive(sparks)).toBe(200);
+  });
+});
+
+describe("createBeam", () => {
+  it("part éteint, juste sous la déchirure, et suit son avancée", () => {
+    const tearFront = { value: 0 };
+    const { mesh, uniforms } = createBeam(tearFront, 4);
+    expect(uniforms.intensity.value).toBe(0);
+    // Le faisceau commence un peu sous la déchirure et monte au-dessus.
+    const geometry = mesh.geometry as PlaneGeometry;
+    const bottom = mesh.position.y - geometry.parameters.height / 2;
+    expect(bottom).toBeLessThan(4);
+    expect(mesh.position.y).toBeGreaterThan(4);
+    // Même objet que celui de la déchirure : le faisceau la suit sans copie.
+    tearFront.value = 0.5;
+    expect(uniforms.tearFront.value).toBe(0.5);
   });
 });

@@ -26,7 +26,7 @@ Jeu de cartes à collectionner (PWA mobile d'abord) sur les clubs de rugby fran�
 - **TypeScript strict, zéro `any`**, pas de `@ts-ignore` sans commentaire qui le justifie.
 - **Toute couleur, typo, rayon ou durée vient d'un token** de `src/app/globals.css`. Seule exception : les dégradés décoratifs des CSS Modules de carte, et les matières de la scène 3D du sachet (`features/boosters/lib`), que WebGL ne lit pas dans le CSS.
 - **Pas de logo officiel de club** tant que les droits ne sont pas acquis : on utilise `ClubCrest` (blason généré, dessin décrit dans `features/cards/lib/crest.ts` : forme, motif, symbole, sigle, étoiles selon la division). Le symbole et le motif d'un club se choisissent dans sa fiche d'identité (`data/catalog/identity/`, symboles faits pour le Top 14 et la Pro D2) : un symbole générique qui évoque un lieu ou une tradition (volcan, ancre, croix occitane…), jamais une imitation du logo. Les logos sont des marques et des œuvres protégées : ni Wikipédia ni une demande de joueur ne lèvent cette règle.
-- **Toute logique livrée a ses tests**, co-localisés (`foo.ts` → `foo.test.ts`). Seuil de couverture bloquant sur `domain`, `data`, `lib`.
+- **Toute logique livrée a ses tests**, co-localisés (`foo.ts` → `foo.test.ts`). Seuil de couverture bloquant (90 % des lignes) sur `domain`, `data`, `lib`, les `features/*/lib` et les actions serveur du jeu et des paiements (`vitest.config.mts`) ; `data/server` a le sien dans `pnpm test:db` (`vitest.db.config.mts`), seul à toucher Postgres. Une exclusion se justifie par un commentaire dans la config. Le tirage a des tests de fréquences (graine fixe, χ² au risque de 0,1 %, `src/test/statistics.ts`) : toute probabilité publiée en a un.
 - **Ne jamais committer de secret.** Commits conventionnels (`feat:`, `fix:`, `chore:`…), vérifiés par commitlint.
 - **Lire `node_modules/next/dist/docs/`** avant d'utiliser une API Next.js : cette version diffère de ce que l'on croit savoir.
 
@@ -47,7 +47,7 @@ Jeu de cartes à collectionner (PWA mobile d'abord) sur les clubs de rugby fran�
 | `pnpm check`                  | typecheck + lint + fallow + tests + build : avant de conclure |
 | `pnpm fallow`                 | code mort, duplication, santé (régression = échec)            |
 | `pnpm test` / `pnpm test:cov` | tests, avec ou sans couverture                                |
-| `pnpm test:db`                | tests d'intégration contre un Postgres jetable (Docker)       |
+| `pnpm test:db`                | tests d'intégration (Postgres jetable, Docker) et couverture  |
 | `pnpm e2e`                    | tests de bout en bout (Playwright, Supabase local)            |
 | `pnpm e2e:simule`             | bout en bout sur le serveur simulé (sans Supabase ni base)    |
 | `pnpm recette`                | captures et contrôles visuels de chaque écran (hors CI)       |
