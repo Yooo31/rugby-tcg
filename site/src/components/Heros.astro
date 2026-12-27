@@ -10,12 +10,12 @@ const POSEES = [
   { id: "rc-metz", image: "/cartes/rc-metz.webp", rarete: "légendaire", x: 91.1, y: 24.9 },
   { id: "aviron-bayonnais", image: "/accueil/aviron-bayonnais-epic.webp", rarete: "épique", x: 23.4, y: 72.1 },
   { id: "fc-grenoble", image: "/accueil/fc-grenoble-epic.webp", rarete: "épique", x: 85.3, y: 59.9 },
-  { id: "usa-perpignan", image: "/accueil/usa-perpignan-rare.webp", rarete: "rare", x: 67.1, y: 78.2 },
+  { id: "colomiers-rugby", image: "/accueil/colomiers-rugby-rare.webp", rarete: "rare", x: 67.1, y: 78.2 },
 ].flatMap((posee) => {
   const club = CLUBS.find(({ id }) => id === posee.id);
   return club ? [{ ...posee, club }] : [];
 });
-const LEVEE = CLUBS.find(({ id }) => id === "asm-clermont");
+const LEVEE = CLUBS.find(({ id }) => id === "stade-toulousain");
 const allumees = [...POSEES.map(({ club }) => club.regionSlug), LEVEE?.regionSlug ?? ""];
 const ouvert = LANCEMENT.etat === "ouvert";
 ---
@@ -37,7 +37,7 @@ const ouvert = LANCEMENT.etat === "ouvert";
         ))}
       </div>
       <div class="sachet"><img src="/accueil/booster.webp" width="360" height="440" alt="" /></div>
-      <div class="levee"><img src="/accueil/asm-clermont-rare.webp" width="420" height="588" alt={`Carte rare : ${LEVEE?.nom}, ${LEVEE?.division}`} fetchpriority="high" /></div>
+      <div class="levee"><img src="/accueil/stade-toulousain-legendary.webp" width="420" height="588" alt={`Carte légendaire : ${LEVEE?.nom}, ${LEVEE?.division}`} fetchpriority="high" /></div>
     </div>
   </div>
   <div class="actions">
