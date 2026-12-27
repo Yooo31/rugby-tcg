@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  startTransition,
   use,
   useEffect,
   useMemo,
@@ -118,11 +119,15 @@ export function GameProvider({
     Promise.all([repositories.clubs.list(), repositories.albums.list()])
       .then(([clubs, albums]) => {
         if (!isCurrent) return;
-        setCatalog({
-          clubs,
-          clubsById: new Map(clubs.map((club) => [club.id, club])),
-          albums,
-        });
+        // Premier rendu de l'écran entier : en transition, React le découpe
+        // en tranches courtes au lieu de bloquer le téléphone d'un seul tenant.
+        startTransition(() =>
+          setCatalog({
+            clubs,
+            clubsById: new Map(clubs.map((club) => [club.id, club])),
+            albums,
+          }),
+        );
       })
       .catch(() => {
         if (isCurrent) setHasFailed(true);
@@ -138,7 +143,7 @@ export function GameProvider({
     repositories.player
       .get()
       .then((snapshot) => {
-        if (isCurrent) setPlayer(snapshot);
+        if (isCurrent) startTransition(() => setPlayer(snapshot));
       })
       .catch(() => {
         if (isCurrent) setHasFailed(true);
@@ -152,7 +157,8 @@ export function GameProvider({
     () => (snapshot) => {
       // L'état lu par le serveur fait foi : il remplace celui gardé en
       // mémoire (écran restauré par Next.js, éventuellement d'un autre compte).
-      if (snapshot) setPlayer(snapshot);
+      // En transition, comme le catalogue : l'écran se dessine par tranches.
+      if (snapshot) startTransition(() => setPlayer(snapshot));
       else setMustFetch(true);
     },
     [],
