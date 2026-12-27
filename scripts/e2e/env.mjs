@@ -40,5 +40,10 @@ export function e2eEnv() {
     NEXT_PUBLIC_VAPID_PUBLIC_KEY: "",
     VAPID_PRIVATE_KEY: "",
     NEXT_TELEMETRY_DISABLED: "1",
+    // Sentry coupé : sans quoi le DSN de `.env.local` enverrait les erreurs
+    // des tests au vrai projet, et le relais `/monitoring` répondrait 502
+    // quand sentry.io est injoignable (échec du test « sans erreur »).
+    NEXT_PUBLIC_SENTRY_DSN: "",
+    SENTRY_AUTH_TOKEN: "",
   };
 }
