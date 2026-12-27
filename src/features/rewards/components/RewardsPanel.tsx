@@ -5,6 +5,7 @@ import {
   Flame,
   Gift,
   Target,
+  Sparkles,
   Trophy,
   type LucideIcon,
 } from "lucide-react";
@@ -22,6 +23,7 @@ const KINDS: Record<
   album: { label: "Album terminé", icon: BookOpen },
   season: { label: "Passe de saison", icon: Trophy },
   mission: { label: "Mission du jour", icon: Target },
+  welcome: { label: "Mission de bienvenue", icon: Sparkles },
 };
 
 const everything = () => true;

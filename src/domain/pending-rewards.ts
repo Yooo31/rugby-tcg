@@ -5,6 +5,7 @@ import { ownedClubIds } from "./collection";
 import type { PlayerSnapshot } from "./player";
 import type { Reward } from "./reward";
 import type { SeasonTrack } from "./season";
+import type { WelcomeMissionId } from "./welcome-mission";
 
 /** D'où vient une récompense : de quoi la récupérer. */
 export type RewardSource =
@@ -16,7 +17,8 @@ export type RewardSource =
       readonly tier: number;
       readonly track: SeasonTrack;
     }
-  | { readonly type: "mission"; readonly missionId: string };
+  | { readonly type: "mission"; readonly missionId: string }
+  | { readonly type: "welcome"; readonly missionId: WelcomeMissionId };
 
 /** Une récompense gagnée, qui n'attend plus qu'un geste du joueur. */
 export interface PendingReward {
@@ -36,6 +38,7 @@ export type RewardState = Pick<
   | "claimedAlbumIds"
   | "season"
   | "missions"
+  | "welcomeMissions"
 >;
 
 interface RewardCatalog {
@@ -45,14 +48,15 @@ interface RewardCatalog {
 
 /**
  * Tout ce que le joueur peut récupérer maintenant, dans l'ordre du panneau :
- * d'abord ce qui expire (série, cadeaux), puis les albums, les paliers de
- * saison et les missions.
+ * d'abord la bienvenue (le premier geste d'un nouveau joueur), puis ce qui
+ * expire (série, cadeaux), les albums, les paliers de saison et les missions.
  */
 export function pendingRewards(
   player: RewardState,
   catalog: RewardCatalog,
 ): PendingReward[] {
   return [
+    ...welcomeRewards(player),
     ...streakRewards(player),
     ...giveawayRewards(player),
     ...albumRewards(player, catalog),
@@ -130,5 +134,16 @@ function missionRewards({ missions }: RewardState): PendingReward[] {
       title,
       reward,
       source: { type: "mission", missionId: id },
+    }));
+}
+
+function welcomeRewards({ welcomeMissions }: RewardState): PendingReward[] {
+  return welcomeMissions
+    .filter(({ status }) => status === "claimable")
+    .map(({ mission: { id, title, reward } }) => ({
+      key: `welcome:${id}`,
+      title,
+      reward,
+      source: { type: "welcome", missionId: id },
     }));
 }

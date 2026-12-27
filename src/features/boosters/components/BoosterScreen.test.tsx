@@ -67,6 +67,7 @@ async function renderScreen({ alreadyOpened = 0, arrival }: Setup = {}) {
 const nothingToClaim = (snapshot: PlayerSnapshot) => ({
   streak: { ...snapshot.streak, status: "claimed" as const },
   missions: [],
+  welcomeMissions: [],
 });
 const pick = (name: string) => screen.getByRole("button", { name });
 const findReveal = () =>
@@ -161,6 +162,41 @@ describe("BoosterScreen", () => {
     await user.click(pick("Booster général"));
     await user.click(pick("Booster général"));
     expect(openBooster).toHaveBeenCalledOnce();
+  });
+
+  describe("missions de bienvenue", () => {
+    it("montrent la première mission au nouveau joueur", async () => {
+      await renderScreen();
+      // Avant tout booster : la première mission, à faire.
+      expect(
+        screen.getByRole("button", { name: /^Bienvenue 1\/2/ }),
+      ).toHaveTextContent("Ouvrir votre premier booster");
+    });
+
+    it("mènent au panneau Missions, où la mission se récupère", async () => {
+      const user = userEvent.setup();
+      const { player } = await renderScreen({ alreadyOpened: 1 });
+      await user.click(
+        screen.getByRole("button", { name: /^Bienvenue 1\/2.*À récupérer/ }),
+      );
+      const sheet = screen.getByRole("dialog", { name: "Missions du jour" });
+      const welcome = within(sheet).getByRole("region", { name: "Bienvenue" });
+      await user.click(
+        within(welcome).getByRole("button", {
+          name: /^Récupérer Ouvrir votre premier booster/,
+        }),
+      );
+      await waitFor(async () =>
+        expect((await player.get()).welcomeMissions[0]?.status).toBe("claimed"),
+      );
+    });
+
+    it("disparaissent une fois toutes récupérées", async () => {
+      await renderScreen({ arrival: nothingToClaim });
+      expect(
+        screen.queryByRole("button", { name: /^Bienvenue/ }),
+      ).not.toBeInTheDocument();
+    });
   });
 
   describe("réserve vide", () => {

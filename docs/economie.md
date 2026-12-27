@@ -74,6 +74,38 @@ raretés, chaque échange fait dès que possible) :
 À ne pas toucher en V1 : ces rythmes. On mesure d'abord la rétention réelle
 (tableau de bord de l'admin) avant de rééquilibrer.
 
+## 2 bis. Missions de bienvenue
+
+Deux missions, une seule fois par compte (#127) : ouvrir son premier booster
+(**1 booster**), puis activer les notifications (**100 lingots + 1 booster**).
+Constantes `FIRST_BOOSTER_REWARD` et `NOTIFICATIONS_REWARD`
+(`domain/welcome-mission.ts`).
+
+| Mission                | Récompense      | En boosters (100 lingots = 1) |
+| ---------------------- | --------------- | ----------------------------- |
+| Premier booster        | 1 booster       | 1                             |
+| Notifications activées | 100 lingots + 1 | 2                             |
+| **Total, une fois**    |                 | **3, soit ~15 cartes**        |
+
+- **Poids négligeable** à l'échelle de la collection : 3 boosters, c'est moins
+  d'une journée de boosters gratuits (~4) et moins de 1 % des ~2 400 cartes
+  d'une collection complète. Rien à rééquilibrer ailleurs.
+- **Le premier jour compte** : un nouveau joueur vide sa réserve (3 boosters)
+  en une visite. La première mission lui en rend un tout de suite, sans
+  attendre 4 heures, et la seconde deux de plus : de quoi doubler sa première
+  séance.
+- **Les notifications valent plus** parce qu'elles font revenir le joueur
+  (boosters regagnés, rappel du soir, série) : c'est le levier de rétention le
+  moins cher. 100 lingots, c'est le prix d'un booster échangé, ou deux des
+  missions du jour les mieux payées.
+- **Pas de boucle à exploiter** : une seule fois par compte, validée par le
+  serveur à l'enregistrement d'un abonnement ; se désabonner puis se
+  réabonner ne rapporte rien de plus. Multiplier les comptes ne sert à rien :
+  rien ne passe d'un compte à l'autre (pas d'échange de cartes).
+- **Joueurs déjà inscrits** : seulement la mission des notifications, s'ils ne
+  les ont pas déjà activées (100 lingots + 1 booster, une fois) : une
+  incitation à les activer, pas un rattrapage.
+
 ## 3. Ce qu'on vend
 
 | Offre                   | Quand     | Rôle                                                              |

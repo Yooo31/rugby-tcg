@@ -79,6 +79,7 @@ model Player {
   ingotPurchases    IngotPurchase[]
   vipMemberships    VipMembership[]
   missionLog        MissionLog?
+  welcomeMissions   WelcomeMission[]
   claimedAlbums     ClaimedAlbum[]
   boosterOpenings   BoosterOpening[]
   adjustments       AdminAdjustment[]
@@ -148,6 +149,21 @@ model MissionLog {
   player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
 
   @@map("mission_logs")
+}
+
+/// Mission de bienvenue d'un joueur (`domain/welcome-mission.ts`), une ligne
+/// par mission notée : `waived` (inscrit avant leur arrivée), `completed`
+/// (notifications activées) ou `claimed`. Aucune ligne : mission à faire.
+model WelcomeMission {
+  playerId  String   @map("player_id") @db.Uuid
+  missionId String   @map("mission_id")
+  status    String
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz
+
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@id([playerId, missionId])
+  @@map("welcome_missions")
 }
 
 /// Album dont la récompense a été récupérée. Les albums eux-mêmes sont des

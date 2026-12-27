@@ -30,4 +30,5 @@ export * from "./account";
 export * from "./purchase";
 export * from "./promotion";
 export * from "./welcome";
+export * from "./welcome-mission";
 export * from "./local-booster";

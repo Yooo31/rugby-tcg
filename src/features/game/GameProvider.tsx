@@ -95,6 +95,8 @@ function claimFrom(
       return store.claimSeasonTier(source.tier, source.track);
     case "mission":
       return store.claimMission(source.missionId);
+    case "welcome":
+      return store.claimWelcomeMission(source.missionId);
   }
 }
 

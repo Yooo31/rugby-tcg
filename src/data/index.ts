@@ -1,7 +1,7 @@
 import { CATALOG_ALBUMS, CLUB_CATALOG } from "./catalog";
 import { createMockRepositories } from "./mock/repositories";
 import { createMemoryStore } from "./mock/storage";
-import type { Giveaway, Season, VipMembership } from "@/domain";
+import type { Giveaway, Season, VipMembership, WelcomeLog } from "@/domain";
 import type { Rng } from "@/lib/rng";
 import type { Repositories } from "./repositories";
 
@@ -38,6 +38,7 @@ export function createInMemoryRepositories(
     readonly giveaways?: readonly Giveaway[];
     readonly now?: () => Date;
     readonly vipMemberships?: readonly VipMembership[];
+    readonly welcomeMissions?: WelcomeLog;
   } = {},
 ): Repositories {
   return createMockRepositories({

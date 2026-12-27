@@ -66,7 +66,7 @@ src/
     ui/           primitives sans métier (Button, AsyncButton, RoundButton, PaperSheet, PaperSection, RowLink, RewardLabel…)
     layout/       coquille (AppShell : écran-scène, classeur ou page ; ScreenHeader)
   domain/         règles du jeu, pures : club, geo, card, booster, collection, album, power,
-                  mission, reward, pending-rewards, wallet, album-reward, player
+                  mission, welcome-mission, reward, pending-rewards, wallet, album-reward, player
   data/
     repositories.ts   contrats d'accès aux données
     catalog/          clubs et albums du jeu : import Wikipédia + régionales indicatives
@@ -80,7 +80,7 @@ src/
     cards/        ClubCard, ClubCrest, CardDialog, inclinaison 3D
     boosters/     écran principal, et module d'ouverture appelable partout (`BoosterOpeningProvider`, `LocalBoosterButton`)
     collection/   échange de doublons contre un booster
-    rewards/      panneaux Récompenses et Missions, « Tout récupérer »
+    rewards/      panneaux Récompenses et Missions (missions de bienvenue en tête), « Tout récupérer »
     tour/         Le Tour (/tour) : carte de France, objectif, fiche d'une région, rangement des cartes, fête d'un album
     club/         Mon club (/club) : casier, étagère de la saison, rang, caisse de doublons
     binder/       le classeur (/classeur, une adresse par album) : pages de neuf cartes, choix d'album, thèmes

@@ -3,6 +3,7 @@ import { buildPermanentAlbums } from "./album";
 import { MISSION_POOL, type MissionProgress } from "./mission";
 import { pendingRewards, type RewardState } from "./pending-rewards";
 import { seasonProgress } from "./season";
+import { welcomeProgress } from "./welcome-mission";
 
 const clubs = [
   makeClub({ id: "a", division: "top14", department: "31" }),
@@ -20,6 +21,7 @@ const nothing: RewardState = {
   },
   giveaways: [],
   missions: [],
+  welcomeMissions: [],
   collection: [],
   claimedAlbumIds: [],
   season: null,
@@ -147,5 +149,24 @@ describe("pendingRewards", () => {
         catalog,
       ).map(({ title }) => title),
     ).toEqual(["Jour 2", "Ouvrir 2 boosters"]);
+  });
+
+  it("commence par la mission de bienvenue réussie", () => {
+    expect(
+      pendingRewards(
+        {
+          ...nothing,
+          welcomeMissions: welcomeProgress({}, { hasOpenedBooster: true }),
+          streak: { ...nothing.streak, status: "claimable" },
+        },
+        catalog,
+      ).map(({ key, source }) => [key, source]),
+    ).toEqual([
+      [
+        "welcome:first-booster",
+        { type: "welcome", missionId: "first-booster" },
+      ],
+      ["streak", { type: "streak" }],
+    ]);
   });
 });

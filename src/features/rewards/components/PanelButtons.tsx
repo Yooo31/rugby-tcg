@@ -6,7 +6,7 @@ import { RoundButton } from "@/components/ui/round-button";
 import { pendingRewards } from "@/domain";
 import type { ReadyGame } from "@/features/game";
 import { cn } from "@/lib/utils";
-import { MissionsPanel } from "./MissionsPanel";
+import { isMissionReward, MissionsPanel } from "./MissionsPanel";
 import { RewardsPanel } from "./RewardsPanel";
 
 export type GamePanel = "rewards" | "missions";
@@ -28,7 +28,7 @@ export function PanelButtons({
   className,
 }: PanelButtonsProps) {
   const rewards = useMemo(() => pendingRewards(game, game), [game]);
-  const missions = rewards.filter(({ source }) => source.type === "mission");
+  const missions = rewards.filter(isMissionReward);
   const close = () => onOpenChange(null);
 
   return (

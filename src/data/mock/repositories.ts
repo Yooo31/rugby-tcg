@@ -6,6 +6,7 @@ import {
   collectionSchema,
   EMPTY_STREAK,
   EMPTY_WALLET,
+  EMPTY_WELCOME_LOG,
   missionLogSchema,
   ownedSpecialCardSchema,
   parseEquipped,
@@ -20,6 +21,8 @@ import {
   vipMembershipSchema,
   vipUntil,
   type VipMembership,
+  welcomeLogSchema,
+  type WelcomeLog,
 } from "@/domain";
 import type { Rng } from "@/lib/rng";
 import type { Repositories } from "../repositories";
@@ -48,6 +51,7 @@ const KEYS = {
   vipMemberships: "rugby-tcg:vip-memberships",
   vipBoosterAt: "rugby-tcg:vip-booster-at",
   welcomeOfferTaken: "rugby-tcg:welcome-offer-taken",
+  welcomeMissions: "rugby-tcg:welcome-missions",
 } as const;
 
 /** Équipement tel que stocké : un identifiant par sorte, validé à la lecture. */
@@ -118,6 +122,12 @@ function createKeyValuePlayerStore(store: KeyValueStore): PlayerStore {
       z.boolean(),
       false,
     ),
+    welcomeMissions: readJson(
+      store,
+      KEYS.welcomeMissions,
+      welcomeLogSchema,
+      EMPTY_WELCOME_LOG,
+    ),
   });
 
   const write = (record: PlayerRecord): void => {
@@ -137,6 +147,7 @@ function createKeyValuePlayerStore(store: KeyValueStore): PlayerStore {
     writeJson(store, KEYS.vipMemberships, record.vipMemberships);
     writeJson(store, KEYS.vipBoosterAt, record.vipBoosterAt);
     writeJson(store, KEYS.welcomeOfferTaken, record.welcomeOfferTaken);
+    writeJson(store, KEYS.welcomeMissions, record.welcomeMissions);
   };
 
   return {
@@ -159,6 +170,11 @@ interface MockDependencies {
   readonly season?: Season | null;
   /** Périodes de pass VIP de départ, pour les tests du VIP. */
   readonly vipMemberships?: readonly VipMembership[];
+  /**
+   * Missions de bienvenue de départ : notifications activées, ou joueur
+   * inscrit avant leur arrivée (le mock n'a pas d'abonnement Web Push).
+   */
+  readonly welcomeMissions?: WelcomeLog;
 }
 
 /**
@@ -173,8 +189,10 @@ export function createMockRepositories({
   giveaways = [],
   season = null,
   vipMemberships,
+  welcomeMissions,
 }: MockDependencies): Repositories {
   if (vipMemberships) writeJson(store, KEYS.vipMemberships, vipMemberships);
+  if (welcomeMissions) writeJson(store, KEYS.welcomeMissions, welcomeMissions);
   const albums = buildPermanentAlbums(clubs);
   const clubsById = new Map(clubs.map((club) => [club.id, club]));
   const playerStore = createKeyValuePlayerStore(store);
