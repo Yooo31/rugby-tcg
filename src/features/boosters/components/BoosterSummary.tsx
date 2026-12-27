@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import { useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import {
@@ -227,7 +227,7 @@ function Settled({
   readonly children: ReactNode;
 }) {
   return (
-    <motion.div
+    <m.div
       className={className}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -235,6 +235,6 @@ function Settled({
       onAnimationComplete={onShown}
     >
       {children}
-    </motion.div>
+    </m.div>
   );
 }

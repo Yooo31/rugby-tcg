@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import { useRef, useState, type ReactNode } from "react";
 import {
   rarityLabel,
@@ -209,7 +210,7 @@ export function BoosterReveal({
 function PullCaption({ revealed }: { readonly revealed: RevealedCard }) {
   const { colorToken } = PULL_EFFECTS[revealed.pull];
   return (
-    <motion.div
+    <m.div
       className="absolute bottom-0 flex flex-col items-center gap-1.5"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
@@ -233,7 +234,7 @@ function PullCaption({ revealed }: { readonly revealed: RevealedCard }) {
       ) : (
         <PulledCardBadge card={revealed.card} />
       )}
-    </motion.div>
+    </m.div>
   );
 }
 

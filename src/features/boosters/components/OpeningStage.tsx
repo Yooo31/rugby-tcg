@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import type { ReactNode, RefObject } from "react";
 import { PendingLabel } from "@/components/ui/pending-label";
 import { IngotAmount } from "@/components/ui/reward";
@@ -178,13 +178,13 @@ function PackImage({
   readonly hasCards: boolean;
 }) {
   return (
-    <motion.div
+    <m.div
       className="absolute inset-x-0 top-[38.5%] mx-auto w-[min(56vw,27dvh)] -translate-y-1/2"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ delay: canPlay3D() ? IMAGE_DELAY : 0, duration: 0.2 }}
     >
-      <motion.div
+      <m.div
         // Une secousse au toucher, une autre quand les cartes sont là.
         key={hasCards ? "cards" : "waiting"}
         animate={{
@@ -194,7 +194,7 @@ function PackImage({
         transition={{ duration: SHAKE_DURATION_MS / 1000, ease: "easeInOut" }}
       >
         <BoosterPack variant={variant} />
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import {
   useEffect,
   useLayoutEffect,
@@ -141,7 +141,7 @@ export function OverlayActions({
 }) {
   const isSettled = useIsSettled();
   return (
-    <motion.div
+    <m.div
       className="absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-1 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       initial={isAppearing ? { opacity: 0 } : false}
       animate={{ opacity: 1 }}
@@ -160,7 +160,7 @@ export function OverlayActions({
       >
         {secondary}
       </div>
-    </motion.div>
+    </m.div>
   );
 }
 
