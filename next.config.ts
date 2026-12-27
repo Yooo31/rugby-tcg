@@ -77,4 +77,11 @@ export default withSentryConfig(nextConfig, {
   tunnelRoute: "/monitoring",
   widenClientFileUpload: true,
   sourcemaps: { deleteSourcemapsAfterUpload: true },
+  // Erreurs seulement (`tracesSampleRate: 0`, `src/lib/sentry/options.ts`) :
+  // le code des traces et des messages de débogage quitte le bundle du
+  // navigateur (Turbopack l'applique par `compiler.define`).
+  bundleSizeOptimizations: {
+    excludeDebugStatements: true,
+    excludeTracing: true,
+  },
 });
