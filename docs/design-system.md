@@ -67,12 +67,22 @@ Courbe `ease-out-expo`, durées courtes (200 à 700 ms). Le mouvement sert un é
 ## Poids
 
 - Visuels du sachet (`public/boosters`, WebP) : 64 Kio au plus de face, 176 Kio pour l'impression 3D, 32 Kio pour la finition, 16 Kio pour les plis. Un test (`pack-assets.test.ts`) fait échouer la CI au-delà.
-- three.js (≈ 130 Kio compressés) ne se charge qu'avec la scène du sachet (`import()` dans `usePackScene`), donc seulement sur l'écran Boosters ; la recette le vérifie.
+- three.js (≈ 130 Kio compressés) ne se charge qu'avec la scène du sachet (`import()` dans `usePackScene`), donc seulement sur l'écran Boosters, et seulement une fois la page chargée et au calme (`afterPageIdle`, `page-idle.ts`) : l'image fixe du sachet s'affiche d'abord ; la recette le vérifie.
+- Premier affichage (#169) : l'écran Boosters rend ses sachets dès le HTML du serveur (pas de squelette) et les garde à l'arrivée du joueur, image du sachet choisi en `fetchPriority="high"` ; l'état du jeu arrive en transition (`GameProvider`), que React découpe en tranches ; Motion ne charge que `domAnimation` (`LazyMotion`, composants `m.*` importés de `motion/react-m`, jamais `motion.*`) ; Sentry retire du bundle traces et messages de débogage (`bundleSizeOptimizations`). Polices : les six faces de Barlow restent préchargées, sans quoi le titre de l'objectif du Tour change de police après coup (LCP et décalage).
 - La scène s'arrête d'elle-même sur un appareil trop lent (`frame-budget.ts`) : le sachet reste alors immobile. Une seule image de plus de 500 ms suffit (1,5 s pendant les trois premières, où shaders et textures arrivent) ; sinon la médiane de huit images au-delà de 80 ms. Une boucle suspendue (onglet masqué, sachet hors de l'écran, ouverture) repart de zéro.
 
 ## Recette visuelle
 
 `pnpm recette` (Supabase local, comme `pnpm e2e`) capture chaque écran sur Pixel 7, iPhone 14 (moteur Chromium) et bureau, dans `recette-captures/` (ignoré par git), et vérifie : aucun défilement horizontal (y compris en 360×600 et 390×844), console et CSP sans erreur, three.js absent hors de l'écran Boosters, plus aucune animation en boucle sous `prefers-reduced-motion`, écran « Hors-jeu » hors ligne. Les cibles de moins de 44 px sont notées dans le rapport, sans faire échouer. Pas de captures de référence versionnées : le tirage, l'heure et la 3D rendent chaque image différente. Hors de la CI obligatoire.
+
+**Performance (Lighthouse mobile)**, objectif ≥ 90 sur `/`, `/tour`, `/classeur` (au moins 85), accessibilité et bonnes pratiques à 100 :
+
+1. Construire et lancer l'application comme les e2e, sur un port libre : variables de `e2eEnv()` (`scripts/e2e/env.mjs`, avec `E2E_PORT=3169`), puis `pnpm build && pnpm exec next start --port 3169`.
+2. Créer un joueur par `/inscription` avec Playwright (comme `signUp` dans `e2e/helpers.ts`) et écrire ses cookies dans un fichier JSON `{"Cookie": "nom=valeur; …"}`.
+3. Pour chaque page, trois passes `lighthouse http://localhost:3169<page> --chrome-flags="--headless=new" --extra-headers=<fichier> --only-categories=performance,accessibility,best-practices` (préréglage mobile par défaut, limitation simulée), Chromium de Playwright en `CHROME_PATH`, et retenir la médiane.
+4. Machine au calme (charge moyenne sous 3) : la limitation simulée multiplie la durée des tâches observées, un autre build en parallèle fait perdre 10 à 20 points.
+
+Sans carte graphique, Chromium sans tête ne crée pas de contexte WebGL : three.js l'écrit en console et les bonnes pratiques de `/` tombent à 96 ; avec une carte graphique, 100.
 
 ## Ton
 

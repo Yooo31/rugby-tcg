@@ -14,6 +14,14 @@ vi.mock("@/features/game/server/actions", () => {
   };
 });
 
+// Dans le jeu, `MotionPreferences` charge les animations (`LazyMotion`) pour
+// les composants `m.*` (`motion/react-m`). Les tests d'écran s'en passent :
+// `m` y reçoit les animations complètes de `motion`, comme sous `LazyMotion`.
+vi.mock("motion/react-m", async () => {
+  const { motion } = await import("motion/react");
+  return { div: motion.div, section: motion.section, canvas: motion.canvas };
+});
+
 // Paiement : sans Stripe en test, l'ouverture d'un paiement est refusée.
 vi.mock("@/features/payments/server/actions", () => ({
   startCheckout: vi.fn(async () => ({ ok: false, error: "unavailable" })),

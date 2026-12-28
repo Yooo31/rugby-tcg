@@ -9,6 +9,24 @@ const SIDE_SHRINK = 0.34;
 const SIDE_SHADE = 0.5;
 
 /**
+ * Décalage des sachets, en sachets, posé par le serveur pour centrer le sachet
+ * choisi avant que la rangée ne puisse défiler (variable CSS de la rangée).
+ */
+export const PACK_SHIFT = "--pack-shift";
+
+/**
+ * Taille et lumière d'un sachet à `distance` du centre (0 : au centre, 1 : un
+ * voisin ou plus loin), en variables CSS lues par la rangée.
+ */
+export function packShade(distance: number) {
+  const away = Math.min(1, distance);
+  return {
+    "--pack-scale": `${1 - away * SIDE_SHRINK}`,
+    "--pack-light": `${1 - away * SIDE_SHADE}`,
+  } as const;
+}
+
+/**
  * Rangée de sachets que l'on fait glisser : le plus proche du centre est
  * choisi. `isSettled` : la rangée est immobile, la 3D peut remplacer l'image.
  */
@@ -35,16 +53,16 @@ export function usePackCarousel(
     if (!row) return;
     [...row.children].forEach((pack, index) => {
       if (!(pack instanceof HTMLElement)) return;
-      const distance = Math.min(
-        1,
-        Math.abs(centerOf(index) - row.scrollLeft) / (pack.offsetWidth || 1),
-      );
-      pack.style.setProperty("--pack-scale", `${1 - distance * SIDE_SHRINK}`);
-      pack.style.setProperty("--pack-light", `${1 - distance * SIDE_SHADE}`);
+      const distance =
+        Math.abs(centerOf(index) - row.scrollLeft) / (pack.offsetWidth || 1);
+      for (const [name, value] of Object.entries(packShade(distance)))
+        pack.style.setProperty(name, value);
     });
   };
 
   const placeAtSelected = useEffectEvent(() => {
+    // La rangée défile désormais : le décalage d'avant le JavaScript s'efface.
+    rowRef.current?.style.setProperty(PACK_SHIFT, "0");
     rowRef.current?.scrollTo?.({
       left: centerOf(selected),
       behavior: "instant",
@@ -107,5 +125,10 @@ export function usePackCarousel(
     target.current = null;
   };
 
-  return { rowRef, isSettled, goTo, rowProps: { onScroll, onPointerDown } };
+  return {
+    rowRef,
+    isSettled,
+    goTo,
+    rowProps: { onScroll, onPointerDown },
+  };
 }

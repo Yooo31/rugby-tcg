@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft } from "lucide-react";
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import { useEffect, useId, useRef, type ReactNode, type Ref } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { RoundButton } from "@/components/ui/round-button";
@@ -52,7 +52,7 @@ export function RegionSheet({
     region.departments.find(({ code }) => code === department) ?? region;
 
   return (
-    <motion.section
+    <m.section
       ref={ref}
       aria-labelledby={titleId}
       initial={{ y: LOWERED }}
@@ -109,7 +109,7 @@ export function RegionSheet({
         </ButtonLink>
         {action}
       </div>
-    </motion.section>
+    </m.section>
   );
 }
 

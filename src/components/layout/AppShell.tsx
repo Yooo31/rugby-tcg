@@ -204,6 +204,10 @@ function TabBar({
                     alt=""
                     unoptimized
                     loading="eager"
+                    // Le même fichier que le sachet de l'écran Boosters : sur
+                    // les écrans sans grande image, c'est l'image de référence
+                    // du premier affichage, attendue avant les scripts.
+                    fetchPriority="high"
                     className={cn(
                       "relative h-auto w-4.5 -rotate-6 drop-shadow-lg",
                       // Sur une page, il masquerait le texte qui défile dessous.

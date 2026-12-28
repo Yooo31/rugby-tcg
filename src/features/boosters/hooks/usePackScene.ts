@@ -9,6 +9,7 @@ import {
 import type { CosmeticIdOf } from "@/domain";
 import { prefersReducedMotion, REDUCED_MOTION } from "@/lib/motion";
 import { drawCardBack } from "../lib/card-back-canvas";
+import { afterPageIdle } from "../lib/page-idle";
 import type { PackScene } from "../lib/pack-scene";
 import type { PackVariant } from "../lib/pack-variant";
 
@@ -207,6 +208,9 @@ async function loadScene(
 ): Promise<PackScene | null> {
   if (!canPlay3D()) return null;
   try {
+    // L'image fixe du sachet est déjà là : three.js (≈ 130 Kio) et la mise en
+    // place de la scène attendent que l'écran soit affiché et au calme.
+    await afterPageIdle();
     const { createPackScene } = await import("../lib/pack-scene");
     await document.fonts.ready;
     const font = getComputedStyle(document.body).getPropertyValue(

@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useMotionValue, useTransform } from "motion/react";
+import { useMotionValue, useTransform } from "motion/react";
+import * as m from "motion/react-m";
 import type { ReactNode } from "react";
 import { CardBack } from "@/features/cards";
 
@@ -39,7 +40,7 @@ export function FlipCard({
   const backOpacity = useTransform(faceOpacity, (opacity) => 1 - opacity);
 
   return (
-    <motion.div
+    <m.div
       className="relative aspect-5/7 will-change-transform"
       style={{ rotateY, transformPerspective: 1200 }}
       animate={
@@ -53,21 +54,21 @@ export function FlipCard({
       }}
     >
       {/* `will-change` : la face est dessinée d'avance, prête à apparaître. */}
-      <motion.div
+      <m.div
         className="absolute inset-0 will-change-[opacity]"
         style={{ opacity: faceOpacity }}
         aria-hidden={!isTurned}
         data-side="face"
       >
         {face}
-      </motion.div>
-      <motion.div
+      </m.div>
+      <m.div
         className="absolute inset-0 rotate-y-180 will-change-[opacity]"
         style={{ opacity: backOpacity }}
         data-side="back"
       >
         <CardBack />
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 }

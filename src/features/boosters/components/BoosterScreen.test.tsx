@@ -59,7 +59,9 @@ async function renderScreen({ alreadyOpened = 0, arrival }: Setup = {}) {
       </ToastProvider>
     </GameProvider>,
   );
-  const shelf = await screen.findByRole("group", { name: "Choix du booster" });
+  // Les sachets sont là dès le chargement : on attend le reste de l'écran.
+  await waitFor(() => expect(screen.queryByLabelText("Chargement")).toBeNull());
+  const shelf = screen.getByRole("group", { name: "Choix du booster" });
   return { player, shelf, openBooster, openLocalBooster, openVipBooster };
 }
 
@@ -74,6 +76,65 @@ const findReveal = () =>
   screen.findByRole("button", { name: "Tout révéler" }, { timeout: 3000 });
 
 describe("BoosterScreen", () => {
+  it("montre les sachets avant l'état du joueur, le bouton ensuite", async () => {
+    const repositories = createInMemoryRepositories(createSeededRng(5));
+    await repositories.player.setUsername("Testeur");
+    const snapshot = await repositories.player.get();
+    let arrive: (value: PlayerSnapshot) => void = () => {};
+    const pending = new Promise<PlayerSnapshot>((resolve) => {
+      arrive = resolve;
+    });
+    render(
+      <GameProvider
+        repositories={{
+          ...repositories,
+          player: { ...repositories.player, get: () => pending },
+        }}
+      >
+        <ToastProvider describeError={gameErrorMessage}>
+          <BoosterOpeningProvider>
+            <BoosterScreen />
+          </BoosterOpeningProvider>
+        </ToastProvider>
+      </GameProvider>,
+    );
+    const general = pick("Booster général");
+    expect(general).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByLabelText("Chargement")).toHaveAttribute(
+      "aria-busy",
+      "true",
+    );
+    // Un toucher sur le sachet n'ouvre rien tant que le jeu n'est pas chargé.
+    fireEvent.click(general);
+    expect(screen.queryByRole("dialog")).toBeNull();
+
+    arrive(snapshot);
+    expect(
+      await screen.findByRole("heading", {
+        name: `${MAX_FREE_BOOSTERS} boosters à ouvrir`,
+      }),
+    ).toBeInTheDocument();
+    // Le même sachet, gardé : rien n'est redessiné à l'arrivée du joueur.
+    expect(pick("Booster général")).toBe(general);
+  });
+
+  it("laisse le portillon gérer un pseudo à choisir", async () => {
+    const repositories = createInMemoryRepositories(createSeededRng(5));
+    render(
+      <GameProvider repositories={repositories}>
+        <ToastProvider describeError={gameErrorMessage}>
+          <BoosterOpeningProvider>
+            <BoosterScreen />
+          </BoosterOpeningProvider>
+        </ToastProvider>
+      </GameProvider>,
+    );
+    expect(await screen.findByLabelText("Pseudo")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("group", { name: "Choix du booster" }),
+    ).toBeNull();
+  });
+
   it("arrive sur le booster général : ouvrir, révéler, ranger", async () => {
     const user = userEvent.setup();
     const { player } = await renderScreen();
@@ -208,7 +269,7 @@ describe("BoosterScreen", () => {
       expect(
         screen.getByRole("heading", { name: "Réserve vide" }),
       ).toBeInTheDocument();
-      expect(screen.getByRole("timer")).toBeInTheDocument();
+      expect(await screen.findByRole("timer")).toBeInTheDocument();
       await user.click(
         screen.getByRole("button", { name: /Prendre mes récompenses/ }),
       );

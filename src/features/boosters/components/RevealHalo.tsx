@@ -1,4 +1,4 @@
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { PULL_EFFECTS, type BestPull } from "../lib/best-pull";
 import {
@@ -55,7 +55,7 @@ export function RevealHalo({
   );
   const timing = { delay, duration };
   return (
-    <motion.div
+    <m.div
       aria-hidden
       className={styles.halo}
       // Le temps que les couches s'éteignent (`exit` ci-dessous).
@@ -77,7 +77,7 @@ export function RevealHalo({
           className={styles.raysBack}
         />
       ) : null}
-    </motion.div>
+    </m.div>
   );
 }
 
@@ -106,7 +106,7 @@ function Light({
     drawLight(context, color.trim(), layer);
   }, [colorToken, layer]);
   return (
-    <motion.canvas
+    <m.canvas
       ref={ref}
       width={LIGHT_SIZE}
       height={LIGHT_SIZE}

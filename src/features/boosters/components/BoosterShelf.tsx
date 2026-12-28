@@ -1,6 +1,10 @@
-import type { KeyboardEvent } from "react";
+import { useState, type CSSProperties, type KeyboardEvent } from "react";
 import { cn } from "@/lib/utils";
-import { usePackCarousel } from "../hooks/usePackCarousel";
+import {
+  PACK_SHIFT,
+  packShade,
+  usePackCarousel,
+} from "../hooks/usePackCarousel";
 import type { PackVariant } from "../lib/pack-variant";
 import { useIsOpening, usePackStand } from "./BoosterOpening";
 import { BoosterPack } from "./BoosterPack";
@@ -39,6 +43,10 @@ export function BoosterShelf({
 }: BoosterShelfProps) {
   const isOpening = useIsOpening();
   const index = PACKS.findIndex(({ variant }) => variant === selected);
+  // Rendue par le serveur, la rangée s'affiche avant le JavaScript, qui seul
+  // sait la faire défiler : en attendant, les sachets sont décalés et ombrés
+  // pour que le sachet choisi à l'arrivée soit déjà au centre.
+  const [firstIndex] = useState(index);
   const { rowRef, isSettled, goTo, rowProps } = usePackCarousel(
     index,
     (next) => {
@@ -81,6 +89,8 @@ export function BoosterShelf({
         role="group"
         aria-label="Choix du booster"
         onKeyDown={handleKey}
+        // Fixé au premier rendu : le défilement le remet à zéro (`usePackCarousel`).
+        style={{ [PACK_SHIFT]: -firstIndex } as CSSProperties}
         {...rowProps}
         className="flex h-full touch-pan-x snap-x snap-mandatory scrollbar-none overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth px-[calc(50cqw-var(--pick)/2)]"
       >
@@ -88,12 +98,17 @@ export function BoosterShelf({
           <div
             key={variant}
             className="grid h-full w-(--pick) shrink-0 snap-center place-items-center"
+            // Fixé au premier rendu : ensuite, le défilement le tient à jour.
+            style={packShade(Math.abs(position - firstIndex)) as CSSProperties}
           >
             <button
               type="button"
               aria-label={name}
               aria-pressed={variant === selected}
               onClick={() => touch(position)}
+              style={{
+                translate: `calc(var(--pick) * var(${PACK_SHIFT}, 0))`,
+              }}
               className={cn(
                 PACK_SIZE,
                 "scale-(--pack-scale,1) brightness-(--pack-light,1) select-none",
@@ -108,6 +123,8 @@ export function BoosterShelf({
                 <BoosterPack
                   variant={variant}
                   spent={isSpent && variant === selected}
+                  // Premier élément visible de l'écran : il passe avant le reste.
+                  fetchPriority={position === firstIndex ? "high" : undefined}
                 />
               </span>
             </button>

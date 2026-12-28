@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import type { Club, PulledCard, PulledSpecialCard, Rarity } from "@/domain";
 import { ClubCard, SpecialCard } from "@/features/cards";
 import { PULL_EFFECTS, type BestPull } from "../lib/best-pull";
@@ -67,7 +67,7 @@ export function RevealCard({
   const { lead, charge, flip } = flipTiming(revealed.pull, isFirst);
 
   return (
-    <motion.div
+    <m.div
       className="absolute inset-0 will-change-transform"
       style={{ zIndex: order }}
       animate={{
@@ -85,7 +85,7 @@ export function RevealCard({
         ease: "easeOut",
       }}
     >
-      <motion.div
+      <m.div
         className="size-full"
         animate={
           isTurned && isCharged
@@ -102,8 +102,8 @@ export function RevealCard({
           bump={1.14}
           onTurned={onTurned}
         />
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 }
 
