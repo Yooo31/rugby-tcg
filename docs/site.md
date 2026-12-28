@@ -7,9 +7,18 @@ Le but : ramener des joueurs depuis Google et les réseaux. Astro, entièrement 
 - **Peu d'information par écran.** Les questions ont leur page (`/questions/`) ; ajouter une section à l'accueil demande d'en retirer une.
 - **Jeux** (`src/lib`, testés) : `club-du-jour` (même club pour tous, minuit à Paris, quatre jours sur sept en Top 14 ou Pro D2, clocher le samedi) et `quiz` (quatre clubs de même division et de couleurs différentes).
 - **Annuaire** : régions, divisions, et départements d'au moins cinq clubs. Pas de page par club tant qu'elle n'aurait rien de propre : Google déclasse les pages en série.
+- **Chiffres** (`/clubs/chiffres/`) : voir plus bas.
 - **Réglages à la construction** : `LAUNCH_AT` (date ISO, vide = pas de date), `FORMS_URL` (route des formulaires ; vide = celle du jeu en production), `DEMO=1` (formulaire factice, `noindex`).
 - **Commandes** : `pnpm --filter site dev | build | test | typecheck`.
 - **Cible** : Lighthouse mobile à 100 sur les quatre notes, environ 100 Ko par page, 350 Ko pour l’accueil.
+
+## Le rugby français en chiffres
+
+`/clubs/chiffres/`, pour donner aux médias et aux IA une raison de citer le site. Calculs dans `src/lib/chiffres.ts`, à la construction : aucun chiffre n'est écrit à la main, phrases comprises.
+
+- **Périmètre** : le catalogue, donc du Top 14 à la Fédérale 3, seniors masculins, métropole. La page dit que ce n'est pas tout le rugby français : garder cette phrase tant que les régionales manquent.
+- **Faits marquants** : chaque phrase porte sa saison ou son périmètre, pour rester juste une fois sortie de la page.
+- **Couleurs** : lues dans les fiches d'identité. Celles qui ont un `toConfirm` sont écartées, et leur nombre est affiché. Les nuances d'une couleur sont réunies.
 
 ## Identité
 
@@ -88,7 +97,7 @@ Une question nouvelle va d'abord dans ce tableau. Elle rejoint `/questions/` si 
 | Y a-t-il des cartes de joueurs ?                                | `/questions/`                                |
 | **Clubs par région ou division**                                |                                              |
 | Où jouent les clubs de rugby français ?                         | `/clubs/`                                    |
-| Quelle région ou quel département compte le plus de clubs ?     | `/clubs/chiffres/`, arrive avec #188         |
+| Quelle région ou quel département compte le plus de clubs ?     | `/clubs/chiffres/`                           |
 | Quels sont les clubs de rugby en Occitanie ?                    | `/clubs/region/occitanie/` (une par région)  |
 | Y a-t-il un club de rugby de haut niveau en Corse ?             | `/clubs/region/corse/`                       |
 | Quels sont les clubs de rugby en Haute-Garonne ?                | `/clubs/departement/haute-garonne/` (idem)   |

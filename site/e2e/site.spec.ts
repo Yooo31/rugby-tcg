@@ -7,6 +7,7 @@ const PAGES = [
   "/jouer/club-du-jour/",
   "/jouer/quiz-blasons-rugby/",
   "/clubs/",
+  "/clubs/chiffres/",
   "/clubs/region/occitanie/",
   "/clubs/departement/haute-garonne/",
   "/clubs/division/federale-3/",

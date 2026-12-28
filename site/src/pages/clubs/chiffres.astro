@@ -1,0 +1,145 @@
+---
+import Tableau from "../../components/Tableau.astro";
+import Page from "../../layouts/Page.astro";
+import { CLUBS, compter, DEPARTEMENTS_DU_SITE, DIVISIONS_DU_SITE, REGIONS_DU_SITE, SAISON, type Lieu } from "../../lib/catalogue";
+import { couleursPortees, faitsMarquants, parDepartement, part } from "../../lib/chiffres";
+
+const total = CLUBS.length;
+const departements = parDepartement(CLUBS);
+const avecClub = departements.filter(({ nombre }) => nombre > 0);
+const sansClub = departements.filter(({ nombre }) => nombre === 0);
+const couleurs = couleursPortees(CLUBS);
+const faits = faitsMarquants({ saison: SAISON, total, regions: REGIONS_DU_SITE, departements, couleurs });
+
+/** Une couleur portée par moins d'un club sur cent n'apprend rien. */
+const PART_MIN = 0.01;
+const couleursMontrees = couleurs.rangs.filter(({ nombre }) => nombre >= PART_MIN * couleurs.connus);
+
+const lignesDe = (base: string, lieux: readonly Pick<Lieu, "nom" | "slug" | "clubs">[]) =>
+  lieux.map(({ nom, slug, clubs }) => ({ nom, adresse: `${base}${slug}/`, valeurs: [clubs.length, part(clubs.length, total)] }));
+const pages = new Map(DEPARTEMENTS_DU_SITE.map(({ code, slug }) => [code, `/clubs/departement/${slug}/`]));
+const majuscule = (texte: string) => texte.charAt(0).toUpperCase() + texte.slice(1);
+
+const LICENCE = "https://creativecommons.org/licenses/by-sa/4.0/deed.fr";
+// Les couleurs restent hors du jeu de données et de sa licence : beaucoup viennent
+// des fiches de la FFR, que nous ne pouvons pas donner à reprendre.
+const donnees = [
+  {
+    "@type": "Dataset",
+    name: `Clubs de rugby français par division, région et département, saison ${SAISON}`,
+    description: `${total} clubs seniors masculins, du Top 14 à la Fédérale 3, comptés par division, région et département, saison ${SAISON}.`,
+    url: new URL(Astro.url.pathname, Astro.site).href,
+    license: LICENCE,
+    creator: { "@type": "Organization", name: "Rugby TCG", url: new URL("/", Astro.site).href },
+    isBasedOn: ["https://fr.wikipedia.org/", "https://www.wikidata.org/"],
+    temporalCoverage: SAISON.replace("-", "/"),
+    spatialCoverage: "France métropolitaine",
+    inLanguage: "fr",
+    isAccessibleForFree: true,
+  },
+];
+---
+
+<Page
+  titre={`Le rugby français en chiffres, saison ${SAISON}`}
+  description={`${total} clubs du Top 14 à la Fédérale 3, comptés par région, département et division. Départements sans club et couleurs les plus portées, saison ${SAISON}.`}
+  fil={[{ nom: "Clubs", adresse: "/clubs/" }, { nom: "Le rugby français en chiffres", adresse: "/clubs/chiffres/" }]}
+  donnees={donnees}
+>
+  <div class="cadre pile">
+    <h1>Le rugby français en chiffres</h1>
+    <p>{total} clubs de seniors masculins, du Top 14 à la Fédérale 3, saison {SAISON}.</p>
+    <ul class="faits">{faits.map((fait) => <li>{fait}</li>)}</ul>
+  </div>
+
+  <div class="cadre tableaux">
+    <section>
+      <h2>Par division</h2>
+      <Tableau legende={`Clubs par division, saison ${SAISON}`} colonnes={["Division", "Clubs", "Part"]} lignes={lignesDe("/clubs/division/", DIVISIONS_DU_SITE)} />
+    </section>
+    <section>
+      <h2>Par région</h2>
+      <Tableau legende={`Clubs par région, saison ${SAISON}`} colonnes={["Région", "Clubs", "Part"]} lignes={lignesDe("/clubs/region/", REGIONS_DU_SITE)} />
+    </section>
+    <section>
+      <h2>Par département</h2>
+      <details>
+        <summary>Voir les {avecClub.length} départements qui ont un club</summary>
+        <Tableau
+          legende={`Clubs par département, saison ${SAISON}`}
+          colonnes={["Département", "Clubs", "Part"]}
+          lignes={avecClub.map(({ code, nom, nombre }) => ({ nom: `${nom} (${code})`, adresse: pages.get(code), valeurs: [nombre, part(nombre, total)] }))}
+        />
+      </details>
+      {sansClub.length > 0 && (
+        <>
+          <h3>Sans club à ces niveaux</h3>
+          <p>{sansClub.map(({ nom, code }) => `${nom} (${code})`).join(", ")}.</p>
+        </>
+      )}
+    </section>
+    <section>
+      <h2>Couleurs les plus portées</h2>
+      <Tableau legende="Clubs qui portent chaque couleur" colonnes={["Couleur", "Clubs", "Part"]} lignes={couleursMontrees.map(({ nom, nombre }) => ({ nom: majuscule(nom), valeurs: [nombre, part(nombre, couleurs.connus)] }))} />
+      <p class="discret">Un club porte souvent deux ou trois couleurs : le total dépasse 100 %. Les nuances sont réunies, le bleu ciel compte pour du bleu. Calcul sur {compter(couleurs.connus)}{couleurs.ecartes > 0 && ` ; ${compter(couleurs.ecartes)} aux couleurs inconnues ou à confirmer ${couleurs.ecartes > 1 ? "sont laissés" : "est laissé"} de côté`}.</p>
+    </section>
+  </div>
+
+  <section class="cadre pile methode">
+    <h2>D’où viennent ces chiffres</h2>
+    <p><strong>Ce n’est pas tout le rugby français.</strong> Nous comptons les clubs engagés dans les championnats nationaux et fédéraux seniors masculins. Les divisions régionales, les féminines, les jeunes, les équipes réserves et l’outre-mer n’y sont pas. Un département « sans club » peut donc en avoir à un autre niveau.</p>
+    <p><strong>Méthode.</strong> Un club compte une fois, dans la division de son équipe première et le département de sa commune. Le Servette RC, basé à Genève, est écarté. Les parts sont arrondies.</p>
+    <p><strong>Sources.</strong> Wikipédia pour les divisions, Wikidata pour les communes, Wikipédia et les fiches des clubs à la FFR pour l’essentiel des couleurs, relues une à une.</p>
+    <p><strong>Licence.</strong> Vous pouvez reprendre les comptes par division, région et département sous <a href={LICENCE}>CC BY-SA 4.0</a>, en citant Rugby TCG et Wikipédia. Les couleurs n’en font pas partie.</p>
+    <p class="discret">Une erreur sur votre club ? <a href="/espace-clubs/">Dites-le-nous</a>.</p>
+  </section>
+</Page>
+
+<style>
+  .faits {
+    display: grid;
+    gap: 0.875rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .faits li {
+    max-width: 60ch;
+    padding-left: 1rem;
+    border-left: 3px solid var(--or);
+  }
+  .tableaux {
+    display: grid;
+    gap: 3rem;
+    margin-top: 3rem;
+  }
+  h2 {
+    margin-bottom: 0.5rem;
+    font-size: 1.9rem;
+  }
+  h3 {
+    margin: 1.5rem 0 0.5rem;
+    font-size: 1.4rem;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .tableaux .discret {
+    margin-top: 0.75rem;
+  }
+  .methode {
+    margin-top: 3.5rem;
+  }
+  @media (width >= 56rem) {
+    .tableaux {
+      grid-template-columns: 1fr 1fr;
+      gap: 3.5rem;
+      align-items: start;
+    }
+  }
+</style>
