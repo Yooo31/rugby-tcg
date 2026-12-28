@@ -1,0 +1,59 @@
+---
+/** Tableau de nombres : un nom par ligne, parfois un lien, puis ses valeurs. */
+interface Props {
+  /** Lue par les lecteurs d'écran : le titre visible est au-dessus. */
+  legende: string;
+  colonnes: readonly string[];
+  lignes: readonly { nom: string; adresse?: string; valeurs: readonly (number | string)[] }[];
+}
+const { legende, colonnes, lignes } = Astro.props;
+---
+
+<table>
+  <caption class="invisible">{legende}</caption>
+  <thead><tr>{colonnes.map((colonne) => <th scope="col">{colonne}</th>)}</tr></thead>
+  <tbody>
+    {lignes.map(({ nom, adresse, valeurs }) => (
+      <tr>
+        <th scope="row">{adresse ? <a href={adresse}>{nom}</a> : nom}</th>
+        {valeurs.map((valeur) => <td>{valeur}</td>)}
+      </tr>
+    ))}
+  </tbody>
+</table>
+
+<style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  tr {
+    border-bottom: 1px solid var(--trait);
+  }
+  th,
+  td {
+    height: 2.75rem;
+    padding: 0 0 0 1rem;
+    text-align: right;
+    white-space: nowrap;
+  }
+  th:first-child {
+    padding-left: 0;
+    text-align: left;
+    white-space: normal;
+  }
+  thead th {
+    color: var(--doux);
+    font-weight: 400;
+    font-size: 0.9375rem;
+  }
+  tbody th {
+    font: 700 1.2rem/1.1 var(--titre);
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+</style>
