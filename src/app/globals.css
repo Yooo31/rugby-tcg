@@ -170,6 +170,14 @@
   html {
     color-scheme: dark;
     background: var(--color-night);
+    /*
+     * Application installée sur iPhone (iOS 26) : tant que la page est plus
+     * courte que l'écran, iOS réduit la fenêtre de la hauteur de la barre
+     * d'état et laisse une bande noire en bas. Une page aussi haute que l'écran
+     * la lui rend. Ailleurs l'encoche vaut 0 et rien ne change ; `100lvh` borne
+     * le tout, pour ne jamais faire défiler. https://webkit.org/b/301108
+     */
+    min-height: min(100lvh, calc(100% + env(safe-area-inset-top)));
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -200,6 +208,28 @@
       radial-gradient(60% 40% at 100% 0%, #cfe9ff1a, transparent 70%),
       radial-gradient(90% 45% at 50% 115%, #1fae5f33, transparent 70%),
       repeating-linear-gradient(90deg, #37d67f05 0 72px, transparent 72px 144px);
+  }
+
+  /*
+   * iPhone et iPad (`-webkit-touch-callout` n'existe que là) : depuis iOS 26, le
+   * système floute le haut d'une application installée, barre du jeu comprise,
+   * sauf si un élément fixe, uni et opaque, sur toute la largeur et haut de plus
+   * de 10 px, en occupe le bord. Il en donne aussi la couleur à la barre d'état.
+   * Elle passe au-dessus des onglets, en haut sur tablette, et reste dans la
+   * marge que `--hud-height` garde libre.
+   */
+  @supports (-webkit-touch-callout: none) {
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 45;
+      height: max(0.75rem, env(safe-area-inset-top));
+      pointer-events: none;
+      background-color: var(--color-scene);
+      /* Fondu vers le décor, sans arête. */
+      box-shadow: 0 0 0.5rem var(--color-scene);
+    }
   }
 
   h1,

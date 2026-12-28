@@ -26,7 +26,10 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: APP_NAME,
-    statusBarStyle: "black-translucent",
+    // Pas `black-translucent` : iOS 26 floute alors le haut du jeu et raccourcit
+    // la fenêtre (voir `globals.css`). iOS lit ce réglage à l'installation : une
+    // icône déjà posée garde l'ancien tant qu'on ne l'a pas retirée puis remise.
+    statusBarStyle: "default",
   },
 };
 
