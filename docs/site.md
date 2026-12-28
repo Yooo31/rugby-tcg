@@ -11,6 +11,20 @@ Le but : ramener des joueurs depuis Google et les réseaux. Astro, entièrement 
 - **Commandes** : `pnpm --filter site dev | build | test | typecheck`.
 - **Cible** : Lighthouse mobile à 100 sur les quatre notes, environ 100 Ko par page, 350 Ko pour l’accueil.
 
+## Identité
+
+La même fiche partout, mot pour mot : Google et les IA recoupent le site, les réseaux et le dépôt. Source : `site/src/lib/identite.ts` (un test compare les deux).
+
+- **Nom** : Rugby TCG
+- **Phrase** (bios Instagram et TikTok, description du dépôt GitHub) : Le jeu de cartes à collectionner gratuit sur les clubs de rugby français.
+- **Description longue** : Rugby TCG est un jeu de cartes à collectionner gratuit sur les clubs de rugby français, du Top 14 à la Fédérale 3. Vous ouvrez des boosters, vous collectionnez les cartes des clubs et vous complétez la France région par région. Le jeu s’ouvre dans le navigateur, sur téléphone comme sur ordinateur, et les achats y sont facultatifs. C’est un jeu indépendant, sans lien avec la FFR, la LNR ni les clubs.
+- **Adresse** : https://rugby-tcg.fr
+- **Contact** : contact@yoanmartins.fr
+- **Comptes officiels** : aucun pour l'instant. Un compte créé s'ajoute ici et dans `COMPTES_OFFICIELS`, ce qui remplit `sameAs`.
+- **Logo** : l'emblème de l'en-tête (`favicon.svg`), en attendant #91.
+
+Toujours « Rugby TCG », sans variante ; `verifier` le contrôle, avec l'éditeur déclaré sur l'accueil.
+
 ## Vérifications
 
 Job **Site** de `ci.yml`, sur chaque PR et sur `main`. En local, dans l'ordre :
