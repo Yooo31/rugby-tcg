@@ -12,7 +12,7 @@ const part = Math.round((100 * ((premiere?.clubs.length ?? 0) + (deuxieme?.clubs
 <Page titre={`Carte des ${total} clubs de rugby français, saison ${SAISON}`} description={`Tous les clubs de rugby du Top 14 à la Fédérale 3 : ${total} clubs à trouver par région, par département, par division ou par nom. Saison ${SAISON}.`} fil={[{ nom: "Clubs", adresse: "/clubs/" }]}>
   <div class="cadre pile">
     <h1>Où jouent les {total} clubs de rugby ?</h1>
-    <p>Du Top 14 à la Fédérale 3, saison {SAISON}. Plus la région est claire, plus elle compte de clubs : {part} % jouent {premiere?.dans} ou {deuxieme?.dans}.</p>
+    <p>{part} % des {total} clubs de rugby du Top 14 à la Fédérale 3 jouent {premiere?.dans} ou {deuxieme?.dans}, saison {SAISON}. Plus la région est claire, plus elle compte de clubs.</p>
   </div>
   <div class="cadre deux">
     <CarteFrance />

@@ -9,6 +9,7 @@ const donnees = [{ "@type": "VideoGame", name: "Le club du jour", url: `${ADRESS
 <Page titre="Club du jour : devinez le club de rugby en 8 essais" description="Chaque jour, un club de rugby français à deviner en huit essais, du Top 14 à la Fédérale 3. Indices sur la division, la région et les couleurs. Gratuit." fil={[{ nom: "Mini-jeux", adresse: "/jouer/" }, { nom: "Club du jour", adresse: "/jouer/club-du-jour/" }]} donnees={donnees}>
   <div class="cadre etroit" id="jeu">
     <h1>Quel est le club du jour ?</h1>
+    <p>Chaque jour, un club de rugby français est à deviner en {ESSAIS} essais.</p>
     <p class="etat" id="etat" role="status">Proposez un club : les indices vous guident.</p>
     <noscript><p>Ce jeu demande JavaScript. Sans lui, vous pouvez parcourir <a href="/clubs/">la carte des clubs</a>.</p></noscript>
 

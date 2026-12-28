@@ -6,6 +6,7 @@ import VotreClub from "../components/VotreClub.astro";
 import Page from "../layouts/Page.astro";
 import { ADRESSE } from "../lib/adresse";
 import { CLUBS } from "../lib/catalogue";
+import { DESCRIPTION_LONGUE, NOM, organisation, PUBLIE_PAR } from "../lib/identite";
 
 const total = CLUBS.length;
 const GESTES = [
@@ -14,15 +15,17 @@ const GESTES = [
   { nom: "Compléter", texte: "Région après région, la France s’allume.", image: "tour", alt: "La France du jeu, avec ses régions allumées" },
 ];
 const donnees = [
-  { "@type": "WebSite", name: "Rugby TCG", url: `${ADRESSE}/`, inLanguage: "fr-FR" },
+  organisation(),
+  { "@type": "WebSite", name: NOM, url: `${ADRESSE}/`, inLanguage: "fr-FR", publisher: PUBLIE_PAR },
   {
     "@type": "VideoGame",
-    name: "Rugby TCG",
+    name: NOM,
     url: `${ADRESSE}/`,
-    description: `Jeu de cartes à collectionner gratuit sur ${total} clubs de rugby français.`,
+    description: DESCRIPTION_LONGUE,
     genre: "Jeu de cartes à collectionner",
     gamePlatform: "Navigateur web",
     inLanguage: "fr",
+    publisher: PUBLIE_PAR,
   },
 ];
 ---
