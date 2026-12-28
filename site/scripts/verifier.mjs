@@ -74,8 +74,10 @@ for (const page of pages) {
     ...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs),
   ].flatMap(([, json]) => JSON.parse(json)["@graph"]);
   if (page === ACCUEIL) verifierEditeur(donnees);
-  for (const [ecrit] of html.replace(SCRIPTS, "").matchAll(NOM_OU_VARIANTE))
-    if (ecrit !== NOM) defauts.push(`${page} : « ${ecrit} » au lieu de ${NOM}`);
+  for (const texte of html.split(SCRIPTS))
+    for (const [ecrit] of texte.matchAll(NOM_OU_VARIANTE))
+      if (ecrit !== NOM)
+        defauts.push(`${page} : « ${ecrit} » au lieu de ${NOM}`);
   for (const [, cible] of html.matchAll(/(?:href|src)="(\/[^"#]*)/g)) {
     const fichier = cible.slice(1) + (cible.endsWith("/") ? "index.html" : "");
     if (!existsSync(new URL(fichier, DIST)))
