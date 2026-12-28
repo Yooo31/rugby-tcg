@@ -130,7 +130,9 @@ describe("BoosterScreen", () => {
       </GameProvider>,
     );
     expect(await screen.findByLabelText("Pseudo")).toBeInTheDocument();
-    expect(screen.queryByRole("group", { name: "Choix du booster" })).toBeNull();
+    expect(
+      screen.queryByRole("group", { name: "Choix du booster" }),
+    ).toBeNull();
   });
 
   it("arrive sur le booster général : ouvrir, révéler, ranger", async () => {
