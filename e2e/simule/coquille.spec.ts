@@ -45,4 +45,7 @@ test("la barre d'état d'iOS garde sa place au-dessus du jeu", async ({
   await expect(
     page.locator('meta[name="apple-mobile-web-app-status-bar-style"]'),
   ).toHaveAttribute("content", "default");
+  // La bande n'est peinte que sur iOS ; ici, on vérifie qu'elle est bien là, en
+  // vrai élément.
+  await expect(page.locator("body > .status-band")).toHaveCount(1);
 });

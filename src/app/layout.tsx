@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Geist } from "next/font/google";
+import { StatusBand } from "@/components/layout/StatusBand";
 import { ServiceWorkerRegistration } from "@/components/layout/ServiceWorkerRegistration";
 import "./globals.css";
 
@@ -46,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${barlowCondensed.variable} antialiased`}
     >
       <body>
+        <StatusBand />
         {children}
         <ServiceWorkerRegistration />
       </body>
