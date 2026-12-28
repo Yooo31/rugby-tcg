@@ -11,9 +11,9 @@ const donnees = [{ "@type": "VideoGame", name: "Quiz des blasons de rugby", url:
 <Page titre="Quiz rugby : reconnaissez les clubs à leur blason" description="Dix blasons de clubs de rugby français sans leur nom, quatre réponses. Trois niveaux, du Top 14 à la Fédérale 3. Gratuit et sans compte." fil={[{ nom: "Mini-jeux", adresse: "/jouer/" }, { nom: "Quiz des blasons", adresse: "/jouer/quiz-blasons-rugby/" }]} donnees={donnees}>
   <div class="cadre etroit" id="quiz">
     <h1 id="titre">À qui est ce blason ?</h1>
-    <noscript><p>Ce quiz demande JavaScript. Sans lui, vous pouvez parcourir <a href="/clubs/">la carte des clubs</a>.</p></noscript>
     <div id="depart">
-      <p>{QUESTIONS} blasons, quatre réponses à chaque fois. Choisissez votre niveau.</p>
+      <p>{QUESTIONS} blasons de clubs de rugby français sont à reconnaître, avec quatre réponses à chaque fois. Choisissez votre niveau.</p>
+      <noscript><p>Ce quiz demande JavaScript. Sans lui, vous pouvez parcourir <a href="/clubs/">la carte des clubs</a>.</p></noscript>
       <div class="niveaux">
         {NIVEAUX.map(({ id, nom, detail }, i) => <button type="button" data-niveau={id}><img src={`/blasons/muets/${EXEMPLES[i]?.muet}.svg`} width="100" height="116" alt="" /><strong>{nom}</strong><span>{detail}</span></button>)}
       </div>

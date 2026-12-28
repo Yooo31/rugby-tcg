@@ -11,6 +11,8 @@ interface Props {
   titre: string;
   description: string;
   h1: string;
+  /** Première phrase, qui répond au titre et se comprend seule (`lib/reponses.ts`). */
+  reponse: string;
   nom: string;
   adresse: string;
   clubs: readonly ClubDuSite[];
@@ -20,7 +22,7 @@ interface Props {
   parent?: { nom: string; adresse: string };
   voisins: { titre: string; base: string; lieux: readonly { nom: string; slug: string; clubs: readonly ClubDuSite[] }[] }[];
 }
-const { titre, description, h1, nom, adresse, clubs, precision, par, parent, voisins } = Astro.props;
+const { titre, description, h1, reponse, nom, adresse, clubs, precision, par, parent, voisins } = Astro.props;
 /** En dessous, les bandes sont si larges qu’on dirait un défaut. */
 const MIN_ECHARPE = 3;
 const fil = [{ nom: "Clubs", adresse: "/clubs/" }, ...(parent ? [parent] : []), { nom, adresse }];
@@ -46,7 +48,7 @@ const donnees = [
 <Page titre={titre} description={description} fil={fil} donnees={donnees}>
   <div class="cadre pile entete">
     <h1>{h1}</h1>
-    <p><slot /></p>
+    <p>{reponse} <slot /></p>
   </div>
   {clubs.length >= MIN_ECHARPE && <Echarpe clubs={clubs} />}
   <div class="cadre liste"><ListeClubs clubs={clubs} precision={precision} par={par} /></div>
