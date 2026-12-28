@@ -6,7 +6,7 @@ export function VipBadge({ className }: { readonly className?: string }) {
   return (
     <span
       className={cn(
-        "border-gold/50 bg-gold/10 text-gold inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-bold tracking-wider",
+        "bg-gold text-night inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold tracking-wider",
         className,
       )}
     >

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 // La clé publique est lue au chargement du module : à définir avant l'import.
 vi.hoisted(() => {
   process.env["NEXT_PUBLIC_VAPID_PUBLIC_KEY"] = "clé-publique";
@@ -53,6 +53,27 @@ describe("activation des notifications", () => {
     expect(
       await screen.findByRole("button", { name: "Activer les notifications" }),
     ).toBeInTheDocument();
+  });
+
+  it("prévient le jeu de l'abonnement, pour la mission de bienvenue", async () => {
+    const user = userEvent.setup();
+    const onSubscribed = vi.fn(async () => undefined);
+    vi.mocked(push.subscribeDevice).mockResolvedValueOnce(subscription);
+    vi.mocked(actions.subscribePush).mockResolvedValueOnce(true);
+    render(<NotificationsToggle onSubscribed={onSubscribed} />);
+    await user.click(
+      await screen.findByRole("button", { name: "Activer les notifications" }),
+    );
+    await waitFor(() => expect(onSubscribed).toHaveBeenCalledOnce());
+  });
+
+  it("renvoie au serveur un abonnement déjà présent sur l'appareil", async () => {
+    const onSubscribed = vi.fn(async () => undefined);
+    vi.mocked(push.currentSubscription).mockResolvedValue(subscription);
+    vi.mocked(actions.subscribePush).mockResolvedValueOnce(true);
+    render(<NotificationsToggle onSubscribed={onSubscribed} />);
+    await waitFor(() => expect(onSubscribed).toHaveBeenCalledOnce());
+    expect(actions.subscribePush).toHaveBeenCalledWith(subscription.toJSON());
   });
 
   it("propose de réessayer si le serveur refuse l'abonnement", async () => {

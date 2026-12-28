@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { createInMemoryRepositories } from "@/data";
-import { SEASON_TIERS, type Season } from "@/domain";
+import { SEASON_TIERS, type PlayerSnapshot, type Season } from "@/domain";
 import { GameProvider } from "@/features/game";
 import { SeasonScreen } from "./SeasonScreen";
 
@@ -49,6 +50,50 @@ describe("SeasonScreen", () => {
         name: /Acheter Passe de saison, voie payante pour 5,99/,
       }),
     ).toBeInTheDocument();
+  });
+
+  it("repère le palier courant et récupère sa récompense gratuite", async () => {
+    const user = userEvent.setup();
+    const repositories = createInMemoryRepositories(undefined, { season });
+    await repositories.player.setUsername("Testeur");
+    const start = await repositories.player.get();
+    const progress = start.season!;
+    const player: PlayerSnapshot = {
+      ...start,
+      season: {
+        ...progress,
+        tier: 2,
+        tiers: progress.tiers.map((entry) =>
+          entry.tier === 2
+            ? { ...entry, free: { ...entry.free, status: "claimable" } }
+            : entry,
+        ),
+      },
+    };
+    const claimSeasonTier = vi.fn(async () => player);
+    render(
+      <GameProvider
+        repositories={{
+          ...repositories,
+          player: {
+            ...repositories.player,
+            get: async () => player,
+            claimSeasonTier,
+          },
+        }}
+      >
+        <SeasonScreen />
+      </GameProvider>,
+    );
+    const track = await screen.findByRole("list", {
+      name: "Paliers de la saison",
+    });
+    const current = within(track)
+      .getAllByRole("listitem")
+      .find((item) => item.getAttribute("aria-current") === "step")!;
+    expect(current).toHaveTextContent("Palier 2");
+    await user.click(within(current).getByRole("button"));
+    expect(claimSeasonTier).toHaveBeenCalledWith(2, "free");
   });
 
   it("annonce l'absence de saison", async () => {

@@ -54,11 +54,22 @@ next-env.d.ts
 # Playwright
 /test-results/
 /playwright-report/
+/test-results-simule/
+/playwright-report-simule/
 /blob-report/
 /playwright/.cache/
+# captures de la recette visuelle (pnpm recette)
+/recette-captures/
 # Supabase local
 supabase/.temp/
 supabase/.branches/
 
 # copies de travail des agents
 /.claude/worktrees/
+
+# Site public (Astro)
+site/node_modules/
+site/dist/
+site/.astro/
+site/playwright-report
+site/test-results

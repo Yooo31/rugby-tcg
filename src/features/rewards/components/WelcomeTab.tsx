@@ -1,0 +1,50 @@
+"use client";
+
+import { hasWelcomeToShow } from "@/domain";
+import type { ReadyGame } from "@/features/game";
+import { cn } from "@/lib/utils";
+
+/**
+ * Onglet « Bienvenue » de l'écran Boosters, là où arrive un nouveau joueur :
+ * la mission en cours et sa place dans la suite. Il ouvre le panneau Missions,
+ * où elle se récupère. Disparaît une fois toutes les missions récupérées.
+ */
+export function WelcomeTab({
+  game,
+  onOpen,
+  className,
+}: {
+  readonly game: ReadyGame;
+  readonly onOpen: () => void;
+  readonly className?: string;
+}) {
+  const missions = game.welcomeMissions;
+  if (!hasWelcomeToShow(missions)) return null;
+  const index = missions.findIndex(({ status }) => status !== "claimed");
+  const current = missions[index]!;
+  const isClaimable = current.status === "claimable";
+
+  return (
+    <button
+      type="button"
+      onClick={onOpen}
+      className={cn(
+        "bg-paper text-ink shadow-key-paper font-display rounded-r-control flex min-h-12 flex-col items-start justify-center pt-0.5 pr-3 pb-1.5 pl-[max(0.75rem,env(safe-area-inset-left))] text-left leading-none font-bold transition duration-100 active:translate-y-0.5",
+        className,
+      )}
+    >
+      <span>
+        Bienvenue{" "}
+        <span className="tabular-nums">
+          {index + 1}/{missions.length}
+        </span>
+      </span>
+      <span className="text-ink-muted mt-1 text-sm">
+        {isClaimable ? "À récupérer" : current.mission.title}
+      </span>
+      <span className="sr-only">
+        {isClaimable ? `, ${current.mission.title}` : ""} : voir les missions
+      </span>
+    </button>
+  );
+}

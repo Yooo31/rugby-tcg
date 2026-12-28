@@ -1,224 +1,194 @@
 "use client";
 
-import { Crown } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useMemo, useState } from "react";
+import { areaName, pendingRewards, type LocalArea } from "@/domain";
+import { GameGate, useGame, type ReadyGame } from "@/features/game";
+import { WelcomeOfferLink } from "@/features/payments";
+import { PanelButtons, WelcomeTab, type GamePanel } from "@/features/rewards";
 import { ODDS_PATH } from "@/lib/supabase/routes";
-import { ScreenHeader } from "@/components/layout/ScreenHeader";
-import { Button } from "@/components/ui/button";
-import { PendingLabel } from "@/components/ui/pending-label";
-import { useToast } from "@/components/ui/toast";
-import { GameGate, type OpenedBooster, type ReadyGame } from "@/features/game";
-import { BoosterReveal } from "./BoosterReveal";
-import { BoosterStage } from "./BoosterStage";
-import { BoosterSummary } from "./BoosterSummary";
-import { BoosterOffers } from "./BoosterOffers";
-import { BoosterPips } from "./BoosterPips";
-import { rarestLast } from "../lib/best-pull";
+import { useOpenAndStore } from "../hooks/useOpenAndStore";
+import { canOpen, type BoosterRequest } from "../lib/booster-request";
 import type { PackVariant } from "../lib/pack-variant";
-import { LocalBoosterPanel } from "./LocalBoosterPanel";
-import { NextBoosterCountdown } from "./NextBoosterCountdown";
+import { AreaPicker } from "./AreaPicker";
+import { GeneralActions, LocalActions, VipActions } from "./BoosterActions";
+import { BoosterShelf } from "./BoosterShelf";
+import { StadiumBackdrop } from "./StadiumBackdrop";
 
-type Phase =
-  | { readonly step: "idle" }
-  | {
-      readonly step: "opening";
-      readonly variant: PackVariant;
-      /** Enchaînée depuis le résumé, sans repasser par la page. */
-      readonly isChained: boolean;
-      /** Tirage du serveur, `null` tant qu'on l'attend. */
-      readonly opened: OpenedBooster | null;
-    }
-  | { readonly step: "reveal"; readonly opened: OpenedBooster }
-  | { readonly step: "summary"; readonly opened: OpenedBooster };
+/** Territoire proposé d'abord : la région qui compte le plus de clubs. */
+const DEFAULT_AREA: LocalArea = { kind: "region", id: "occ" };
 
-export function BoosterScreen() {
-  return <GameGate>{(game) => <BoosterFlow game={game} />}</GameGate>;
+/** Rien à ouvrir pour l'instant, et une heure à laquelle revenir. */
+function isWaiting(game: ReadyGame, variant: PackVariant): boolean {
+  if (variant === "general") return !canOpen(game, { kind: "general" });
+  return variant === "vip" && game.vip.booster.status === "waiting";
 }
 
-function BoosterFlow({ game }: { readonly game: ReadyGame }) {
-  const [phase, setPhase] = useState<Phase>({ step: "idle" });
-  const toast = useToast();
-  const [hasFailed, setHasFailed] = useState(false);
-  const available = game.boosters.free + game.boosters.bonus;
+/** L'écran principal : un sachet sous les projecteurs, et un seul bouton. */
+export function BoosterScreen() {
+  const game = useGame();
+  const isLoading = game.status === "loading";
+  const ready = game.status === "ready" && game.username !== null ? game : null;
+  // Erreur ou pseudo à choisir : le portillon prend tout l'écran.
+  if (!isLoading && !ready) return <GameGate>{() => null}</GameGate>;
+  // Chargement puis jeu prêt : le même arbre, pour que le sachet rendu par le
+  // serveur reste à l'écran au lieu d'être redessiné (premier affichage).
+  return <Boosters game={ready} />;
+}
 
-  const openButton = useRef<HTMLButtonElement>(null);
-
-  // Écran quitté (« Ma collection ») mais gardé en mémoire : au retour, on
-  // retrouve la réserve, pas le résumé d'avant.
-  useEffect(
-    () => () =>
-      setPhase((last) => (last.step === "summary" ? { step: "idle" } : last)),
-    [],
+/** Avant l'état du joueur : seuls le titre et le bouton, qui en dépendent, attendent. */
+function ActionsLoading() {
+  return (
+    <div
+      className="mx-auto flex w-full max-w-sm flex-col gap-1.5"
+      aria-busy="true"
+      aria-label="Chargement"
+    >
+      <div className="skeleton h-9" />
+      <div className="skeleton h-11" />
+      <div className="skeleton h-15" />
+    </div>
   );
+}
 
-  const open = async (
-    openWith: () => Promise<OpenedBooster> = game.openBooster,
-    variant: PackVariant = "general",
-    isChained = false,
-  ) => {
-    setHasFailed(false);
-    setPhase({ step: "opening", variant, isChained, opened: null });
-    try {
-      const booster = await openWith();
-      const opened = { ...booster, cards: rarestLast(booster.cards) };
-      setPhase({ step: "opening", variant, isChained, opened });
-    } catch (error) {
-      // Le bouton régional est loin du sachet, où s'affiche l'échec.
-      if (variant === "regional") toast.fail(error);
-      else setHasFailed(true);
-      setPhase({ step: "idle" });
+/**
+ * La scène : décor et sachets tout de suite (rendus par le serveur), le reste
+ * une fois `game` arrivé.
+ */
+function Boosters({ game }: { readonly game: ReadyGame | null }) {
+  const { open, isOpening } = useOpenAndStore();
+  const [selected, setSelected] = useState<PackVariant>("general");
+  const [panel, setPanel] = useState<GamePanel | null>(null);
+  const [area, setArea] = useState(DEFAULT_AREA);
+  const [isPicking, setIsPicking] = useState(false);
+
+  const requests: Record<PackVariant, BoosterRequest> = {
+    general: { kind: "general" },
+    regional: { kind: "local", area },
+    vip: { kind: "vip" },
+  };
+  const request = requests[selected];
+  const start = () => open(request);
+
+  return (
+    <div className="flex h-full flex-col gap-1 pb-5">
+      <StadiumBackdrop />
+      <BoosterShelf
+        selected={selected}
+        onSelect={setSelected}
+        isSpent={game !== null && !isOpening && isWaiting(game, selected)}
+        isCovered={panel !== null || isPicking}
+        onOpen={() => {
+          // Un toucher sur le sachet ne dépense jamais de lingots : ce geste
+          // revient au bouton, qui porte le prix.
+          if (game && request.kind !== "local" && canOpen(game, request))
+            start();
+        }}
+      />
+      {game ? (
+        <GameGate>
+          {(ready) => (
+            <BoosterControls
+              game={ready}
+              request={request}
+              area={area}
+              panel={panel}
+              isPicking={isPicking}
+              onStart={start}
+              onPanel={setPanel}
+              onPicking={setIsPicking}
+              onArea={setArea}
+            />
+          )}
+        </GameGate>
+      ) : (
+        <ActionsLoading />
+      )}
+    </div>
+  );
+}
+
+interface BoosterControlsProps {
+  readonly game: ReadyGame;
+  readonly request: BoosterRequest;
+  readonly area: LocalArea;
+  readonly panel: GamePanel | null;
+  readonly isPicking: boolean;
+  readonly onStart: () => void;
+  readonly onPanel: (panel: GamePanel | null) => void;
+  readonly onPicking: (isPicking: boolean) => void;
+  readonly onArea: (area: LocalArea) => void;
+}
+
+/** Sous le sachet et autour : tout ce qui dépend du joueur. */
+function BoosterControls({
+  game,
+  request,
+  area,
+  panel,
+  isPicking,
+  onStart,
+  onPanel,
+  onPicking,
+  onArea,
+}: BoosterControlsProps) {
+  const rewards = useMemo(() => pendingRewards(game, game).length, [game]);
+
+  const actions = () => {
+    switch (request.kind) {
+      case "general":
+        return (
+          <GeneralActions
+            game={game}
+            rewards={rewards}
+            onOpen={onStart}
+            onShowPanel={onPanel}
+          />
+        );
+      case "local":
+        return (
+          <LocalActions
+            game={game}
+            area={area}
+            areaName={areaName(area)}
+            onShowPanel={onPanel}
+            onChooseArea={() => onPicking(true)}
+          />
+        );
+      case "vip":
+        return <VipActions game={game} onOpen={onStart} />;
     }
   };
 
-  const goBack = () => {
-    setPhase({ step: "idle" });
-    // Le plein écran se ferme d'abord ; le clavier reprend là où il était.
-    requestAnimationFrame(() => openButton.current?.focus());
-  };
-
-  const renderResult = () => {
-    if (phase.step !== "reveal" && phase.step !== "summary") return null;
-    const { opened } = phase;
-    const showSummary = () => setPhase({ step: "summary", opened });
-    const isOver = phase.step === "summary";
-    return {
-      label: isOver ? "Résumé du booster" : "Révélation des cartes",
-      onEscape: isOver ? goBack : showSummary,
-      content: (
-        <BoosterReveal
-          cards={opened.cards}
-          special={opened.special}
-          clubsById={game.clubsById}
-          onDone={showSummary}
-          summary={
-            isOver
-              ? (faceUp) => (
-                  <BoosterSummary
-                    cards={opened.cards}
-                    special={opened.special}
-                    clubsById={game.clubsById}
-                    faceUp={faceUp}
-                    remaining={available}
-                    onOpenAnother={() =>
-                      open(game.openBooster, "general", true)
-                    }
-                    onBack={goBack}
-                  />
-                )
-              : null
-          }
-        />
-      ),
-    };
-  };
-
-  const isOpening = phase.step === "opening";
-  const openedNow = isOpening ? phase.opened : null;
-  /** Sachet en route : son bouton le dit, même loin du sachet à l'écran. */
-  const opening = isOpening ? phase.variant : null;
-  /** Un sachet régional ou VIP ne vient pas de la réserve : elle reste vide. */
-  const isReserveEmpty = available === 0 && opening !== "general";
-  const isSpent = available === 0 && !isOpening;
-
   return (
-    <div className="flex flex-col gap-5 sm:gap-8">
-      <ScreenHeader eyebrow="Boosters" title="Coup d'envoi">
-        <BoosterPips stock={game.boosters} className="mb-2" />
-      </ScreenHeader>
+    <>
+      <div className="relative">{actions()}</div>
 
-      <div className="flex flex-col items-center gap-5 sm:gap-8 sm:pt-2">
-        <BoosterStage
-          variant={isOpening ? phase.variant : "general"}
-          isSpent={isSpent}
-          isOpening={isOpening}
-          opened={openedNow}
-          startsInOverlay={isOpening && phase.isChained}
-          result={renderResult()}
-          onOpen={() => open()}
-          onDone={() => {
-            if (openedNow) setPhase({ step: "reveal", opened: openedNow });
-          }}
-        />
-
-        <div className="flex w-full max-w-xs flex-col items-center gap-3 text-center">
-          {/* Entre le sachet et le bouton : visible sans défiler. */}
-          {hasFailed ? (
-            <p role="alert" className="text-danger text-sm">
-              L&apos;ouverture a échoué. Réessayez.
-            </p>
-          ) : null}
-          {isReserveEmpty ? (
-            <h2 className="text-2xl font-bold">Réserve vide</h2>
-          ) : (
-            <Button
-              ref={openButton}
-              size="lg"
-              block
-              onClick={() => open()}
-              disabled={isOpening}
-              aria-busy={opening === "general"}
-            >
-              {opening === "general" ? (
-                <PendingLabel>Ouverture…</PendingLabel>
-              ) : (
-                "Ouvrir le booster"
-              )}
-            </Button>
-          )}
-
-          {game.vip.booster.status === "ready" ? (
-            <Button
-              size="lg"
-              block
-              variant="secondary"
-              onClick={() => open(game.openVipBooster, "vip")}
-              disabled={isOpening}
-              aria-busy={opening === "vip"}
-              className="border-gold/60 text-gold"
-            >
-              {opening === "vip" ? (
-                <PendingLabel>Ouverture…</PendingLabel>
-              ) : (
-                <>
-                  <Crown aria-hidden className="size-5" />
-                  Ouvrir le booster VIP
-                </>
-              )}
-            </Button>
-          ) : null}
-
-          <NextBoosterCountdown
-            nextFreeAt={game.boosters.nextFreeAt}
-            onElapsed={game.refresh}
-          />
-
-          <LocalBoosterPanel
-            clubs={game.clubs}
-            ingots={game.ingots}
-            disabled={isOpening}
-            isPaying={opening === "regional"}
-            // Le sachet régional sert aussi au booster départemental.
-            onOpen={(area) =>
-              open(() => game.openLocalBooster(area), "regional")
-            }
-          />
-
-          <BoosterOffers game={game} disabled={isOpening} />
-          <Link
-            href="/boutique"
-            className="text-chalk-muted hover:text-chalk min-h-11 content-center text-sm underline-offset-4 hover:underline"
-          >
-            Plus de lingots ? La boutique
-          </Link>
-          <Link
-            href={ODDS_PATH}
-            className="text-chalk-muted hover:text-chalk min-h-11 content-center text-xs underline-offset-4 hover:underline"
-          >
-            Probabilités du tirage
-          </Link>
-        </div>
+      {/* Obligation d'information : discret, mais à un geste de tout achat. */}
+      <Link
+        href={ODDS_PATH}
+        className="absolute top-(--hud-height) left-[max(0.75rem,env(safe-area-inset-left))] flex min-h-11 items-center text-sm underline underline-offset-4"
+      >
+        Probabilités <span className="sr-only">du tirage</span>
+      </Link>
+      <div className="absolute top-[calc(var(--hud-height)+3rem)] left-0 grid justify-items-start gap-2">
+        <WelcomeOfferLink isAvailable={game.welcomeOffer} />
+        {/* Là où arrive un nouveau joueur : ce qui le guide au départ. */}
+        <WelcomeTab game={game} onOpen={() => onPanel("missions")} />
       </div>
-    </div>
+      <PanelButtons
+        game={game}
+        open={panel}
+        onOpenChange={onPanel}
+        className="absolute top-[calc(var(--hud-height)+0.375rem)] right-3"
+      />
+      <AreaPicker
+        game={game}
+        area={area}
+        isOpen={isPicking}
+        onClose={() => onPicking(false)}
+        onPick={onArea}
+      />
+    </>
   );
 }

@@ -1,0 +1,26 @@
+---
+import Page from "../layouts/Page.astro";
+import { CONTACT } from "../lib/contact";
+---
+
+<Page titre="Partenaires : faire équipe avec Rugby TCG" description="Marques, médias, comités : offrez un cadeau aux joueurs, créez un dos de carte à vos couleurs ou un album pour votre événement." fil={[{ nom: "Partenaires", adresse: "/partenaires/" }]}>
+  <div class="cadre pile">
+    <h1>Faire équipe avec le jeu</h1>
+    <p>Trois façons de le faire. Tout contenu sponsorisé est signalé comme tel dans le jeu.</p>
+    <h2>Offrir un cadeau</h2>
+    <p>Des boosters ou des lingots donnés aux joueurs en votre nom, pendant quelques jours.</p>
+    <h2>Habiller les cartes</h2>
+    <p>Un dos ou un cadre de carte à vos couleurs. Il ne donne aucun avantage.</p>
+    <h2>Créer un album</h2>
+    <p>Une collection à compléter autour de votre événement.</p>
+    <p class="discret">Le jeu n’est pas encore sorti : nous n’avons pas de chiffres d’audience à vous montrer.</p>
+    <a class="bouton" href={`mailto:${CONTACT}?subject=Partenariat%20Rugby%20TCG`}>Écrire à {CONTACT}</a>
+  </div>
+</Page>
+
+<style>
+  h2 {
+    margin-top: 1.25rem;
+    font-size: 1.75rem;
+  }
+</style>

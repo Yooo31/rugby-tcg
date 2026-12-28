@@ -141,7 +141,7 @@ export function notificationMessage(
         ? {
             title: `Vos ${state.maxFreeBoosters} boosters sont prêts`,
             body: "La réserve est pleine : ouvrez-les pour qu'elle se remplisse à nouveau.",
-            url: "/boosters",
+            url: "/",
           }
         : {
             title:
@@ -149,13 +149,13 @@ export function notificationMessage(
                 ? "Un booster est prêt"
                 : `${free} boosters sont prêts`,
             body: `Réserve : ${free} sur ${state.maxFreeBoosters}. Ouvrez-les avant qu'elle soit pleine.`,
-            url: "/boosters",
+            url: "/",
           };
     case "evening-boosters":
       return {
         title: `Il vous reste ${plural(boostersToOpen(state, now), "booster")} à ouvrir`,
         body: "De nouveaux clubs vous attendent avant la fin de la journée.",
-        url: "/boosters",
+        url: "/",
       };
     case "streak-reminder":
       return {

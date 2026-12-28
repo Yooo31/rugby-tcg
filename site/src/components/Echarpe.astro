@@ -1,0 +1,31 @@
+---
+/** L'écharpe : une bande par club, à ses deux couleurs. Trois clubs ou trois cents, elle dit combien ils sont. */
+import type { ClubDuSite } from "../lib/catalogue";
+interface Props {
+  clubs: readonly ClubDuSite[];
+}
+const { clubs } = Astro.props;
+const LARGEUR = 10;
+const LISERE = 3;
+/** Une couleur, un seul tracé : la page reste légère même avec 160 clubs. */
+const traces = new Map<string, string>();
+const bande = (couleur: string, x: number, l: number) =>
+  traces.set(couleur, `${traces.get(couleur) ?? ""}M${x} 0h${l}v10h-${l}z`);
+clubs.forEach(({ jeu }, i) => {
+  bande(jeu.colors.primary, i * LARGEUR, LARGEUR - LISERE);
+  bande(jeu.colors.secondary, (i + 1) * LARGEUR - LISERE, LISERE);
+});
+---
+
+<svg class="echarpe" viewBox={`0 0 ${clubs.length * LARGEUR} 10`} preserveAspectRatio="none" aria-hidden="true">
+  {[...traces].map(([couleur, d]) => <path d={d} fill={couleur} />)}
+</svg>
+
+<style>
+  .echarpe {
+    width: 100%;
+    height: clamp(3.5rem, 12vw, 6rem);
+    shape-rendering: crispEdges;
+    border-block: 3px solid var(--nuit);
+  }
+</style>

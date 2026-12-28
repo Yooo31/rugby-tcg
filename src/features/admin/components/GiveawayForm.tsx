@@ -57,8 +57,8 @@ export function GiveawayForm({ today }: { readonly today: string }) {
       </div>
       <p className="text-chalk-muted text-sm">
         Jours entiers, heure de Paris : de minuit le premier jour à minuit le
-        lendemain du dernier. Chaque joueur le récupère une fois depuis
-        l&apos;accueil.
+        lendemain du dernier. Chaque joueur le récupère une fois, dans le
+        panneau Récompenses.
       </p>
       <FormMessage state={state} />
       <Button type="submit" disabled={isPending} aria-busy={isPending}>

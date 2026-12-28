@@ -1,5 +1,14 @@
-import { createSeededRng } from "@/lib/rng";
+import { createSeededRng, type Rng } from "@/lib/rng";
 import { makeClubs, sequenceRng } from "@/test/fixtures";
+import {
+  chiSquare,
+  chiSquareCritical,
+  degreesOfFreedom,
+  proportionZ,
+  tally,
+  uniform,
+  Z_TWO_SIDED_999,
+} from "@/test/statistics";
 import {
   BOOSTER_REFILL_MS,
   BOOSTER_SIZE,
@@ -17,6 +26,7 @@ import {
   rollRarity,
   takeFreeBooster,
 } from "./booster";
+import { RARITIES, type Card } from "./card";
 
 describe("rollRarity", () => {
   it.each([
@@ -215,5 +225,104 @@ describe("booster VIP", () => {
     expect(rollRarity(() => 0.999_999_9, { rare: 0.5, epic: 0.4 })).toBe(
       "rare",
     );
+  });
+});
+
+/**
+ * Fréquences observées sur un grand nombre de boosters, graine fixe : elles
+ * doivent coller aux probabilités publiées sur `/probabilites`. Seuils au
+ * risque de 0,1 % (voir `src/test/statistics.ts`).
+ */
+describe("fréquences observées des tirages", () => {
+  const BOOSTERS = 40_000;
+  const clubs = makeClubs(60);
+
+  function draw(drawOne: (rng: Rng) => Card[], seed: number): Card[][] {
+    const rng = createSeededRng(seed);
+    return Array.from({ length: BOOSTERS }, () => drawOne(rng));
+  }
+
+  const normal = draw((rng) => drawBooster(clubs, rng), 2026);
+  const rarities = (boosters: Card[][], slots?: (slot: number) => boolean) =>
+    tally(
+      boosters.flatMap((cards) =>
+        cards
+          .filter((_, slot) => slots?.(slot) ?? true)
+          .map((card) => card.rarity),
+      ),
+    );
+
+  it("raretés d'un booster normal : celles publiées, à chaque place", () => {
+    const critical = chiSquareCritical(degreesOfFreedom(RARITY_ODDS));
+    expect(chiSquare(rarities(normal), RARITY_ODDS)).toBeLessThan(critical);
+    for (let slot = 0; slot < BOOSTER_SIZE; slot += 1)
+      expect(
+        chiSquare(
+          rarities(normal, (index) => index === slot),
+          RARITY_ODDS,
+        ),
+        `place ${slot + 1}`,
+      ).toBeLessThan(critical);
+  });
+
+  it("chance d'au moins une carte de chaque rareté par booster : celle publiée", () => {
+    for (const { id } of RARITIES) {
+      const hits = normal.filter((cards) =>
+        cards.some((card) => card.rarity === id),
+      ).length;
+      const published = atLeastOnePerBooster(RARITY_ODDS[id]);
+      expect(Math.abs(proportionZ(hits, BOOSTERS, published)), id).toBeLessThan(
+        Z_TWO_SIDED_999,
+      );
+    }
+  });
+
+  it("chaque club a la même chance d'être tiré", () => {
+    const observed = tally(normal.flat().map((card) => card.clubId));
+    const expected = uniform(clubs.map((club) => club.id));
+    expect(chiSquare(observed, expected)).toBeLessThan(
+      chiSquareCritical(degreesOfFreedom(expected)),
+    );
+  });
+
+  it("détecterait une probabilité décalée d'un seul point", () => {
+    // Garde-fou du test lui-même : assez de tirages pour voir une légendaire
+    // à 2 % au lieu de 1 %, ce que les tests ci-dessus doivent refuser.
+    const shifted = { ...RARITY_ODDS, common: 0.69, legendary: 0.02 };
+    expect(chiSquare(rarities(normal), shifted)).toBeGreaterThan(
+      10 * chiSquareCritical(degreesOfFreedom(shifted)),
+    );
+  });
+
+  describe("booster VIP", () => {
+    const vip = draw((rng) => drawVipBooster(clubs, rng), 4848);
+
+    it("première carte : épique ou légendaire, aux probabilités publiées", () => {
+      const first = rarities(vip, (slot) => slot === 0);
+      expect(chiSquare(first, VIP_GUARANTEED_ODDS)).toBeLessThan(
+        chiSquareCritical(degreesOfFreedom(VIP_GUARANTEED_ODDS)),
+      );
+    });
+
+    it("quatre autres cartes : rares, épiques ou légendaires, aux probabilités publiées", () => {
+      const others = rarities(vip, (slot) => slot > 0);
+      expect(others.has("common")).toBe(false);
+      expect(chiSquare(others, VIP_SLOT_ODDS)).toBeLessThan(
+        chiSquareCritical(degreesOfFreedom(VIP_SLOT_ODDS)),
+      );
+    });
+
+    it("clubs tous différents et tirés au hasard, comme un booster normal", () => {
+      expect(
+        vip.every(
+          (cards) =>
+            new Set(cards.map(({ clubId }) => clubId)).size === BOOSTER_SIZE,
+        ),
+      ).toBe(true);
+      const expected = uniform(clubs.map((club) => club.id));
+      expect(
+        chiSquare(tally(vip.flat().map(({ clubId }) => clubId)), expected),
+      ).toBeLessThan(chiSquareCritical(degreesOfFreedom(expected)));
+    });
   });
 });

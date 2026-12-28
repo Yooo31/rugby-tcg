@@ -59,6 +59,7 @@ export async function exportAccount(prisma: PrismaClient, userId: string) {
       seasonLog: { omit: { playerId: true } },
       seasonPasses: { omit: { playerId: true, grantedBy: true } },
       missionLog: { omit: { playerId: true } },
+      welcomeMissions: { omit: { playerId: true } },
       claimedAlbums: { omit: { playerId: true } },
       claimedGiveaways: { omit: { playerId: true } },
       boosterOpenings: {

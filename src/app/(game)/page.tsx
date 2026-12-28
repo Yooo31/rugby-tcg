@@ -1,5 +1,5 @@
-import { HomeScreen } from "@/features/home";
+import { BoosterScreen } from "@/features/boosters";
 
-export default function HomePage() {
-  return <HomeScreen />;
+export default function BoostersPage() {
+  return <BoosterScreen />;
 }

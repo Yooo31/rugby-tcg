@@ -48,8 +48,63 @@ Conséquences :
 - **Récompenses d'album** : 5 lingots par club (20 au moins), plus 1 booster
   dès 10 clubs. Elles restent un objectif de moyen terme.
 
+### Recyclage des doublons
+
+20 doublons s'échangent contre 1 booster bonus (#152). Effet attendu, estimé
+pour le joueur régulier ci-dessus (40 boosters par semaine, 371 clubs, quatre
+raretés, chaque échange fait dès que possible) :
+
+| Moment    | Boosters recyclés par semaine |
+| --------- | ----------------------------- |
+| Semaine 1 | ~1                            |
+| Semaine 4 | ~8                            |
+| Semaine 8 | ~11                           |
+| Ensuite   | ~12 à 13                      |
+
+- **L'effet est borné** : un booster donne au plus 5 doublons, soit un quart de
+  booster. Au mieux, le recyclage ajoute donc un tiers de boosters, jamais une
+  boucle sans fin.
+- **Il aide surtout les collections avancées**, là où les nouveautés se font
+  rares. Il pèse alors autant que les lingots gagnés convertis (~11 par
+  semaine).
+- **À suivre une fois en ligne** : les boosters ouverts par joueur gratuit et
+  par semaine, et les ventes de lingots. Si elles baissent, le réglage est
+  `DUPLICATES_PER_BOOSTER`.
+
 À ne pas toucher en V1 : ces rythmes. On mesure d'abord la rétention réelle
 (tableau de bord de l'admin) avant de rééquilibrer.
+
+## 2 bis. Missions de bienvenue
+
+Deux missions, une seule fois par compte (#127) : ouvrir son premier booster
+(**1 booster**), puis activer les notifications (**100 lingots + 1 booster**).
+Constantes `FIRST_BOOSTER_REWARD` et `NOTIFICATIONS_REWARD`
+(`domain/welcome-mission.ts`).
+
+| Mission                | Récompense      | En boosters (100 lingots = 1) |
+| ---------------------- | --------------- | ----------------------------- |
+| Premier booster        | 1 booster       | 1                             |
+| Notifications activées | 100 lingots + 1 | 2                             |
+| **Total, une fois**    |                 | **3, soit ~15 cartes**        |
+
+- **Poids négligeable** à l'échelle de la collection : 3 boosters, c'est moins
+  d'une journée de boosters gratuits (~4) et moins de 1 % des ~2 400 cartes
+  d'une collection complète. Rien à rééquilibrer ailleurs.
+- **Le premier jour compte** : un nouveau joueur vide sa réserve (3 boosters)
+  en une visite. La première mission lui en rend un tout de suite, sans
+  attendre 4 heures, et la seconde deux de plus : de quoi doubler sa première
+  séance.
+- **Les notifications valent plus** parce qu'elles font revenir le joueur
+  (boosters regagnés, rappel du soir, série) : c'est le levier de rétention le
+  moins cher. 100 lingots, c'est le prix d'un booster échangé, ou deux des
+  missions du jour les mieux payées.
+- **Pas de boucle à exploiter** : une seule fois par compte, validée par le
+  serveur à l'enregistrement d'un abonnement ; se désabonner puis se
+  réabonner ne rapporte rien de plus. Multiplier les comptes ne sert à rien :
+  rien ne passe d'un compte à l'autre (pas d'échange de cartes).
+- **Joueurs déjà inscrits** : seulement la mission des notifications, s'ils ne
+  les ont pas déjà activées (100 lingots + 1 booster, une fois) : une
+  incitation à les activer, pas un rattrapage.
 
 ## 3. Ce qu'on vend
 
@@ -115,8 +170,8 @@ font baisser le prix du booster :
 - **2,99 €, une seule fois par compte** : 500 lingots et 7 jours de pass VIP.
 - Le premier achat est le plus dur à obtenir ; un joueur qui a payé une fois
   rachète beaucoup plus facilement. Pas de promotion en plus.
-- Proposée sur l'accueil et en tête de la boutique, tant qu'elle n'est pas
-  prise.
+- Proposée en tête de la boutique, avec un petit accès étiqueté sur l'écran
+  Boosters, tant qu'elle n'est pas prise.
 
 ### 3.2 ter Boosters régionaux et départementaux
 

@@ -1,17 +1,25 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
+import { LEGACY_REDIRECTS } from "./src/lib/legacy-redirects";
 import {
   securityContextFrom,
   securityHeaders,
 } from "./src/lib/security-headers";
+import { isSimulationOn } from "./src/lib/simulation";
+
+// Garde-fou du serveur simulé (tests de bout en bout) : `next build`,
+// `next start` et Vercel refusent de démarrer si `RUGBY_TCG_SIMULATION` est
+// posée. Seul `next dev` l'accepte.
+isSimulationOn(process.env);
 
 const SECURITY_HEADERS = securityHeaders(securityContextFrom(process.env));
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  // La pastille de développement recouvrait le premier onglet de la barre mobile.
-  devIndicators: { position: "top-right" },
+  // La pastille de développement recouvrait un onglet ou les lingots selon son
+  // coin ; les erreurs, elles, s'affichent toujours.
+  devIndicators: false,
   turbopack: {
     rules: {
       "*.css": {
@@ -30,6 +38,10 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     "/*": ["./node_modules/.pnpm/prisma@*/**/*"],
   },
+  redirects: async () => [...LEGACY_REDIRECTS],
+  // Certains navigateurs et outils demandent /favicon.ico sans lire la page :
+  // on leur sert l'icône du site plutôt qu'une erreur 404 en console.
+  rewrites: async () => [{ source: "/favicon.ico", destination: "/icon.svg" }],
   async headers() {
     return [
       { source: "/(.*)", headers: SECURITY_HEADERS },
@@ -65,4 +77,11 @@ export default withSentryConfig(nextConfig, {
   tunnelRoute: "/monitoring",
   widenClientFileUpload: true,
   sourcemaps: { deleteSourcemapsAfterUpload: true },
+  // Erreurs seulement (`tracesSampleRate: 0`, `src/lib/sentry/options.ts`) :
+  // le code des traces et des messages de débogage quitte le bundle du
+  // navigateur (Turbopack l'applique par `compiler.define`).
+  bundleSizeOptimizations: {
+    excludeDebugStatements: true,
+    excludeTracing: true,
+  },
 });

@@ -10,6 +10,7 @@ import type {
   PulledSpecialCard,
   RegionId,
   SeasonTrack,
+  WelcomeMissionId,
 } from "@/domain";
 
 /**
@@ -47,8 +48,20 @@ export interface PlayerRepository {
   openBooster(): Promise<BoosterOpening>;
   /** Achète une offre de boosters en lingots. Rejette avec `InsufficientIngotsError`. */
   buyBoosters(offerId: BoosterOfferId): Promise<PlayerSnapshot>;
+  /**
+   * Recycle 20 doublons contre un booster bonus, les plus communs d'abord ; il
+   * reste un exemplaire de chaque carte. Rejette avec
+   * `NotEnoughDuplicatesError` s'il en manque.
+   */
+  recycleDuplicates(): Promise<PlayerSnapshot>;
   /** Rejette avec `RewardNotClaimableError` si la mission n'est pas terminée ou déjà prise. */
   claimMission(missionId: string): Promise<PlayerSnapshot>;
+  /**
+   * Récupère une mission de bienvenue (une seule fois par compte). Rejette
+   * avec `RewardNotClaimableError` si elle n'est pas réussie, pas encore
+   * débloquée, déjà prise ou ne s'applique pas au joueur.
+   */
+  claimWelcomeMission(missionId: WelcomeMissionId): Promise<PlayerSnapshot>;
   /** Rejette avec `RewardNotClaimableError` si l'album n'est pas terminé ou déjà récompensé. */
   claimAlbumReward(albumId: string): Promise<PlayerSnapshot>;
   /** Rejette avec `RewardNotClaimableError` si le palier n'est pas atteint, ouvert ou déjà pris. */

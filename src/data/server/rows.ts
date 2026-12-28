@@ -8,9 +8,14 @@ import {
   parseOwnedCosmetics,
   streakSchema,
   walletSchema,
+  welcomeMarkSchema,
+  welcomeMissionIdSchema,
   type MissionLog,
   type OwnedCard,
   type SeasonLog,
+  type WelcomeLog,
+  type WelcomeMark,
+  type WelcomeMissionId,
 } from "@/domain";
 import type { PlayerEvent, PlayerRecord } from "../player/repository";
 
@@ -69,6 +74,27 @@ export interface PlayerRows {
   readonly vipMemberships: readonly VipMembershipRow[];
   /** L'offre de bienvenue a déjà été achetée. */
   readonly welcomeOfferTaken: boolean;
+  /** Missions de bienvenue notées. */
+  readonly welcomeMissions: readonly WelcomeMissionRow[];
+}
+
+interface WelcomeMissionRow {
+  readonly missionId: string;
+  readonly status: string;
+}
+
+/**
+ * Lignes des missions de bienvenue → journal. Une mission retirée du jeu ou
+ * un état inconnu est ignoré, sans bloquer le joueur.
+ */
+function welcomeLogFromRows(rows: readonly WelcomeMissionRow[]): WelcomeLog {
+  const log: Partial<Record<WelcomeMissionId, WelcomeMark>> = {};
+  for (const { missionId, status } of rows) {
+    const id = welcomeMissionIdSchema.safeParse(missionId).data;
+    const mark = welcomeMarkSchema.safeParse(status).data;
+    if (id && mark) log[id] = mark;
+  }
+  return log;
 }
 
 interface VipMembershipRow {
@@ -154,6 +180,7 @@ export function recordFromRows(rows: PlayerRows): PlayerRecord {
     })),
     vipBoosterAt: player.vipBoosterAt?.getTime() ?? null,
     welcomeOfferTaken: rows.welcomeOfferTaken,
+    welcomeMissions: welcomeLogFromRows(rows.welcomeMissions),
   };
 }
 
@@ -171,6 +198,8 @@ export interface PlayerWrites {
   readonly newClaimedAlbumIds: readonly string[];
   readonly newClaimedGiveawayIds: readonly string[];
   readonly newCosmeticIds: readonly string[];
+  /** Missions de bienvenue dont l'état a changé (récupérées). */
+  readonly welcomeMissions: readonly WelcomeMissionRow[];
 }
 
 const cardKey = (card: Pick<OwnedCard, "clubId" | "rarity">) =>
@@ -208,7 +237,8 @@ const samePlayerRow = (a: PlayerRow, b: PlayerRow) =>
 
 /**
  * Ne réécrit que ce qui a changé. Le domaine n'enlève jamais une carte ni un
- * album récupéré, ni un cosmétique : seuls des ajouts et des mises à jour sont prévus.
+ * album récupéré, ni un cosmétique : seuls des ajouts et des mises à jour sont
+ * prévus. Un nombre d'exemplaires peut baisser (recyclage), jamais sous 1.
  */
 export function recordChanges(
   before: PlayerRecord,
@@ -265,6 +295,12 @@ export function recordChanges(
     newCosmeticIds: after.ownedCosmetics.filter(
       (cosmeticId) => !cosmeticsBefore.has(cosmeticId),
     ),
+    welcomeMissions: welcomeMissionIdSchema.options.flatMap((missionId) => {
+      const status = after.welcomeMissions[missionId];
+      return status && status !== before.welcomeMissions[missionId]
+        ? [{ missionId, status }]
+        : [];
+    }),
   };
 }
 

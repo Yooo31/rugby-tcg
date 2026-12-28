@@ -5,11 +5,11 @@ description: Vérifier qu'un changement de Rugby TCG est prêt à être livré. 
 
 # Contrôle avant livraison
 
-1. `pnpm check` : types, lint, tests avec couverture (seuil bloquant sur `domain`, `data`, `lib`), fallow (code mort, duplication, santé), build. Tout doit passer ; ne jamais désactiver une règle ni baisser un seuil pour y arriver.
-2. `pnpm test:db` si `prisma/`, `src/data/server` ou une requête SQL a changé (Docker requis).
+1. `pnpm check` : types, lint, tests avec couverture (seuil bloquant sur `domain`, `data`, `lib`, `features/*/lib` et les actions serveur du jeu et des paiements), fallow (code mort, duplication, santé), build. Tout doit passer ; ne jamais désactiver une règle ni baisser un seuil pour y arriver.
+2. `pnpm test:db` si `prisma/`, `src/data/server` ou une requête SQL a changé (Docker requis) : il porte aussi le seuil de couverture de `src/data/server`.
 3. `pnpm e2e` si un parcours, une page ou l'authentification a changé (pile Supabase locale : voir `docs/exploitation.md`).
 4. Pour tout changement visible, lancer `pnpm dev` et parcourir dans un navigateur, en 390 px puis en grand écran :
-   - accueil → ouvrir un booster → révélation → résumé → collection → un album ;
+   - ouvrir un booster → révélation → résumé → classeur → un album ;
    - recharger : les cartes sont toujours là ;
    - pas de défilement horizontal, pas d'erreur dans la console ;
    - « réduire les animations » activé : rien ne bouge, tout reste utilisable.

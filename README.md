@@ -8,7 +8,7 @@ pnpm dev      # http://localhost:3000
 pnpm check    # typecheck + lint + tests + build
 ```
 
-Les données sont fictives pour l'instant (clubs en dur, progression dans le navigateur).
+Trois onglets : Le Tour (la carte de France à éclairer), Boosters (l'écran principal) et Mon club (casier, classeur, saison). Il faut une base Postgres et un projet Supabase : variables dans `.env.example`.
 
 - Règles et architecture : [`CLAUDE.md`](CLAUDE.md)
 - Cahier des charges : [`docs/spec.md`](docs/spec.md)

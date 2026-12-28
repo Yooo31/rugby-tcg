@@ -111,12 +111,19 @@ describe("cosmétiques en boutique", () => {
         <ShopScreen />
       </GameProvider>,
     );
+    const user = userEvent.setup();
+    const kind = (name: string) => screen.findByRole("button", { name });
+    await user.click(await kind("Dos"));
     expect(
-      await screen.findByText("Offert pour 30 jours de série"),
+      screen.getByText("Offert pour 30 jours de série"),
     ).toBeInTheDocument();
+    await user.click(await kind("Cadres"));
     expect(
       screen.getByText("Offert pour un album terminé"),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("region", { name: "Dos de carte" }),
+    ).not.toBeInTheDocument();
   });
 });
 

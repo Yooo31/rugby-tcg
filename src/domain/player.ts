@@ -8,6 +8,7 @@ import type { SeasonProgress } from "./season";
 import type { SpecialCollection } from "./special-card";
 import type { StreakProgress } from "./streak";
 import type { BoosterStock } from "./wallet";
+import type { WelcomeMissionProgress } from "./welcome-mission";
 
 /** Tout ce que le jeu sait d'un joueur à un instant donné. */
 export interface PlayerSnapshot {
@@ -19,6 +20,8 @@ export interface PlayerSnapshot {
   readonly ingots: number;
   readonly boosters: BoosterStock;
   readonly missions: readonly MissionProgress[];
+  /** Missions de bienvenue qui s'appliquent au joueur, récupérées comprises. */
+  readonly welcomeMissions: readonly WelcomeMissionProgress[];
   /** Albums dont la récompense a déjà été récupérée. */
   readonly claimedAlbumIds: readonly string[];
   /** Cadeaux en cours, récupérés ou non. */

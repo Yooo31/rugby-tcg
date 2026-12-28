@@ -1,10 +1,14 @@
+import { makeClub } from "@/test/fixtures";
+import type { Rarity } from "./card";
 import {
   addCards,
+  bestCard,
   duplicateCount,
   holdingsByClub,
   ownedClubIds,
   totalCards,
   type Collection,
+  type OwnedCard,
 } from "./collection";
 
 const at = "2026-10-13T10:00:00.000Z";
@@ -146,5 +150,33 @@ describe("holdingsByClub", () => {
 
   it("est vide pour une collection vide", () => {
     expect(holdingsByClub([]).size).toBe(0);
+  });
+});
+
+describe("bestCard", () => {
+  const clubs = [
+    makeClub({ id: "elite", division: "top14" }),
+    makeClub({ id: "village", division: "federale3" }),
+  ];
+  const clubsById = new Map(clubs.map((club) => [club.id, club]));
+  const owned = (clubId: string, rarity: Rarity): OwnedCard => ({
+    clubId,
+    rarity,
+    count: 1,
+    firstObtainedAt: "2026-12-26T10:00:00.000Z",
+  });
+
+  it("préfère la rareté, puis la puissance du club", () => {
+    expect(
+      bestCard([owned("elite", "rare"), owned("village", "epic")], clubsById),
+    ).toMatchObject({ clubId: "village", rarity: "epic" });
+    expect(
+      bestCard([owned("village", "rare"), owned("elite", "rare")], clubsById),
+    ).toMatchObject({ clubId: "elite" });
+  });
+
+  it("ignore un club masqué, et ne montre rien sans carte", () => {
+    expect(bestCard([owned("inconnu", "legendary")], clubsById)).toBeNull();
+    expect(bestCard([], clubsById)).toBeNull();
   });
 });

@@ -7,17 +7,24 @@ import {
   VIP_MISSION_COUNT,
   clubRegion,
   clubSchema,
+  collectionSchema,
   CosmeticUnavailableError,
   DEFAULT_COSMETICS,
   DEFAULT_EQUIPPED,
+  duplicateCount,
+  NotEnoughDuplicatesError,
+  ownedClubIds,
   PLAYABLE_DIVISIONS,
   MAX_FREE_BOOSTERS,
   InsufficientIngotsError,
+  isPlayableDivision,
   RewardNotClaimableError,
+  FIRST_BOOSTER_REWARD,
+  NOTIFICATIONS_REWARD,
 } from "@/domain";
 import { createSeededRng } from "@/lib/rng";
 import { makeClubs } from "@/test/fixtures";
-import { CLUB_CATALOG } from "../catalog";
+import { CLUB_CATALOG, FULL_CLUB_CATALOG } from "../catalog";
 import { createMockRepositories } from "./repositories";
 import { createMemoryStore, readJson } from "./storage";
 
@@ -118,6 +125,55 @@ describe("boosters", () => {
     store.setItem("rugby-tcg:collection", "{pas du json");
     store.setItem("rugby-tcg:wallet", JSON.stringify({ ingots: -5 }));
     expect(await player.get()).toMatchObject({ collection: [], ingots: 0 });
+  });
+});
+
+describe("missions de bienvenue", () => {
+  const statuses = (snapshot: {
+    welcomeMissions: readonly { mission: { id: string }; status: string }[];
+  }) =>
+    snapshot.welcomeMissions.map(({ mission, status }) => [mission.id, status]);
+
+  it("récompense le premier booster, puis les notifications une fois activées", async () => {
+    const { player } = setup({
+      welcomeMissions: { notifications: "completed" },
+    });
+    expect(statuses(await player.get())).toEqual([
+      ["first-booster", "locked"],
+      ["notifications", "locked"],
+    ]);
+    await expect(
+      player.claimWelcomeMission("notifications"),
+    ).rejects.toBeInstanceOf(RewardNotClaimableError);
+
+    const opened = await player.openBooster();
+    expect(statuses(opened.player)[0]).toEqual(["first-booster", "claimable"]);
+    const first = await player.claimWelcomeMission("first-booster");
+    expect(first.boosters.bonus).toBe(FIRST_BOOSTER_REWARD.boosters);
+
+    const second = await player.claimWelcomeMission("notifications");
+    expect(second.ingots).toBe(first.ingots + NOTIFICATIONS_REWARD.ingots);
+    expect(second.boosters.bonus).toBe(
+      FIRST_BOOSTER_REWARD.boosters + NOTIFICATIONS_REWARD.boosters,
+    );
+    expect(statuses(second)).toEqual([
+      ["first-booster", "claimed"],
+      ["notifications", "claimed"],
+    ]);
+    await expect(
+      player.claimWelcomeMission("notifications"),
+    ).rejects.toBeInstanceOf(RewardNotClaimableError);
+  });
+
+  it("ne propose aux joueurs déjà inscrits que les notifications", async () => {
+    const { player } = setup({
+      welcomeMissions: { "first-booster": "waived" },
+    });
+    await player.openBooster();
+    expect(statuses(await player.get())).toEqual([["notifications", "locked"]]);
+    await expect(
+      player.claimWelcomeMission("first-booster"),
+    ).rejects.toBeInstanceOf(RewardNotClaimableError);
   });
 });
 
@@ -238,6 +294,67 @@ describe("boutique", () => {
     await expect(player.openBooster()).rejects.toBeInstanceOf(
       BoosterQuotaExceededError,
     );
+  });
+});
+
+describe("recyclage des doublons", () => {
+  const REGIONAL_CLUB = FULL_CLUB_CATALOG.find(
+    ({ division }) => !isPlayableDivision(division),
+  )!;
+  const [FIRST_CLUB, SECOND_CLUB] = CLUB_CATALOG;
+
+  const owned = (clubId: string, count: number) => ({
+    clubId,
+    rarity: "common",
+    count,
+    firstObtainedAt: "2026-10-01T10:00:00.000Z",
+  });
+  const withCards = (
+    store: ReturnType<typeof setup>["store"],
+    ...cards: ReturnType<typeof owned>[]
+  ) => store.setItem("rugby-tcg:collection", JSON.stringify(cards));
+
+  it("échange 20 doublons contre un booster bonus et garde chaque carte", async () => {
+    const { player, store } = setup();
+    withCards(store, owned(FIRST_CLUB.id, 15), owned(SECOND_CLUB.id, 10));
+
+    const after = await player.recycleDuplicates();
+    expect(duplicateCount(after.collection)).toBe(3);
+    expect(ownedClubIds(after.collection)).toEqual(
+      new Set([FIRST_CLUB.id, SECOND_CLUB.id]),
+    );
+    expect(after).toMatchObject({
+      ingots: 0,
+      boosters: { free: MAX_FREE_BOOSTERS, bonus: 1 },
+    });
+    expect(await player.get()).toEqual(after);
+  });
+
+  it("refuse un second échange faute de doublons, sans rien changer", async () => {
+    const { player, store } = setup();
+    withCards(store, owned(FIRST_CLUB.id, 25));
+    const after = await player.recycleDuplicates();
+    await expect(player.recycleDuplicates()).rejects.toBeInstanceOf(
+      NotEnoughDuplicatesError,
+    );
+    expect(await player.get()).toEqual(after);
+  });
+
+  it("ne compte ni ne prend les cartes d'une division masquée", async () => {
+    const { player, store } = setup();
+    withCards(store, owned(REGIONAL_CLUB.id, 30), owned(FIRST_CLUB.id, 20));
+    // 19 doublons affichés : ceux de la division masquée ne complètent pas.
+    expect(duplicateCount((await player.get()).collection)).toBe(19);
+    await expect(player.recycleDuplicates()).rejects.toBeInstanceOf(
+      NotEnoughDuplicatesError,
+    );
+
+    withCards(store, owned(REGIONAL_CLUB.id, 30), owned(FIRST_CLUB.id, 21));
+    const after = await player.recycleDuplicates();
+    expect(duplicateCount(after.collection)).toBe(0);
+    expect(
+      readJson(store, "rugby-tcg:collection", collectionSchema, []),
+    ).toContainEqual(owned(REGIONAL_CLUB.id, 30));
   });
 });
 

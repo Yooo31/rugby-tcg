@@ -14,6 +14,7 @@ Jeu de cartes à collectionner (PWA mobile d'abord) sur les clubs de rugby fran�
 - **Produit**, ce que le jeu doit faire et la feuille de route : `docs/spec.md`.
 - **Mécanique** à modifier (boosters, missions, VIP, boutique, promotions, paiements, saison, cosmétiques, parrainage, série, classement, admin) : `docs/mecaniques.md`, puis `docs/economie.md` pour le pourquoi des montants et le cadre légal.
 - **Production**, hébergement, RGPD, notifications, Sentry, montée de Next.js, CI et versions : `docs/exploitation.md`.
+- **Site public** (`site/`, Astro) : `docs/site.md`.
 - **Interface** : `docs/design-system.md`. **Sources des clubs** : `docs/data-sources.md`.
 - **Décisions d'architecture** déjà tranchées : `docs/adr/`.
 
@@ -26,7 +27,7 @@ Jeu de cartes à collectionner (PWA mobile d'abord) sur les clubs de rugby fran�
 - **TypeScript strict, zéro `any`**, pas de `@ts-ignore` sans commentaire qui le justifie.
 - **Toute couleur, typo, rayon ou durée vient d'un token** de `src/app/globals.css`. Seule exception : les dégradés décoratifs des CSS Modules de carte, et les matières de la scène 3D du sachet (`features/boosters/lib`), que WebGL ne lit pas dans le CSS.
 - **Pas de logo officiel de club** tant que les droits ne sont pas acquis : on utilise `ClubCrest` (blason généré, dessin décrit dans `features/cards/lib/crest.ts` : forme, motif, symbole, sigle, étoiles selon la division). Le symbole et le motif d'un club se choisissent dans sa fiche d'identité (`data/catalog/identity/`, symboles faits pour le Top 14 et la Pro D2) : un symbole générique qui évoque un lieu ou une tradition (volcan, ancre, croix occitane…), jamais une imitation du logo. Les logos sont des marques et des œuvres protégées : ni Wikipédia ni une demande de joueur ne lèvent cette règle.
-- **Toute logique livrée a ses tests**, co-localisés (`foo.ts` → `foo.test.ts`). Seuil de couverture bloquant sur `domain`, `data`, `lib`.
+- **Toute logique livrée a ses tests**, co-localisés (`foo.ts` → `foo.test.ts`). Seuil de couverture bloquant (90 % des lignes) sur `domain`, `data`, `lib`, les `features/*/lib` et les actions serveur du jeu et des paiements (`vitest.config.mts`) ; `data/server` a le sien dans `pnpm test:db` (`vitest.db.config.mts`), seul à toucher Postgres. Une exclusion se justifie par un commentaire dans la config. Le tirage a des tests de fréquences (graine fixe, χ² au risque de 0,1 %, `src/test/statistics.ts`) : toute probabilité publiée en a un.
 - **Ne jamais committer de secret.** Commits conventionnels (`feat:`, `fix:`, `chore:`…), vérifiés par commitlint.
 - **Lire `node_modules/next/dist/docs/`** avant d'utiliser une API Next.js : cette version diffère de ce que l'on croit savoir.
 
@@ -35,7 +36,7 @@ Jeu de cartes à collectionner (PWA mobile d'abord) sur les clubs de rugby fran�
 - Next.js 16 (version exacte dans `package.json` ; App Router, Cache Components, Turbopack), React 19, TypeScript strict, pnpm, Node 22.
 - Tailwind CSS v4 en CSS-first (pas de `tailwind.config`), CSS Modules pour les objets très visuels (carte).
 - Zod pour les schémas de domaine ; les types en sont inférés (`z.infer`), jamais redéclarés.
-- Motion (`motion/react`) pour les animations ; lucide-react pour les icônes. three pour le sachet en 3D, chargé seulement sur `/boosters`.
+- Motion (`motion/react`) pour les animations ; lucide-react pour les icônes. three pour le sachet en 3D, chargé au premier besoin (écran Boosters, ou ouverture lancée d'un autre écran).
 - Vitest + Testing Library. ESLint + Prettier. Husky + lint-staged + commitlint.
 - Données : Postgres (Supabase) et Prisma 7 ; l'état du joueur est arbitré par le serveur (actions serveur).
 
@@ -47,8 +48,11 @@ Jeu de cartes à collectionner (PWA mobile d'abord) sur les clubs de rugby fran�
 | `pnpm check`                  | typecheck + lint + fallow + tests + build : avant de conclure |
 | `pnpm fallow`                 | code mort, duplication, santé (régression = échec)            |
 | `pnpm test` / `pnpm test:cov` | tests, avec ou sans couverture                                |
-| `pnpm test:db`                | tests d'intégration contre un Postgres jetable (Docker)       |
+| `pnpm test:db`                | tests d'intégration (Postgres jetable, Docker) et couverture  |
 | `pnpm e2e`                    | tests de bout en bout (Playwright, Supabase local)            |
+| `pnpm e2e:simule`             | bout en bout sur le serveur simulé (sans Supabase ni base)    |
+| `pnpm e2e:site`               | parcours du site public construit (`docs/site.md`)            |
+| `pnpm recette`                | captures et contrôles visuels de chaque écran (hors CI)       |
 | `pnpm typecheck`              | régénère les types de routes puis `tsc`                       |
 | `pnpm icons`                  | régénère les icônes PWA                                       |
 | `pnpm clubs:import`           | réimporte les clubs de la saison (Wikipédia, Wikidata)        |
@@ -60,13 +64,13 @@ Jeu de cartes à collectionner (PWA mobile d'abord) sur les clubs de rugby fran�
 src/
   app/            routes : fines, elles ne font que rendre un écran de feature
     (auth)/       connexion, inscription, mot de passe oublié
-    (game)/       toutes les pages du jeu et le compte, sous GameProvider + AppShell
+    (game)/       toutes les pages du jeu et le compte, sous GameProvider + AppShell + BoosterOpeningProvider
     auth/confirm  retour des liens reçus par e-mail
   components/
-    ui/           primitives sans métier (Button, AsyncButton, Chip, ProgressBar, RewardLabel…)
-    layout/       coquille (AppShell, ScreenHeader)
+    ui/           primitives sans métier (Button, AsyncButton, RoundButton, PaperSheet, PaperSection, RowLink, RewardLabel…)
+    layout/       coquille (AppShell : écran-scène, classeur ou page ; ScreenHeader)
   domain/         règles du jeu, pures : club, geo, card, booster, collection, album, power,
-                  mission, reward, wallet, album-reward, player
+                  mission, welcome-mission, reward, pending-rewards, wallet, album-reward, player
   data/
     repositories.ts   contrats d'accès aux données
     catalog/          clubs et albums du jeu : import Wikipédia + régionales indicatives
@@ -78,16 +82,21 @@ src/
     auth/         connexion, inscription, mot de passe, session côté serveur
     game/         état du jeu partagé (GameProvider, GameGate, GameShell) et actions serveur du joueur
     cards/        ClubCard, ClubCrest, CardDialog, inclinaison 3D
-    boosters/     sachet, ouverture, révélation, résumé
-    collection/   grille, filtres, tri
-    albums/       liste, détail, progression, récompense d'album
-    missions/     missions du jour
+    boosters/     écran principal, et module d'ouverture appelable partout (`BoosterOpeningProvider`, `LocalBoosterButton`)
+    collection/   échange de doublons contre un booster
+    rewards/      panneaux Récompenses et Missions (missions de bienvenue en tête), « Tout récupérer »
+    tour/         Le Tour (/tour) : carte de France, objectif, fiche d'une région, rangement des cartes, fête d'un album
+    club/         Mon club (/club) : casier, étagère de la saison, rang, caisse de doublons
+    binder/       le classeur (/classeur, une adresse par album) : pages de neuf cartes, choix d'album, thèmes
     leaderboard/  classement des collectionneurs (/classement)
+    shop/         boutique (/boutique) : échange, lingots, cosmétiques par rayon
+    season/       passe de saison (/saison) : rangée des paliers, voie payante
+    vip/          pass VIP (/vip) et son badge
+    payments/     bouton d'achat, offre de bienvenue, retour de Stripe, webhook
     admin/        administration (/admin), entièrement côté serveur
     referral/     parrainage (panneau du compte)
     notifications/ abonnement Web Push, tâche planifiée d'envoi
     legal/        confidentialité et mentions légales (pages publiques)
-    home/         accueil (cadeaux du moment, accès au classement)
     install/      « Installer l'application » : invite native (Android, Chrome) ou marche à suivre (iPhone)
   lib/            utilitaires transverses purs (rng, dates, duration, cn)
   test/           setup et fabriques de test
@@ -105,7 +114,7 @@ Sens des dépendances : `app → features → (domain, data, components, lib)` ;
 - Commentaires en français, pour dire le pourquoi. Textes d'interface en français, vouvoiement, vocabulaire du rugby sans excès.
 - Albums = règles (`AlbumRule`), jamais des listes de clubs : c'est ce qui permet à une carte d'appartenir à plusieurs albums.
 - La région d'un club se déduit de son département ; elle n'est jamais stockée.
-- Collection et albums montrent **une carte par club**, à sa meilleure rareté (la rareté filtrée si un filtre est actif). La fiche ouverte au clic (`CardDialog`) montre les quatre raretés : celles obtenues avec leurs exemplaires, à afficher et partager, les autres grisées. Regroupement : `holdingsByClub` (`domain/collection.ts`).
+- Un album du classeur montre **une carte par club**, à sa meilleure rareté, avec les exemplaires de cette rareté ; « Dernières cartes » montre une carte par club et par rareté, de la plus récente à la plus ancienne, cartes spéciales en tête. La fiche ouverte au clic (`CardDialog`) montre les quatre raretés : celles obtenues avec leurs exemplaires, à afficher et partager, les autres grisées. Regroupement : `holdingsByClub` (`domain/collection.ts`).
 - Tout l'état du joueur passe par `PlayerRepository` : chaque action (ouvrir, acheter, récupérer) renvoie un `PlayerSnapshot` complet, que `GameProvider` publie tel quel. L'interface ne recalcule jamais un solde ou un avancement.
 - **Toute action qui attend le serveur le dit** : `AsyncButton` (`components/ui`) montre un témoin et ce qui se passe (`pendingLabel`, « Paiement… »), puis annonce le résultat (`doneMessage`) par `useToast` ; un refus est expliqué par `gameErrorMessage`. Pas de bouton simplement grisé.
 - Une récompense a trois états (`RewardStatus`) : `locked`, `claimable`, `claimed`. Elle se récupère par un geste du joueur, jamais automatiquement.
@@ -155,16 +164,22 @@ Sens des dépendances : `app → features → (domain, data, components, lib)` ;
 
 ## Accessibilité et mobile
 
-- **Navigation** : 5 onglets au plus en bas (Accueil, Boosters, Collection, Albums, Missions). Le reste passe par l'en-tête : pastille boutique (chariot et lingots), classement (trophée, doré sur sa page), compte. Sous 400 px de large, la marque et les espacements se resserrent pour que l'en-tête tienne avec un solde à 5 chiffres.
-- Mobile d'abord, cibles tactiles ≥ 44 px, pas de défilement horizontal de page, encoches respectées (`pb-safe-nav`).
+- **Navigation** : trois onglets (`TABS`, `AppShell`), en bas sur téléphone, dans la barre du haut dès `md` : Le Tour, Boosters (à la racine), Mon club. En haut, la progression ouvre le classeur et les lingots mènent à la boutique ; classement, saison et compte s'ouvrent depuis Mon club. Anciennes adresses : `lib/legacy-redirects.ts`.
+- **Écran-scène** (`/`, `/tour`, `/club`, `/classeur`) : plein écran, la page ne défile jamais. `AppShell` retire barres et encoches : l'écran prend `h-full`, `100cqh` y vaut la hauteur utile, et un décor en `absolute inset-0` passe sous la barre du haut. Le classeur n'a ni barre ni onglets. Les autres adresses sont des pages qui défilent : `ScreenHeader` avec son Retour, puis des `PaperSection`. Une fiche posée en bas d'une scène efface les onglets du téléphone par `useHiddenTabs` (`components/layout`) ; une fête plein écran efface aussi la barre du haut (`useHiddenHud`).
+- **Retour** : `BackButton` (`components/layout`) revient dans l'historique quand on vient d'un autre écran du jeu, sinon à l'écran prévu. Un lien d'album remplace l'adresse (`replace`), sans quoi le Retour referait les albums.
+- **Écran gardé en mémoire** : un lien posé dans un panneau le ferme au clic, sinon le joueur le retrouve ouvert à son retour.
+- **Panneau** : `PaperSheet` (`components/ui`), papier crème, texte `ink`. Récompenses et missions : `PanelButtons` (`features/rewards`), liste composée par `pendingRewards` (`domain`).
+- **Réglages de confort sur l'appareil** (`lib/device-storage.ts`, clé par pseudo) : la carte à la une (`useFeaturedCard`, sinon `bestCard`) et le repère « Nouveau » (`useNewCards` : cartes obtenues depuis la dernière visite des dernières cartes ; sans repère, tout est réputé vu). Jamais une donnée du jeu ; effacé à la suppression du compte (`forgetPlayer`). Tous deux dans `features/cards`, que la coquille, Mon club et le classeur lisent.
+- Mobile d'abord, cibles tactiles ≥ 44 px, pas de défilement horizontal de page, encoches respectées (`--hud-height`, `--tabs-height`).
 - Tout effet animé respecte `prefers-reduced-motion`.
-- **Installer l'application** (`InstallAppCard`) : sur l'accueil (masquable, choix gardé sur l'appareil) et dans Compte. Invite native quand le navigateur en fournit une (`beforeinstallprompt`, gardée dès le chargement), marche à suivre sur iPhone et iPad (Partager → Sur l'écran d'accueil, condition des notifications), rien une fois le jeu ouvert en mode application.
+- **Installer l'application** (`InstallAppCard`) : dans Compte. Invite native quand le navigateur en fournit une (`beforeinstallprompt`, gardée dès le chargement), marche à suivre sur iPhone et iPad (Partager → Sur l'écran d'accueil, condition des notifications), rien une fois le jeu ouvert en mode application.
 - Chaque carte porte un nom accessible complet (club, division, puissance, rareté).
 
 ## Garde-fous de production
 
+- **Serveur simulé** (`RUGBY_TCG_SIMULATION=1`, `src/lib/simulation.ts`) : réservé aux tests `pnpm e2e:simule`, il contourne la session. `next.config.ts` refuse de se charger s'il est posé avec `NODE_ENV=production` ou sur Vercel. Seuls le proxy et les points d'entrée du jeu (`playerCommand`, `<InitialPlayer>`) le consultent ; ne pas l'étendre à d'autres chemins sans le même garde-fou. Détails : `docs/exploitation.md` (Git, CI et versions).
 - **CSP** (`next.config.ts`) : le navigateur ne parle qu'au site. Toute nouvelle ressource externe (police, image, API) doit y être ajoutée, sinon elle est bloquée sans bruit.
-- **Sentry** : aucune donnée personnelle ne part (`scrubEvent`, `src/lib/sentry/options.ts`). Un nouveau champ sensible s'y retire.
+- **Sentry** : aucune donnée personnelle ne part (`scrubEvent`, `src/lib/sentry/options.ts`). Un nouveau champ sensible s'y retire. Un problème rattrapé qui demande un geste humain (paiement à rembourser…) passe par `reportProblem` (`src/lib/sentry/report.ts`) : la console de Vercel ne garde qu'une heure. Où regarder selon le symptôme : `docs/exploitation.md` (Journaux et erreurs).
 - **Next.js** : versions exactes, `next` et `eslint-config-next` toujours ensemble ; `pnpm audit --prod` sans faille sur `next`. `next build` qui refuse de se lancer (« SecurityFatalError ») est le signal pour monter de version.
 - **Base Supabase injoignable** (`NXDOMAIN`) : le projet gratuit est en pause, bouton **Restore** dans le tableau de bord.
 - Coût : zéro. Ne pas ajouter de service payant (Vercel Hobby interdit l'usage commercial : voir `docs/exploitation.md` avant de monétiser).

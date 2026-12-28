@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "motion/react";
+import * as m from "motion/react-m";
 import {
   useEffect,
   useLayoutEffect,
@@ -11,6 +11,7 @@ import {
 } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { StadiumBackdrop } from "./StadiumBackdrop";
 
 /**
  * Place de la carte au centre de l'écran : la même pour la pile de la scène 3D
@@ -97,10 +98,12 @@ export function BoosterOverlay({
       {/* Seul le fond apparaît en fondu : le sachet, lui, ne s'éteint pas. */}
       <div
         className={cn(
-          "bg-night absolute inset-0",
+          "absolute inset-0",
           fadesIn && "transition-opacity duration-300 starting:opacity-0",
         )}
-      />
+      >
+        <StadiumBackdrop isDimmed />
+      </div>
       {children}
     </dialog>
   );
@@ -129,7 +132,7 @@ export function OverlayActions({
   secondary,
 }: {
   /** Sans texte, la place du bouton principal reste vide. */
-  readonly label?: string;
+  readonly label?: ReactNode;
   readonly onAction?: () => void;
   /** Le bouton principal ignore lui aussi les touchers en trop. */
   readonly isGuarded?: boolean;
@@ -138,7 +141,7 @@ export function OverlayActions({
 }) {
   const isSettled = useIsSettled();
   return (
-    <motion.div
+    <m.div
       className="absolute inset-x-0 bottom-0 z-30 flex flex-col items-center gap-1 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
       initial={isAppearing ? { opacity: 0 } : false}
       animate={{ opacity: 1 }}
@@ -151,16 +154,17 @@ export function OverlayActions({
           </Button>
         ) : null}
       </div>
-      <div className="flex h-11 items-center" inert={!isSettled}>
+      <div
+        className="flex h-12 w-full max-w-xs items-center justify-center"
+        inert={!isSettled}
+      >
         {secondary}
       </div>
-    </motion.div>
+    </m.div>
   );
 }
 
 /** Action secondaire : un texte discret, qui ne dispute pas la place. */
-export const QUIET_ACTION = "rounded-full text-base normal-case";
-
 export function QuietButton({
   className,
   ...props
@@ -168,7 +172,7 @@ export function QuietButton({
   return (
     <Button
       variant="ghost"
-      className={cn(QUIET_ACTION, className)}
+      className={cn("rounded-full text-base", className)}
       {...props}
     />
   );

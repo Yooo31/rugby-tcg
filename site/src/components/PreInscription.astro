@@ -1,0 +1,123 @@
+---
+/** La sortie : le jeu s'il est ouvert, sinon le formulaire. L'accueil ne l'affiche que dans ces deux cas. */
+import { ADRESSE_DU_JEU, dateDeSortie, DEMO, LANCEMENT, PRE_INSCRIPTION } from "../lib/etat";
+---
+
+<section class="cadre sortie" id="sortie">
+  <div class="papier">
+    {
+      LANCEMENT.etat === "ouvert" ? (
+        <>
+          <h2>Le jeu est ouvert</h2>
+          <p>Trois boosters gratuits vous attendent.</p>
+          <a class="bouton" href={ADRESSE_DU_JEU}>Ouvrir un booster</a>
+        </>
+      ) : (
+        <>
+          <h2>{dateDeSortie ? `Sortie le ${dateDeSortie}` : "Soyez là à la sortie"}</h2>
+          <p>{dateDeSortie ? "Vous recevrez le lien du jeu ce jour-là." : "Nous vous écrivons dès que la date est fixée."}</p>
+          <form action={PRE_INSCRIPTION ?? undefined} method="post" novalidate data-demo={DEMO ? "" : undefined}>
+            <label for="email">Votre e-mail</label>
+            <input class="champ" id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="prenom@exemple.fr" required aria-describedby="email-erreur" />
+            <label class="accord"><input type="checkbox" id="accord" name="accord" required aria-describedby="email-erreur" /> J’ai 15 ans ou plus et j’accepte d’être prévenu de la date et de la sortie du jeu. Désinscription en un clic.</label>
+            <p class="erreur" id="email-erreur" role="alert"></p>
+            <button class="bouton">Me prévenir de la sortie</button>
+          </form>
+        </>
+      )
+    }
+  </div>
+</section>
+
+<script>
+  const formulaire = document.querySelector<HTMLFormElement>("#sortie form");
+  const erreur = document.querySelector("#email-erreur");
+  formulaire?.addEventListener("submit", async (evenement) => {
+    evenement.preventDefault();
+    const email = formulaire.querySelector<HTMLInputElement>("#email")!;
+    const accord = formulaire.querySelector<HTMLInputElement>("#accord")!;
+    const refus = !email.value.trim()
+      ? "Indiquez votre adresse e-mail."
+      : !email.validity.valid
+        ? "Cette adresse semble incomplète. Exemple : prenom@exemple.fr"
+        : !accord.checked
+          ? "Cochez la case pour que nous puissions vous écrire."
+          : "";
+    if (erreur) erreur.textContent = refus;
+    if (refus) return (email.validity.valid ? accord : email).focus();
+    const bouton = formulaire.querySelector("button")!;
+    bouton.textContent = "Envoi…";
+    const demo = "demo" in formulaire.dataset;
+    const envoye =
+      demo ||
+      (await fetch(formulaire.action, { method: "POST", body: new FormData(formulaire) })
+        .then((r) => r.ok)
+        .catch(() => false));
+    if (!envoye) {
+      bouton.textContent = "Me prévenir de la sortie";
+      if (erreur) erreur.textContent = "L’envoi n’a pas abouti. Réessayez dans un instant.";
+      return;
+    }
+    const fin = document.createElement("p");
+    fin.setAttribute("role", "status");
+    fin.tabIndex = -1;
+    fin.textContent = demo
+      ? "Vérifiez votre boîte mail pour confirmer. (Démonstration : rien n’a été envoyé.)"
+      : "Vérifiez votre boîte mail et cliquez sur le lien pour confirmer.";
+    formulaire.replaceWith(fin);
+    fin.focus({ preventScroll: true });
+  });
+</script>
+
+<style>
+  .sortie {
+    padding-top: 4rem;
+  }
+  .papier {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 34rem;
+    margin-inline: auto;
+  }
+  .papier > p {
+    outline: none;
+    text-wrap: balance;
+  }
+  form {
+    display: grid;
+    gap: 0.4rem;
+  }
+  form > label:first-child {
+    font-weight: 600;
+  }
+  .accord {
+    display: grid;
+    grid-template-columns: 1.75rem 1fr;
+    gap: 0.75rem;
+    margin-top: 0.6rem;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  .accord input {
+    width: 1.75rem;
+    height: 1.75rem;
+    margin: 0;
+    accent-color: #1b7547;
+  }
+  .bouton {
+    width: 100%;
+    margin-top: 0.6rem;
+  }
+  .erreur:not(:empty) {
+    color: var(--erreur);
+    font-weight: 600;
+  }
+  @media (width >= 48rem) {
+    .sortie {
+      padding-top: 6rem;
+    }
+    .papier {
+      padding: 2rem;
+    }
+  }
+</style>

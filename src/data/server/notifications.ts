@@ -5,8 +5,12 @@ import {
   type NotificationKind,
   type NotificationMessage,
   type NotificationState,
+  type WelcomeMissionId,
 } from "@/domain";
 import type { PrismaClient } from "@/generated/prisma/client";
+
+/** La mission de bienvenue que l'abonnement réussit. */
+const NOTIFICATIONS_MISSION_ID: WelcomeMissionId = "notifications";
 import { notificationStateOf, notifiedFields } from "./notification-state";
 
 export interface PushTarget {
@@ -24,17 +28,27 @@ export type PushSender = (
   message: NotificationMessage,
 ) => Promise<PushResult>;
 
-/** Enregistre l'appareil du joueur (le même appareil passe au dernier joueur connecté). */
+/**
+ * Enregistre l'appareil du joueur (le même appareil passe au dernier joueur
+ * connecté), et note la mission de bienvenue « notifications » réussie : le
+ * serveur la valide, jamais le navigateur. Une mission déjà notée (récupérée,
+ * ou qui ne s'applique pas au joueur) reste telle quelle.
+ */
 export async function saveSubscription(
   prisma: PrismaClient,
   playerId: string,
   target: PushTarget,
 ): Promise<void> {
-  await prisma.pushSubscription.upsert({
-    where: { endpoint: target.endpoint },
-    create: { playerId, ...target },
-    update: { playerId, p256dh: target.p256dh, auth: target.auth },
-  });
+  await prisma.$transaction([
+    prisma.pushSubscription.upsert({
+      where: { endpoint: target.endpoint },
+      create: { playerId, ...target },
+      update: { playerId, p256dh: target.p256dh, auth: target.auth },
+    }),
+    prisma.$executeRaw`INSERT INTO welcome_missions (player_id, mission_id, status)
+      VALUES (${playerId}::uuid, ${NOTIFICATIONS_MISSION_ID}, 'completed')
+      ON CONFLICT (player_id, mission_id) DO NOTHING`,
+  ]);
 }
 
 export async function deleteSubscription(

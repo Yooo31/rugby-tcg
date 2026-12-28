@@ -1,5 +1,10 @@
-import { BoosterQuotaExceededError, type PlayerSnapshot } from "@/domain";
+import {
+  BoosterQuotaExceededError,
+  type Leaderboard,
+  type PlayerSnapshot,
+} from "@/domain";
 import * as actions from "../server/actions";
+import { RateLimitedError } from "./action-result";
 import { createServerRepositories } from "./server-repositories";
 
 // Les actions sont remplacées par des doublures dans src/test/setup.ts.
@@ -26,6 +31,27 @@ describe("dépôts branchés sur les actions serveur", () => {
     await expect(
       createServerRepositories().player.openBooster(),
     ).rejects.toBeInstanceOf(BoosterQuotaExceededError);
+  });
+
+  it("demande le classement au serveur, et redonne l'erreur d'un refus", async () => {
+    const leaderboard = { entries: [] } as unknown as Leaderboard;
+    mocked.getLeaderboard.mockResolvedValueOnce({
+      ok: true,
+      value: leaderboard,
+    });
+    const repositories = createServerRepositories();
+    await expect(repositories.leaderboard.get("occ")).resolves.toBe(
+      leaderboard,
+    );
+    expect(mocked.getLeaderboard).toHaveBeenCalledWith("occ");
+
+    mocked.getLeaderboard.mockResolvedValueOnce({
+      ok: false,
+      error: "rate-limited",
+    });
+    await expect(repositories.leaderboard.get(null)).rejects.toBeInstanceOf(
+      RateLimitedError,
+    );
   });
 
   it("sert le catalogue sans passer par le serveur", async () => {

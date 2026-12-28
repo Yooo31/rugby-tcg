@@ -7,6 +7,8 @@ import {
   type CardKey,
   type Rarity,
 } from "./card";
+import type { Club } from "./club";
+import { computePower } from "./power";
 
 /** Une carte possédée, avec son nombre d'exemplaires (les doublons s'empilent). */
 export const ownedCardSchema = cardSchema.extend({
@@ -69,7 +71,7 @@ export function totalCards(collection: Collection): number {
   return collection.reduce((total, owned) => total + owned.count, 0);
 }
 
-/** Exemplaires en trop (au-delà du premier), futurs candidats à l'échange. */
+/** Exemplaires en trop (au-delà du premier de chaque carte), à recycler. */
 export function duplicateCount(collection: Collection): number {
   return totalCards(collection) - collection.length;
 }
@@ -122,4 +124,27 @@ export function holdingsByClub(
     );
   }
   return holdings;
+}
+
+/**
+ * La plus belle carte du joueur : la plus rare, puis celle du club le plus
+ * puissant. `null` sans carte d'un club du jeu.
+ */
+export function bestCard(
+  collection: Collection,
+  clubsById: ReadonlyMap<string, Club>,
+): OwnedCard | null {
+  const powerOf = ({ clubId }: OwnedCard) => {
+    const club = clubsById.get(clubId);
+    return club ? computePower(club) : 0;
+  };
+  return collection
+    .filter(({ clubId }) => clubsById.has(clubId))
+    .reduce<OwnedCard | null>((best, card) => {
+      if (!best) return card;
+      const gap =
+        rarityRank(card.rarity) - rarityRank(best.rarity) ||
+        powerOf(card) - powerOf(best);
+      return gap > 0 ? card : best;
+    }, null);
 }

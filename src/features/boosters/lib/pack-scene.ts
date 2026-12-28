@@ -26,6 +26,7 @@ import {
   type Object3D,
   type Texture,
 } from "three";
+import { createFrameBudget } from "./frame-budget";
 import { floatPose } from "./idle-float";
 import {
   openingDuration,
@@ -110,6 +111,8 @@ export interface PackScene {
   readonly resize: (rect: StageRect) => void;
   /** Le sachet frémit en attendant la réponse du serveur. */
   readonly setWaiting: (isWaiting: boolean) => void;
+  /** Ne dessine plus rien : sachet couvert, écran quitté, cartes sorties. */
+  readonly setPaused: (isPaused: boolean) => void;
   readonly setVariant: (variant: PackVariant) => Promise<void>;
   /** Joue l'ouverture ; la promesse se tient quand les cartes sont sorties. */
   readonly open: (options: OpeningOptions) => Promise<void>;
@@ -441,6 +444,11 @@ async function buildScene(
   };
   let opening: Opening | null = null;
   let isWaiting = false;
+  let isPaused = false;
+  /** Appareil trop lent pour flotter : une image fixe, et l'écran reste vif. */
+  let isStill = false;
+  const budget = createFrameBudget();
+  let isVisible = false;
   /** Sachet arrivé directement en plein écran, sans quitter la page. */
   let isCentered = false;
   let arrivedAt = -ARRIVAL_MS;
@@ -549,10 +557,34 @@ async function buildScene(
   // Rien à dessiner quand le sachet a défilé hors de l'écran. Plusieurs
   // passages peuvent arriver ensemble : seul le dernier compte.
   const visibility = new IntersectionObserver((entries) => {
-    const isVisible = entries.at(-1)?.isIntersecting ?? true;
-    const isPlaying = opening !== null && !opening.isOver;
-    renderer.setAnimationLoop(isVisible || isPlaying ? frame : null);
+    isVisible = entries.at(-1)?.isIntersecting ?? true;
+    runLoop();
   });
+  /** Dessine une image et surveille le rythme du flottement seul. */
+  const idle = (time: number) => {
+    frame(time);
+    const isFloating = opening === null && !isCentered && !isWaiting;
+    // Une ouverture ou une attente ne disent rien du flottement : l'écart
+    // jusqu'à la prochaine image flottante ne doit pas compter.
+    if (!isFloating) budget.suspend();
+    if (!isFloating || isStill || !budget.isTooSlow(time)) return;
+    isStill = true;
+    // Pas d'arrêt depuis l'image en cours : three redemande l'image suivante
+    // après l'avoir dessinée, et cette demande échapperait à l'arrêt (boucle
+    // vide sans fin, doublée à la reprise). On arrête une fois l'image finie.
+    queueMicrotask(runLoop);
+  };
+  const runLoop = () => {
+    const isPlaying = opening !== null && !opening.isOver;
+    const isNeeded = isPlaying || (isVisible && !isPaused && !isStill);
+    // Boucle arrêtée (sachet hors de l'écran, écran en pause) : sa reprise
+    // n'est pas une image lente.
+    if (!isNeeded) budget.suspend();
+    renderer.setAnimationLoop(isNeeded ? idle : null);
+  };
+  // Onglet masqué : le navigateur suspend les images sans prévenir la boucle.
+  // Le long écart au retour au premier plan n'est pas une image lente.
+  const handleVisibility = () => budget.suspend();
 
   await pack.setVariant(variant);
   // Prépare les cartes et la lumière d'avance : pas d'à-coup à l'ouverture.
@@ -566,6 +598,7 @@ async function buildScene(
     onLost();
   };
   renderer.domElement.addEventListener("webglcontextlost", handleLost);
+  document.addEventListener("visibilitychange", handleVisibility);
   visibility.observe(renderer.domElement);
 
   return {
@@ -585,7 +618,15 @@ async function buildScene(
     setWaiting: (next) => {
       isWaiting = next;
     },
-    setVariant: pack.setVariant,
+    setPaused: (next) => {
+      isPaused = next;
+      runLoop();
+    },
+    setVariant: async (next) => {
+      await pack.setVariant(next);
+      // Sachet immobile : rien d'autre ne le redessinerait avec son visuel.
+      if (isStill) idle(performance.now());
+    },
     open: ({ color, cards: count, suspense }) => {
       beam.uniforms.color.value.setStyle(color, "");
       sparks.uniforms.color.value.setStyle(color, "");
@@ -612,6 +653,8 @@ async function buildScene(
           hasBurst: false,
           isOver: false,
         };
+        // L'ouverture ne se surveille pas : le flottement reprendra à zéro.
+        budget.suspend();
         renderer.setAnimationLoop(frame);
       });
     },
@@ -620,11 +663,13 @@ async function buildScene(
       reset();
       isCentered = true;
       arrivedAt = performance.now();
+      budget.suspend();
       renderer.setAnimationLoop(frame);
     },
     reset,
     dispose: () => {
       renderer.domElement.removeEventListener("webglcontextlost", handleLost);
+      document.removeEventListener("visibilitychange", handleVisibility);
       opening?.finish();
       visibility.disconnect();
       renderer.setAnimationLoop(null);

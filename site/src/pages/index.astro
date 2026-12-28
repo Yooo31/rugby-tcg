@@ -1,0 +1,111 @@
+---
+import Heros from "../components/Heros.astro";
+import Panneaux from "../components/Panneaux.astro";
+import PreInscription from "../components/PreInscription.astro";
+import VotreClub from "../components/VotreClub.astro";
+import Page from "../layouts/Page.astro";
+import { ADRESSE } from "../lib/adresse";
+import { CLUBS } from "../lib/catalogue";
+import { INSCRIPTION_OUVERTE, LANCEMENT } from "../lib/etat";
+
+const total = CLUBS.length;
+const GESTES = [
+  { nom: "Ouvrir", texte: "Cinq cartes par booster. Un booster gratuit toutes les 4 heures.", image: "boosters", alt: "Un booster prêt à ouvrir dans le jeu" },
+  { nom: "Collectionner", texte: "Vos cartes se rangent dans votre classeur.", image: "classeur", alt: "Une page du classeur, avec neuf cartes de clubs" },
+  { nom: "Compléter", texte: "Région après région, la France s’allume.", image: "tour", alt: "La France du jeu, avec ses régions allumées" },
+];
+const donnees = [
+  { "@type": "WebSite", name: "Rugby TCG", url: `${ADRESSE}/`, inLanguage: "fr-FR" },
+  {
+    "@type": "VideoGame",
+    name: "Rugby TCG",
+    url: `${ADRESSE}/`,
+    description: `Jeu de cartes à collectionner gratuit sur ${total} clubs de rugby français.`,
+    genre: "Jeu de cartes à collectionner",
+    gamePlatform: "Navigateur web",
+    inLanguage: "fr",
+  },
+];
+---
+
+<Page titre="Rugby TCG : jeu de cartes à collectionner de rugby" description={`Ouvrez des boosters gratuits et collectionnez les cartes de ${total} clubs de rugby français, du Top 14 à la Fédérale 3. Bientôt disponible.`} donnees={donnees}>
+  <Heros />
+
+  <section class="cadre jouer">
+    <h2>Comment on joue</h2>
+    <ul tabindex="0" aria-label="Les trois gestes du jeu">
+      {GESTES.map(({ nom, texte, image, alt }) => (
+        <li>
+          <img src={`/accueil/${image}.webp`} width="440" height="547" alt={alt} loading="lazy" decoding="async" />
+          <h3>{nom}</h3>
+          <p>{texte}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <VotreClub />
+
+  <section class="jeux">
+    <h2 class="cadre">Deux mini-jeux gratuits</h2>
+    <Panneaux />
+  </section>
+
+  {(INSCRIPTION_OUVERTE || LANCEMENT.etat === "ouvert") && <PreInscription />}
+</Page>
+
+<style>
+  .jouer {
+    padding-top: 3.5rem;
+  }
+  /* Sur téléphone, les trois gestes glissent : un écran au lieu de trois. */
+  .jouer ul {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(68%, 17rem);
+    gap: 1rem;
+    margin: 1.25rem calc(-1 * var(--marge)) 0;
+    padding: 0 var(--marge) 0.5rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--marge);
+    scrollbar-width: none;
+    list-style: none;
+  }
+  .jouer ul::-webkit-scrollbar {
+    display: none;
+  }
+  .jouer li {
+    scroll-snap-align: start;
+  }
+  .jouer img {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--trait);
+    border-radius: 1.25rem;
+  }
+  .jouer h3 {
+    margin-top: 0.875rem;
+    font-size: 1.9rem;
+  }
+  .jouer p {
+    margin-top: 0.25rem;
+    line-height: 1.4;
+  }
+  .jeux {
+    padding-top: 4rem;
+  }
+  @media (width >= 48rem) {
+    .jouer {
+      padding-top: 6rem;
+    }
+    .jouer ul {
+      grid-auto-columns: 1fr;
+      gap: 2.5rem;
+      margin-top: 2rem;
+    }
+    .jeux {
+      padding-top: 6rem;
+    }
+  }
+</style>

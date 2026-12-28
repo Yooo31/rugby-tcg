@@ -1,0 +1,79 @@
+/*
+ * Le stade de nuit, décor de l'écran Boosters et du plein écran d'ouverture :
+ * deux projecteurs, la tribune dans l'ombre, la pelouse tondue en bandes.
+ */
+@layer components {
+  .stadium {
+    --horizon: 66%;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        70cqw 34cqh at 50% 38%,
+        var(--color-stadium-glow),
+        transparent 70%
+      ),
+      linear-gradient(
+        var(--color-scene) 0,
+        var(--color-stadium-stand) calc(var(--horizon) - 0.1%),
+        var(--color-lawn) var(--horizon),
+        var(--color-lawn-deep) 100%
+      );
+  }
+
+  /* Plein écran : le stade s'éteint autour des cartes. */
+  .dimmed {
+    --horizon: 72%;
+    background:
+      radial-gradient(
+        95vw 55vh at 50% 38%,
+        var(--color-stadium-heart),
+        var(--color-scene) 60%,
+        var(--color-tabs)
+      ),
+      var(--color-tabs);
+  }
+
+  .stadium::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      conic-gradient(
+        from 151deg at 6% -4%,
+        transparent 0,
+        var(--color-floodlight) 9deg,
+        transparent 20deg
+      ),
+      conic-gradient(
+        from 189deg at 94% -4%,
+        transparent 0,
+        var(--color-floodlight) 11deg,
+        transparent 20deg
+      );
+  }
+
+  .stadium::after {
+    content: "";
+    position: absolute;
+    inset: var(--horizon) 0 0;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--color-line) 0 12.5%,
+      transparent 0 25%
+    );
+  }
+
+  .dimmed::after {
+    background:
+      linear-gradient(transparent, var(--color-tabs)),
+      repeating-linear-gradient(
+        90deg,
+        var(--color-line) 0 12.5%,
+        transparent 0 25%
+      ),
+      var(--color-lawn-deep);
+  }
+}

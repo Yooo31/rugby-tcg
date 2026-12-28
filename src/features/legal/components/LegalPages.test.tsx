@@ -35,6 +35,17 @@ describe("pages légales", () => {
     expect(screen.queryByText(/À compléter/)).not.toBeInTheDocument();
   });
 
+  it("crédite les contours de la carte de France et leur licence", () => {
+    render(<LegalNotice />);
+    expect(
+      screen.getByText(/Map of France departments.*Victor Cazanave/),
+    ).toHaveTextContent("CC BY 4.0");
+    expect(screen.getByRole("link", { name: "CC BY 4.0" })).toHaveAttribute(
+      "href",
+      "https://creativecommons.org/licenses/by/4.0/deed.fr",
+    );
+  });
+
   it("reprend les prix du jeu dans les conditions de vente", () => {
     const { container } = render(<TermsOfSale />);
     expect(container).toHaveTextContent(

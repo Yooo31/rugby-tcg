@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { makeClub } from "@/test/fixtures";
 import { CardDialog } from "./CardDialog";
+import { FeaturedCardProvider } from "./FeaturedCard";
 
 const club = makeClub({
   id: "stade-toulousain",
@@ -81,6 +82,47 @@ describe("CardDialog", () => {
       />,
     );
     expect(screen.getByRole("article")).toHaveAttribute("data-rarity", "epic");
+  });
+
+  it("accroche au casier la rareté montrée, et le dit", async () => {
+    const user = userEvent.setup();
+    const owned = (rarity: "common" | "epic") => ({
+      clubId: club.id,
+      rarity,
+      count: 1,
+      firstObtainedAt: "2026-12-01T10:00:00.000Z",
+    });
+    render(
+      <FeaturedCardProvider
+        player={{
+          username: "Yoan",
+          collection: [owned("common"), owned("epic")],
+          clubsById: new Map([[club.id, club]]),
+        }}
+      >
+        <CardDialog
+          selection={{ club, rarity: "epic", copies: { common: 1, epic: 1 } }}
+          onClose={vi.fn()}
+        />
+      </FeaturedCardProvider>,
+    );
+    // Sans choix, la meilleure carte y est déjà.
+    expect(
+      screen.getByRole("button", { name: "Dans votre casier" }),
+    ).toHaveAttribute("aria-disabled", "true");
+
+    await user.click(screen.getByRole("button", { name: /^Commune/ }));
+    await user.click(
+      screen.getByRole("button", { name: "Accrocher au casier" }),
+    );
+    expect(
+      screen.getByRole("button", { name: "Dans votre casier" }),
+    ).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: /^Épique/ }));
+    expect(
+      screen.getByRole("button", { name: "Accrocher au casier" }),
+    ).toBeInTheDocument();
+    window.localStorage.clear();
   });
 
   it("ne montre rien sans carte choisie", () => {

@@ -5,6 +5,7 @@ import {
   localAreaSchema,
   seasonTrackSchema,
   usernameSchema,
+  welcomeMissionIdSchema,
 } from "@/domain";
 import { InvalidGameRequestError } from "./action-result";
 import {
@@ -25,7 +26,9 @@ const PARAMETERS = {
   get: z.tuple([]),
   openBooster: z.tuple([]),
   buyBoosters: z.tuple([offerIdSchema]),
+  recycleDuplicates: z.tuple([]),
   claimMission: z.tuple([rewardIdSchema]),
+  claimWelcomeMission: z.tuple([welcomeMissionIdSchema]),
   claimAlbumReward: z.tuple([rewardIdSchema]),
   claimSeasonTier: z.tuple([seasonTierSchema, seasonTrackSchema]),
   claimGiveaway: z.tuple([giveawayIdSchema]),

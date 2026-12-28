@@ -1,0 +1,59 @@
+---
+/** La France des clubs : plus une région en compte, plus elle est éclairée. Chaque région est un lien. */
+import { DEPARTMENT_OUTLINES } from "@/features/tour/data/outlines";
+import { REGION_SHAPES } from "@/features/tour/lib/geography";
+import { compter, REGIONS_DU_SITE } from "../lib/catalogue";
+const regions = REGIONS_DU_SITE.map((r) => ({
+  ...r,
+  forme: REGION_SHAPES.find(({ id }) => id === r.id)!,
+}));
+const plus = Math.max(...regions.map(({ clubs }) => clubs.length));
+/** Comme une pelouse qui s’éclaire : de la nuit au vert vif. */
+const eclat = (n: number) => Math.round(100 * Math.sqrt(n / plus));
+---
+
+<svg class="france" viewBox="-4 -4 622 594" role="group" aria-label="Carte de France des clubs de rugby, par région">
+  {
+    regions.map(({ nom, slug, clubs, forme }) => (
+      <a href={`/clubs/region/${slug}/`} aria-label={`${nom}, ${compter(clubs.length)}`}>
+        <path d={forme.departments.map((code) => DEPARTMENT_OUTLINES[code]).join("")} style={`--eclat:${eclat(clubs.length)}%`} />
+        <text x={forme.label.x} y={forme.label.y}>{clubs.length}</text>
+      </a>
+    ))
+  }
+</svg>
+
+<style>
+  .france {
+    width: 100%;
+    height: auto;
+  }
+  path {
+    fill: color-mix(in oklab, #74dd7c var(--eclat), #1f4a40);
+    stroke: #dcefe4;
+    stroke-width: 0.9;
+    stroke-linejoin: round;
+  }
+  a:hover path,
+  a:focus-visible path {
+    fill: var(--or);
+  }
+  a:focus-visible {
+    outline: none;
+  }
+  a:focus-visible path {
+    stroke: #fff;
+    stroke-width: 3;
+  }
+  text {
+    font: 800 29px var(--titre);
+    fill: var(--craie);
+    stroke: #061a13;
+    stroke-width: 6;
+    stroke-linejoin: round;
+    paint-order: stroke;
+    text-anchor: middle;
+    dominant-baseline: central;
+    pointer-events: none;
+  }
+</style>

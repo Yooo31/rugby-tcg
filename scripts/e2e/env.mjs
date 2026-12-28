@@ -4,8 +4,11 @@
 // démonstration publiques du CLI, identiques sur toutes les machines.
 import { execFileSync } from "node:child_process";
 
-/** Port de l'application testée (3000 est souvent déjà pris). */
-export const E2E_PORT = 3200;
+/**
+ * Port de l'application testée (3000 est souvent déjà pris). `E2E_PORT` en
+ * choisit un autre, pour lancer deux séries de tests côte à côte.
+ */
+export const E2E_PORT = Number(process.env["E2E_PORT"] ?? 3200);
 export const E2E_BASE_URL = `http://localhost:${E2E_PORT}`;
 /** Seule adresse administratrice des tests. */
 export const E2E_ADMIN_EMAIL = "admin@rugby-tcg.test";
@@ -37,5 +40,10 @@ export function e2eEnv() {
     NEXT_PUBLIC_VAPID_PUBLIC_KEY: "",
     VAPID_PRIVATE_KEY: "",
     NEXT_TELEMETRY_DISABLED: "1",
+    // Sentry coupé : sans quoi le DSN de `.env.local` enverrait les erreurs
+    // des tests au vrai projet, et le relais `/monitoring` répondrait 502
+    // quand sentry.io est injoignable (échec du test « sans erreur »).
+    NEXT_PUBLIC_SENTRY_DSN: "",
+    SENTRY_AUTH_TOKEN: "",
   };
 }

@@ -3,6 +3,7 @@ import {
   CosmeticUnavailableError,
   InsufficientIngotsError,
   LocalAreaUnavailableError,
+  NotEnoughDuplicatesError,
   RewardNotClaimableError,
   UsernameTakenError,
 } from "@/domain";
@@ -24,6 +25,7 @@ const REFUSALS: readonly [Error, GameErrorCode][] = [
   [new RateLimitedError(), "rate-limited"],
   [new InvalidGameRequestError(), "invalid-request"],
   [new LocalAreaUnavailableError(), "area-unavailable"],
+  [new NotEnoughDuplicatesError(), "not-enough-duplicates"],
 ];
 
 describe("refus des actions du jeu", () => {
@@ -45,6 +47,12 @@ describe("refus des actions du jeu", () => {
 
   it("dit au joueur qu'un territoire n'a pas assez de clubs", () => {
     expect(gameErrorMessage(new LocalAreaUnavailableError())).toMatch(/clubs/);
+  });
+
+  it("dit au joueur combien de doublons il faut", () => {
+    expect(gameErrorMessage(new NotEnoughDuplicatesError())).toMatch(
+      /20 doublons/,
+    );
   });
 
   it("reste vague sur une panne", () => {

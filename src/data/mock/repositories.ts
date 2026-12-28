@@ -6,6 +6,7 @@ import {
   collectionSchema,
   EMPTY_STREAK,
   EMPTY_WALLET,
+  EMPTY_WELCOME_LOG,
   missionLogSchema,
   ownedSpecialCardSchema,
   parseEquipped,
@@ -20,6 +21,8 @@ import {
   vipMembershipSchema,
   vipUntil,
   type VipMembership,
+  welcomeLogSchema,
+  type WelcomeLog,
 } from "@/domain";
 import type { Rng } from "@/lib/rng";
 import type { Repositories } from "../repositories";
@@ -48,6 +51,7 @@ const KEYS = {
   vipMemberships: "rugby-tcg:vip-memberships",
   vipBoosterAt: "rugby-tcg:vip-booster-at",
   welcomeOfferTaken: "rugby-tcg:welcome-offer-taken",
+  welcomeMissions: "rugby-tcg:welcome-missions",
 } as const;
 
 /** Équipement tel que stocké : un identifiant par sorte, validé à la lecture. */
@@ -61,7 +65,9 @@ const storedEquippedSchema = z.object({
 const MOCK_PLAYER_ID = "joueur-mock";
 
 /** État du joueur dans un stockage clé-valeur. Un seul onglet : pas de verrou. */
-function createKeyValuePlayerStore(store: KeyValueStore): PlayerStore {
+function createKeyValuePlayerStore(
+  store: KeyValueStore,
+): PlayerStore & { readonly prepare: (change: PlayerPreparation) => void } {
   const read = (): PlayerRecord => ({
     username: readJson(store, KEYS.username, z.string().nullable(), null),
     collection: readJson(store, KEYS.collection, collectionSchema, []),
@@ -118,6 +124,12 @@ function createKeyValuePlayerStore(store: KeyValueStore): PlayerStore {
       z.boolean(),
       false,
     ),
+    welcomeMissions: readJson(
+      store,
+      KEYS.welcomeMissions,
+      welcomeLogSchema,
+      EMPTY_WELCOME_LOG,
+    ),
   });
 
   const write = (record: PlayerRecord): void => {
@@ -137,9 +149,11 @@ function createKeyValuePlayerStore(store: KeyValueStore): PlayerStore {
     writeJson(store, KEYS.vipMemberships, record.vipMemberships);
     writeJson(store, KEYS.vipBoosterAt, record.vipBoosterAt);
     writeJson(store, KEYS.welcomeOfferTaken, record.welcomeOfferTaken);
+    writeJson(store, KEYS.welcomeMissions, record.welcomeMissions);
   };
 
   return {
+    prepare: (change) => write(change(read())),
     read: async () => read(),
     update: async (change) => {
       const { record, result } = change(read());
@@ -148,6 +162,9 @@ function createKeyValuePlayerStore(store: KeyValueStore): PlayerStore {
     },
   };
 }
+
+/** Modifie l'état de départ du joueur (tests : états difficiles à obtenir en jouant). */
+type PlayerPreparation = (record: PlayerRecord) => PlayerRecord;
 
 interface MockDependencies {
   readonly store: KeyValueStore;
@@ -159,6 +176,13 @@ interface MockDependencies {
   readonly season?: Season | null;
   /** Périodes de pass VIP de départ, pour les tests du VIP. */
   readonly vipMemberships?: readonly VipMembership[];
+  /**
+   * Missions de bienvenue de départ : notifications activées, ou joueur
+   * inscrit avant leur arrivée (le mock n'a pas d'abonnement Web Push).
+   */
+  readonly welcomeMissions?: WelcomeLog;
+  /** État de départ du joueur, appliqué une fois à la création. */
+  readonly prepare?: PlayerPreparation;
 }
 
 /**
@@ -173,11 +197,15 @@ export function createMockRepositories({
   giveaways = [],
   season = null,
   vipMemberships,
+  welcomeMissions,
+  prepare,
 }: MockDependencies): Repositories {
   if (vipMemberships) writeJson(store, KEYS.vipMemberships, vipMemberships);
+  if (welcomeMissions) writeJson(store, KEYS.welcomeMissions, welcomeMissions);
   const albums = buildPermanentAlbums(clubs);
   const clubsById = new Map(clubs.map((club) => [club.id, club]));
   const playerStore = createKeyValuePlayerStore(store);
+  if (prepare) playerStore.prepare(prepare);
   return {
     clubs: { list: async () => [...clubs] },
     albums: { list: async () => [...albums] },

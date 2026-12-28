@@ -31,6 +31,7 @@ const NEW_PLAYER: PlayerRows = {
   seasonPassIds: [],
   vipMemberships: [],
   welcomeOfferTaken: false,
+  welcomeMissions: [],
 };
 
 const since = new Date("2026-10-22T08:00:00Z");
@@ -69,6 +70,7 @@ const PLAYING: PlayerRows = {
     { startsAt: since, endsAt: new Date("2026-11-21T08:00:00Z") },
   ],
   welcomeOfferTaken: true,
+  welcomeMissions: [{ missionId: "first-booster", status: "waived" }],
 };
 
 describe("recordFromRows", () => {
@@ -125,7 +127,20 @@ describe("recordFromRows", () => {
       ],
       vipBoosterAt: since.getTime(),
       welcomeOfferTaken: true,
+      welcomeMissions: { "first-booster": "waived" },
     });
+  });
+
+  it("ignore une mission de bienvenue inconnue ou un état inconnu", () => {
+    const record = recordFromRows({
+      ...PLAYING,
+      welcomeMissions: [
+        { missionId: "retiree", status: "claimed" },
+        { missionId: "notifications", status: "bizarre" },
+        { missionId: "first-booster", status: "claimed" },
+      ],
+    });
+    expect(record.welcomeMissions).toEqual({ "first-booster": "claimed" });
   });
 
   it("ignore un cosmétique retiré du catalogue, même équipé", () => {
@@ -178,6 +193,7 @@ describe("recordChanges", () => {
       newClaimedAlbumIds: [],
       newClaimedGiveawayIds: [],
       newCosmeticIds: [],
+      welcomeMissions: [],
     });
   });
 
@@ -215,6 +231,7 @@ describe("recordChanges", () => {
       vipMemberships: before.vipMemberships,
       vipBoosterAt: since.getTime() + 1,
       welcomeOfferTaken: true,
+      welcomeMissions: { "first-booster": "waived", notifications: "claimed" },
     };
 
     expect(recordChanges(before, after)).toEqual({
@@ -248,7 +265,22 @@ describe("recordChanges", () => {
       newClaimedAlbumIds: ["france"],
       newClaimedGiveawayIds: ["cadeau-2"],
       newCosmeticIds: ["frame-stitch"],
+      welcomeMissions: [{ missionId: "notifications", status: "claimed" }],
     });
+  });
+
+  it("écrit la baisse d'un nombre d'exemplaires", () => {
+    const after: PlayerRecord = {
+      ...before,
+      collection: [{ ...before.collection[0], count: 1 }],
+      wallet: { ingots: 120, bonusBoosters: 3 },
+    };
+    const writes = recordChanges(before, after);
+    expect(writes.cards).toEqual([
+      { clubId: "castres", rarity: "rare", count: 1, firstObtainedAt: since },
+    ]);
+    expect(writes.player).toMatchObject({ ingots: 120, bonusBoosters: 3 });
+    expect(ingotFlow(before, after, [])).toEqual({ earned: 0, spent: 0 });
   });
 
   it("écrit la réserve entamée pour la première fois", () => {

@@ -68,12 +68,17 @@ function parisPeriod(
   context: z.RefinementCtx,
 ): { readonly startsAt: number; readonly endsAt: number } | null {
   const startsAt = parisMidnight(form.startDay);
-  const endsAt = parisMidnight(nextDayKey(form.endDay));
+  // Le lendemain d'une date impossible (31 février) en serait une valide :
+  // le dernier jour se vérifie avant d'avancer d'un jour.
+  const endsAt =
+    parisMidnight(form.endDay) === null
+      ? null
+      : parisMidnight(nextDayKey(form.endDay));
   if (startsAt !== null && endsAt !== null) return { startsAt, endsAt };
   context.addIssue({
     code: "custom",
     message: "Date invalide.",
-    path: ["startDay"],
+    path: [startsAt === null ? "startDay" : "endDay"],
   });
   return null;
 }

@@ -4,6 +4,20 @@ import { startCheckout } from "../server/actions";
 import { CheckoutButton } from "./CheckoutButton";
 
 describe("CheckoutButton", () => {
+  it("dit le prix réduit et le prix barré pendant une promotion", () => {
+    render(
+      <CheckoutButton
+        product={{ kind: "ingots", id: "bag" }}
+        promotion={{ percentOff: 20 }}
+      />,
+    );
+    expect(
+      screen.getByRole("button", {
+        name: /^Acheter 700 lingots pour 4,79\s€ au lieu de 5,99\s€$/,
+      }),
+    ).toBeInTheDocument();
+  });
+
   it("exige la renonciation avant d'ouvrir le paiement, et dit pourquoi il échoue", async () => {
     const user = userEvent.setup();
     render(<CheckoutButton product={{ kind: "vip", id: "vip-month" }} />);
@@ -27,6 +41,20 @@ describe("CheckoutButton", () => {
     expect(await within(dialog).findByRole("alert")).toHaveTextContent(
       "Le paiement n'est pas disponible pour le moment.",
     );
+  });
+
+  it("redemande la renonciation à chaque ouverture", async () => {
+    const user = userEvent.setup();
+    render(<CheckoutButton product={{ kind: "vip", id: "vip-month" }} />);
+    const reopen = () =>
+      user.click(screen.getByRole("button", { name: /^Acheter Pass VIP/ }));
+    await reopen();
+    await user.click(screen.getByRole("checkbox"));
+    expect(screen.getByRole("checkbox")).toBeChecked();
+    await user.click(screen.getByRole("button", { name: "Fermer" }));
+    await reopen();
+    expect(screen.getByRole("checkbox")).not.toBeChecked();
+    expect(screen.getByRole("button", { name: /^Payer/ })).toBeDisabled();
   });
 
   it("débloque le bouton quand le joueur revient de Stripe par « Précédent »", async () => {

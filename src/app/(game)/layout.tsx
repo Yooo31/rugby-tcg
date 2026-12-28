@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { MotionPreferences } from "@/components/layout/MotionPreferences";
+import { BoosterOpeningProvider } from "@/features/boosters";
 import { GameProvider, GameShell } from "@/features/game";
 import { InitialPlayer } from "@/features/game/server";
 
@@ -11,7 +12,9 @@ export default function GameLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={null}>
           <InitialPlayer />
         </Suspense>
-        <GameShell>{children}</GameShell>
+        <GameShell>
+          <BoosterOpeningProvider>{children}</BoosterOpeningProvider>
+        </GameShell>
       </GameProvider>
     </MotionPreferences>
   );

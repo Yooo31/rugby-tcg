@@ -2,13 +2,14 @@
 
 import {
   createContext,
+  startTransition,
   use,
   useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react";
-import type { BoosterOpening, Repositories } from "@/data";
+import type { BoosterOpening, PlayerRepository, Repositories } from "@/data";
 import type {
   Album,
   BoosterOfferId,
@@ -18,6 +19,7 @@ import type {
   LocalArea,
   PlayerSnapshot,
   RegionId,
+  RewardSource,
   SeasonTrack,
 } from "@/domain";
 import { createServerRepositories } from "./lib/server-repositories";
@@ -35,11 +37,12 @@ interface GameActions {
   /** Cartes tirées (et carte spéciale éventuelle) ; l'état suit tout seul. */
   readonly openBooster: () => Promise<OpenedBooster>;
   readonly buyBoosters: (offerId: BoosterOfferId) => Promise<void>;
-  readonly claimMission: (missionId: string) => Promise<void>;
+  /** Recycle 20 doublons contre un booster bonus. */
+  readonly recycleDuplicates: () => Promise<void>;
+  /** Récupère une récompense de `pendingRewards` ; renvoie l'état à jour. */
+  readonly claimReward: (source: RewardSource) => Promise<PlayerSnapshot>;
   readonly claimAlbumReward: (albumId: string) => Promise<void>;
-  readonly claimGiveaway: (giveawayId: string) => Promise<void>;
   readonly claimSeasonTier: (tier: number, track: SeasonTrack) => Promise<void>;
-  readonly claimStreak: () => Promise<void>;
   /** Booster VIP (toutes les 48 h, sans commune) : mêmes cartes en retour. */
   readonly openVipBooster: () => Promise<OpenedBooster>;
   /** Booster local, payé en lingots : 5 clubs de la région ou du département. */
@@ -77,6 +80,27 @@ interface GameProviderProps {
   readonly seeded?: boolean;
 }
 
+/** L'action du dépôt qui correspond à la récompense. */
+function claimFrom(
+  store: PlayerRepository,
+  source: RewardSource,
+): Promise<PlayerSnapshot> {
+  switch (source.type) {
+    case "streak":
+      return store.claimStreak();
+    case "giveaway":
+      return store.claimGiveaway(source.giveawayId);
+    case "album":
+      return store.claimAlbumReward(source.albumId);
+    case "season":
+      return store.claimSeasonTier(source.tier, source.track);
+    case "mission":
+      return store.claimMission(source.missionId);
+    case "welcome":
+      return store.claimWelcomeMission(source.missionId);
+  }
+}
+
 /** Charge l'état du jeu et le partage aux écrans. */
 export function GameProvider({
   children,
@@ -95,11 +119,15 @@ export function GameProvider({
     Promise.all([repositories.clubs.list(), repositories.albums.list()])
       .then(([clubs, albums]) => {
         if (!isCurrent) return;
-        setCatalog({
-          clubs,
-          clubsById: new Map(clubs.map((club) => [club.id, club])),
-          albums,
-        });
+        // Premier rendu de l'écran entier : en transition, React le découpe
+        // en tranches courtes au lieu de bloquer le téléphone d'un seul tenant.
+        startTransition(() =>
+          setCatalog({
+            clubs,
+            clubsById: new Map(clubs.map((club) => [club.id, club])),
+            albums,
+          }),
+        );
       })
       .catch(() => {
         if (isCurrent) setHasFailed(true);
@@ -115,7 +143,7 @@ export function GameProvider({
     repositories.player
       .get()
       .then((snapshot) => {
-        if (isCurrent) setPlayer(snapshot);
+        if (isCurrent) startTransition(() => setPlayer(snapshot));
       })
       .catch(() => {
         if (isCurrent) setHasFailed(true);
@@ -129,7 +157,8 @@ export function GameProvider({
     () => (snapshot) => {
       // L'état lu par le serveur fait foi : il remplace celui gardé en
       // mémoire (écran restauré par Next.js, éventuellement d'un autre compte).
-      if (snapshot) setPlayer(snapshot);
+      // En transition, comme le catalogue : l'écran se dessine par tranches.
+      if (snapshot) startTransition(() => setPlayer(snapshot));
       else setMustFetch(true);
     },
     [],
@@ -152,12 +181,15 @@ export function GameProvider({
       openVipBooster: () => reveal(store.openVipBooster()),
       openLocalBooster: (area) => reveal(store.openLocalBooster(area)),
       buyBoosters: (offerId) => publish(store.buyBoosters(offerId)),
-      claimMission: (missionId) => publish(store.claimMission(missionId)),
+      recycleDuplicates: () => publish(store.recycleDuplicates()),
+      claimReward: async (source) => {
+        const next = await claimFrom(store, source);
+        setPlayer(next);
+        return next;
+      },
       claimAlbumReward: (albumId) => publish(store.claimAlbumReward(albumId)),
-      claimGiveaway: (giveawayId) => publish(store.claimGiveaway(giveawayId)),
       claimSeasonTier: (tier, track) =>
         publish(store.claimSeasonTier(tier, track)),
-      claimStreak: () => publish(store.claimStreak()),
       buyCosmetic: (cosmeticId) => publish(store.buyCosmetic(cosmeticId)),
       equipCosmetic: (cosmeticId) => publish(store.equipCosmetic(cosmeticId)),
       setUsername: (username) => publish(store.setUsername(username)),

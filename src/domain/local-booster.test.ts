@@ -1,6 +1,13 @@
 import { createSeededRng } from "@/lib/rng";
 import { makeClub } from "@/test/fixtures";
-import { BOOSTER_SIZE } from "./booster";
+import {
+  chiSquare,
+  chiSquareCritical,
+  degreesOfFreedom,
+  tally,
+  uniform,
+} from "@/test/statistics";
+import { BOOSTER_SIZE, RARITY_ODDS } from "./booster";
 import { clubRegion } from "./club";
 import {
   buyLocalBooster,
@@ -108,4 +115,64 @@ describe("booster local", () => {
       localAreaSchema.safeParse({ kind: "commune", id: "31" }).success,
     ).toBe(false);
   });
+});
+
+/**
+ * Fréquences observées, graine fixe : un booster local suit les probabilités
+ * de rareté d'un booster normal (publiées sur `/probabilites`) et tire au
+ * hasard parmi les clubs du territoire, et eux seuls. Seuils au risque de
+ * 0,1 % (voir `src/test/statistics.ts`).
+ */
+describe("fréquences observées d'un booster local", () => {
+  const BOOSTERS = 20_000;
+  // Occitanie : 12 clubs en Haute-Garonne, 9 dans le Tarn ; autour, 10 clubs
+  // en Gironde (Nouvelle-Aquitaine) qui ne doivent jamais sortir.
+  const territory = [
+    ...Array.from({ length: 12 }, (_, index) =>
+      makeClub({ id: `hg-${index}`, department: "31" }),
+    ),
+    ...Array.from({ length: 9 }, (_, index) =>
+      makeClub({ id: `tarn-${index}`, department: "81" }),
+    ),
+    ...Array.from({ length: 10 }, (_, index) =>
+      makeClub({ id: `gironde-${index}`, department: "33" }),
+    ),
+  ];
+
+  it.each([
+    [{ kind: "region", id: "occ" }, 21, 2026],
+    [{ kind: "department", id: "31" }, 12, 3131],
+  ] as const)(
+    "%o : raretés publiées, clubs du territoire à chances égales",
+    (area, size, seed) => {
+      const rng = createSeededRng(seed);
+      const price = LOCAL_BOOSTER_PRICES[area.kind];
+      const cards = Array.from(
+        { length: BOOSTERS },
+        () =>
+          buyLocalBooster(
+            { ingots: price, bonusBoosters: 0 },
+            territory,
+            area,
+            rng,
+          ).cards,
+      ).flat();
+
+      const inArea = territory.filter((club) =>
+        area.kind === "region"
+          ? clubRegion(club) === area.id
+          : club.department === area.id,
+      );
+      expect(inArea).toHaveLength(size);
+      const expectedClubs = uniform(inArea.map((club) => club.id));
+      // Un club hors du territoire a une probabilité nulle : l'écart serait infini.
+      expect(
+        chiSquare(tally(cards.map(({ clubId }) => clubId)), expectedClubs),
+      ).toBeLessThan(chiSquareCritical(degreesOfFreedom(expectedClubs)));
+
+      expect(
+        chiSquare(tally(cards.map(({ rarity }) => rarity)), RARITY_ODDS),
+      ).toBeLessThan(chiSquareCritical(degreesOfFreedom(RARITY_ODDS)));
+    },
+  );
 });
