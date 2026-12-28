@@ -65,6 +65,18 @@ Chaque été, une fois les divisions publiées sur Wikipédia.
 
    Redirection temporaire : le département peut retrouver ses cinq clubs la saison suivante.
 
+## Pages qui citent d'autres jeux
+
+`/jeux-de-rugby/` (données : `src/lib/jeux-de-rugby.ts`) est écrite mais **pas construite** : ni page, ni lien, ni ligne dans le plan du site, tant qu'un jeu cité n'est pas essayé ou que Rugby TCG n'est pas ouvert (`publiable`, `src/lib/publication.ts`). Elle est à part de `/jouer/`, qui vise « jeux de rugby en ligne » et fait jouer sur place ; elle aide à choisir une application.
+
+Pour publier :
+
+1. **Essayer soi-même chaque jeu** du tableau, relire sa fiche avec les pages citées, corriger, et mettre à jour `consulteLe`. Les fiches lues sont celles de l'App Store : chercher aussi chaque jeu sur Google Play et compléter `plateformes`.
+2. Passer `essaye` à `true` pour ce jeu. Un jeu que l'on n'essaiera pas se retire du tableau.
+3. Ouvrir le jeu : `LAUNCH_AT` passée, puis redéployer le site.
+
+Pour relire la page avant : mettre les `essaye` à `true` sans committer, puis `LAUNCH_AT=2020-01-01 pnpm --filter ./site build`. Règles : rien sans source (sinon « non précisé »), ni logo, ni visuel, ni note, ni texte recopié.
+
 ## Vérifications
 
 Job **Site** de `ci.yml`, sur chaque PR et sur `main`. En local, dans l'ordre :
