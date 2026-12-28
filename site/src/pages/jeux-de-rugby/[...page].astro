@@ -1,0 +1,82 @@
+---
+/**
+ * Autres jeux de rugby. À part de /jouer/, où l'on joue tout de suite dans la
+ * page : ici on choisit une application. Retenue tant que tout n'est pas essayé.
+ */
+import Page from "../../layouts/Page.astro";
+import { CLUBS } from "../../lib/catalogue";
+import { ADRESSE_DU_JEU } from "../../lib/etat";
+import { ADRESSE_JEUX_DE_RUGBY, JEUX_DE_RUGBY, JEUX_DE_RUGBY_PUBLIES } from "../../lib/jeux-de-rugby";
+import { cheminsSi, dateLongue } from "../../lib/publication";
+
+export const getStaticPaths = () => cheminsSi(JEUX_DE_RUGBY_PUBLIES);
+---
+
+<Page titre="Les jeux de rugby gratuits sur mobile et navigateur" description="Gestion, arcade, simulation, cartes : des jeux de rugby gratuits à installer, avec leur prix, leurs plateformes, leurs limites et nos sources." fil={[{ nom: "Jeux de rugby", adresse: ADRESSE_JEUX_DE_RUGBY }]}>
+  <div class="cadre etroit pile">
+    <h1>Les jeux de rugby gratuits sur mobile et navigateur</h1>
+    <p><strong>Rugby TCG est notre jeu.</strong> Nous le présentons à part, puis les autres par ordre alphabétique, sans note ni classement.</p>
+    <p class="discret">Les informations sur les autres jeux viennent des pages citées, à la date indiquée sous chacun. Prix et contenus ont pu changer depuis.</p>
+  </div>
+  <div class="cadre etroit">
+    <section>
+      <h2>Rugby TCG, notre jeu</h2>
+      <dl>
+        <div><dt>Type</dt><dd>Cartes à collectionner : {CLUBS.length} clubs français, du Top 14 à la Fédérale 3</dd></div>
+        <div><dt>Plateformes</dt><dd>Navigateur du téléphone ou de l’ordinateur. Ni sur l’App Store, ni sur Google Play.</dd></div>
+        <div><dt>Prix</dt><dd>Gratuit, avec achats facultatifs.</dd></div>
+        <div><dt>Pour qui</dt><dd>Vous voulez retrouver votre club, même amateur, et compléter des albums.</dd></div>
+        <div><dt>Limite</dt><dd>Pas de match à jouer, et pas encore de clubs régionaux, féminins ou de jeunes. À partir de 15 ans.</dd></div>
+      </dl>
+      <p class="suite"><a class="bouton" href={ADRESSE_DU_JEU}>Jouer à Rugby TCG</a></p>
+      <p class="suite">Sans compte : <a href="/jouer/">nos deux mini-jeux de rugby</a>.</p>
+    </section>
+    {JEUX_DE_RUGBY.map(({ nom, editeur, type, plateformes, prix, pourQui, limite, sources }) => (
+      <section>
+        <h2>{nom}</h2>
+        <dl>
+          <div><dt>Éditeur</dt><dd>{editeur}</dd></div>
+          <div><dt>Type</dt><dd>{type}</dd></div>
+          <div><dt>Plateformes</dt><dd>{plateformes}</dd></div>
+          <div><dt>Prix</dt><dd>{prix}</dd></div>
+          <div><dt>Pour qui</dt><dd>{pourQui}</dd></div>
+          <div><dt>Limite</dt><dd>{limite}</dd></div>
+        </dl>
+        {sources.map((source) => (
+          <p class="suite discret">Source : <a href={source.url}>{source.nom}</a>, lue dans sa version du <time datetime={source.consulteLe}>{dateLongue(source.consulteLe)}</time>.</p>
+        ))}
+      </section>
+    ))}
+    <p class="suite discret">Les noms des jeux appartiennent à leurs éditeurs, avec lesquels nous n’avons aucun lien.</p>
+  </div>
+</Page>
+
+<style>
+  section {
+    padding-block: 1.75rem;
+    border-bottom: 1px solid var(--trait);
+  }
+  h2 {
+    font-size: 2rem;
+  }
+  dl {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0.9rem 0 0;
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 0.75rem;
+  }
+  dt {
+    color: var(--doux);
+  }
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .suite {
+    margin-top: 1rem;
+  }
+</style>

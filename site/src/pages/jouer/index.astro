@@ -1,6 +1,7 @@
 ---
 import Panneaux from "../../components/Panneaux.astro";
 import Page from "../../layouts/Page.astro";
+import { ADRESSE_JEUX_DE_RUGBY, JEUX_DE_RUGBY_PUBLIES } from "../../lib/jeux-de-rugby";
 ---
 
 <Page titre="Jeux de rugby gratuits en ligne : club du jour et quiz" description="Deux jeux de rugby gratuits, sans compte : devinez le club du jour en huit essais, ou reconnaissez dix blasons de clubs français." fil={[{ nom: "Mini-jeux", adresse: "/jouer/" }]}>
@@ -9,4 +10,5 @@ import Page from "../../layouts/Page.astro";
     <p>Rugby TCG propose deux jeux de rugby gratuits, en ligne et sans compte : un club à deviner chaque jour et un quiz de blasons.</p>
   </div>
   <Panneaux niveau="h2" />
+  {JEUX_DE_RUGBY_PUBLIES && <p class="cadre"><a class="lien" href={ADRESSE_JEUX_DE_RUGBY}>D’autres jeux de rugby, sur mobile et navigateur</a></p>}
 </Page>
