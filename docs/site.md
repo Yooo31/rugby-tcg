@@ -25,8 +25,19 @@ Projet Vercel **rugby-tcg-site**, à part de celui du jeu : même dépôt, dossi
 
 - `main` met le site en production, les autres branches en ont un aperçu. Pas de secret ni de hook : le site n'a pas de base à migrer, et `main` ne reçoit que du code vérifié par la CI.
 - Rien n'est reconstruit si ni `site/`, ni `src/`, ni le verrou des dépendances n'ont changé (`ignoreCommand`).
-- **Domaine** : l'adresse du site (canoniques, plan, images de partage) suit le domaine de production du projet. Tant que ce n'est pas `rugby-tcg.fr`, les pages demandent à Google de ne pas les indexer (`src/lib/adresse.ts`). Après avoir branché le domaine : redéployer, puis déclarer le site et `sitemap-index.xml` dans la Search Console.
+- **Domaine** : l'adresse du site (canoniques, plan, images de partage) suit le domaine de production du projet. Tant que ce n'est pas `rugby-tcg.fr`, les pages demandent à Google de ne pas les indexer (`src/lib/adresse.ts`). Après avoir branché le domaine : « Ouvrir le site aux moteurs », plus bas.
 - **Revenir en arrière** : Vercel → rugby-tcg-site → Deployments → l'ancien → _Instant Rollback_.
+
+### Ouvrir le site aux moteurs (#185)
+
+`robots.txt` (`src/lib/robots.ts`) nomme et autorise les robots de recherche de ChatGPT, Bing et Google. `GPTBot`, qui sert à entraîner les modèles, est autorisé aussi ; l'écarter n'aurait pas d'effet sur la recherche. Pas de `llms.txt` : Google n'en a pas besoin.
+
+Une fois `rugby-tcg.fr` branché, dans l'ordre :
+
+1. Redéployer : le `noindex` tombe tout seul.
+2. Vérifier l'accueil et une page de région, avec l'agent du robot : `curl -sA "OAI-SearchBot" -w "%{http_code}" https://rugby-tcg.fr/clubs/region/occitanie/ | grep -E "noindex|200$"` ne doit montrer que le code 200.
+3. Vercel → rugby-tcg-site → Firewall : aucune règle ne bloque les robots. Cloudflare aussi, s'il fait plus que le DNS (#120).
+4. Déclarer le site et `sitemap-index.xml` dans la Search Console, puis dans Bing Webmaster Tools (qui sait importer la première).
 
 ## Formulaires
 
