@@ -138,6 +138,54 @@ jobs:
             test-results/
           retention-days: 7
 
+  # Site public (`site/`, Astro) : types, tests, construction, relecture des
+  # pages construites, puis parcours mobile et bureau. Voir docs/site.md.
+  site:
+    name: Site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Types
+        run: pnpm --filter site typecheck
+      - name: Tests unitaires
+        run: pnpm --filter site test
+      - name: Construction
+        run: pnpm --filter site build
+      - name: Titres, liens et données structurées
+        run: pnpm --filter site verifier
+      - name: Version de Playwright
+        id: playwright
+        run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Cache du navigateur
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - name: Navigateur
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm exec playwright install chromium
+      - name: Parcours (mobile et bureau)
+        run: pnpm e2e:site
+      - name: Rapport en cas d'échec
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapport-site
+          path: |
+            site/playwright-report/
+            site/test-results/
+          retention-days: 7
+
   # Serveur simulé (`pnpm e2e:simule`) : `next dev`, état du joueur en mémoire,
   # ni Supabase ni build. Les cas difficiles à fabriquer en base (album presque
   # fini, réserve vide, VIP…). Pas (encore) une vérification obligatoire.
