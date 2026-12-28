@@ -6,6 +6,7 @@ import { compter, SAISON } from "../lib/catalogue";
 import Echarpe from "./Echarpe.astro";
 import Liens from "./Liens.astro";
 import ListeClubs from "./ListeClubs.astro";
+import MisAJour from "./MisAJour.astro";
 
 interface Props {
   titre: string;
@@ -61,7 +62,7 @@ const donnees = [
     {voisins.filter(({ lieux }) => lieux.length > 0).map(({ titre, base, lieux }) => (
       <section><h2>{titre}</h2><Liens base={base} lieux={lieux} /></section>
     ))}
-    <p class="discret">{compter(clubs.length)} de seniors masculins, saison {SAISON}. Les divisions régionales, les féminines et les jeunes ne sont pas comptés. Une erreur sur votre club ? <a href="/espace-clubs/">Dites-le-nous</a>.</p>
+    <p class="discret"><MisAJour /> {compter(clubs.length)} de seniors masculins, saison {SAISON}. Les divisions régionales, les féminines et les jeunes ne sont pas comptés. Une erreur sur votre club ? <a href="/espace-clubs/">Dites-le-nous</a>.</p>
   </div>
 </Page>
 
