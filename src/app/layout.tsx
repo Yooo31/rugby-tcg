@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Geist } from "next/font/google";
+import { StatusBand } from "@/components/layout/StatusBand";
 import { ServiceWorkerRegistration } from "@/components/layout/ServiceWorkerRegistration";
 import "./globals.css";
 
@@ -26,7 +27,10 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: APP_NAME,
-    statusBarStyle: "black-translucent",
+    // Pas `black-translucent` : iOS 26 floute alors le haut du jeu et raccourcit
+    // la fenêtre (voir `globals.css`). iOS lit ce réglage à l'installation : une
+    // icône déjà posée garde l'ancien tant qu'on ne l'a pas retirée puis remise.
+    statusBarStyle: "default",
   },
 };
 
@@ -43,6 +47,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${barlowCondensed.variable} antialiased`}
     >
       <body>
+        <StatusBand />
         {children}
         <ServiceWorkerRegistration />
       </body>
