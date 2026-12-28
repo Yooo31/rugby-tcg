@@ -1,0 +1,60 @@
+---
+/** Un champ de formulaire : son nom, sa saisie, et l'erreur juste dessous. */
+import { MAX_EMAIL_LENGTH, MAX_FIELD_LENGTH, MAX_MESSAGE_LENGTH } from "@/features/site-forms/lib/schemas";
+
+interface Props {
+  nom: string;
+  libelle: string;
+  /** Dit ce qui manque quand le champ est vide ; absent, le champ est facultatif. */
+  vide?: string;
+  type?: "text" | "email" | "message";
+  choix?: Readonly<Record<string, string>>;
+  remplissage?: string;
+  /** Précise à côté du libellé qui peut laisser le champ vide. */
+  facultatif?: string;
+}
+const { nom, libelle, vide, type = "text", choix, remplissage, facultatif = "facultatif" } = Astro.props;
+const communs = { id: nom, name: nom, class: "champ", required: vide !== undefined, "data-vide": vide, "aria-describedby": `${nom}-erreur` };
+---
+
+<div class="ligne">
+  <label for={nom}>{libelle}{!vide && <span> ({facultatif})</span>}</label>
+  {
+    choix ? (
+      <select {...communs}>
+        <option value="">Choisir</option>
+        {Object.entries(choix).map(([valeur, texte]) => (
+          <option value={valeur}>{texte}</option>
+        ))}
+      </select>
+    ) : type === "message" ? (
+      <textarea {...communs} rows="4" maxlength={MAX_MESSAGE_LENGTH} />
+    ) : type === "email" ? (
+      <input {...communs} type="email" inputmode="email" autocomplete="email" placeholder="prenom@exemple.fr" maxlength={MAX_EMAIL_LENGTH} data-invalide="Vérifiez cette adresse. Exemple, sans accent : prenom@exemple.fr" />
+    ) : (
+      <input {...communs} type="text" autocomplete={remplissage} maxlength={MAX_FIELD_LENGTH} />
+    )
+  }
+  <p class="erreur" id={`${nom}-erreur`}></p>
+</div>
+
+<style>
+  .ligne {
+    display: grid;
+    gap: 0.4rem;
+  }
+  label {
+    font-weight: 600;
+  }
+  label span {
+    color: #56614f;
+    font-size: 0.9375rem;
+    font-weight: 400;
+  }
+  textarea.champ {
+    min-height: 8rem;
+    padding-block: 0.8rem;
+    line-height: 1.4;
+    resize: vertical;
+  }
+</style>

@@ -1,7 +1,7 @@
 ---
 /** Premier écran : les cartes posées sur la France, celle que l'on touche se soulève. */
 import { CLUBS } from "../lib/catalogue";
-import { ADRESSE_DU_JEU, dateDeSortie, INSCRIPTION_OUVERTE, LANCEMENT } from "../lib/etat";
+import { ADRESSE_DU_JEU, dateDeSortie, LANCEMENT } from "../lib/etat";
 import France from "./France.astro";
 
 /** Place en % du plateau. Un peu décalées de leur ville pour rester lisibles. */
@@ -41,7 +41,7 @@ const ouvert = LANCEMENT.etat === "ouvert";
     </div>
   </div>
   <div class="actions">
-    {ouvert ? <a class="bouton" href={ADRESSE_DU_JEU}>Ouvrir un booster</a> : INSCRIPTION_OUVERTE ? <a class="bouton" href="#sortie">Me prévenir de la sortie</a> : <a class="bouton" href="/jouer/club-du-jour/">Jouer au club du jour</a>}
+    {ouvert ? <a class="bouton" href={ADRESSE_DU_JEU}>Ouvrir un booster</a> : <a class="bouton" href="#sortie">Me prévenir de la sortie</a>}
     <a class="lien" href="#club">Chercher mon club</a>
   </div>
 </section>

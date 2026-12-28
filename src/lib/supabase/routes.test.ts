@@ -15,6 +15,7 @@ describe("routes d'authentification", () => {
     expect(isGuestOnlyPath("/confidentialite")).toBe(false);
     expect(isPublicPath("/api/cron/notifications")).toBe(true);
     expect(isPublicPath("/api/stripe/webhook")).toBe(true);
+    expect(isPublicPath("/api/site/pre-inscription")).toBe(true);
   });
 
   it("protège le jeu et le compte", () => {

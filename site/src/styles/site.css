@@ -201,11 +201,27 @@ button {
   opacity: 1;
 }
 .papier {
+  display: grid;
+  gap: 0.75rem;
   padding: 1.5rem 1.25rem;
   border-radius: 1.625rem;
   background: var(--papier);
   color: var(--encre);
   color-scheme: light;
+}
+.papier .discret {
+  color: #56614f;
+}
+.papier .erreur:not(:empty) {
+  color: var(--erreur);
+  font-weight: 600;
+}
+.papier .champ[aria-invalid="true"] {
+  border-color: var(--erreur);
+}
+.papier .merci {
+  outline: none;
+  font-weight: 600;
 }
 .papier .champ {
   border: 1.5px solid #8b8a6e;

@@ -6,7 +6,6 @@ import VotreClub from "../components/VotreClub.astro";
 import Page from "../layouts/Page.astro";
 import { ADRESSE } from "../lib/adresse";
 import { CLUBS } from "../lib/catalogue";
-import { INSCRIPTION_OUVERTE, LANCEMENT } from "../lib/etat";
 
 const total = CLUBS.length;
 const GESTES = [
@@ -51,7 +50,7 @@ const donnees = [
     <Panneaux />
   </section>
 
-  {(INSCRIPTION_OUVERTE || LANCEMENT.etat === "ouvert") && <PreInscription />}
+  <PreInscription />
 </Page>
 
 <style>

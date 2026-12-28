@@ -1,4 +1,5 @@
 import { notificationsCronResponse } from "./cron";
+import { siteData } from "@/data/server";
 import { monitorCron } from "@/lib/sentry/monitor";
 
 vi.mock("server-only", () => ({}));
@@ -10,6 +11,7 @@ vi.mock("@/lib/sentry/monitor", () => ({
 }));
 vi.mock("@/data/server", () => ({
   accountData: { deleteInactive: vi.fn(async () => 0) },
+  siteData: { purge: vi.fn(async () => 0) },
   notificationData: {
     sendDue: vi.fn(async () => ({ players: 2, sent: 1, removed: 0 })),
   },
@@ -46,5 +48,6 @@ describe("tâche planifiée des notifications", () => {
       deletedAccounts: 0,
     });
     expect(monitorCron).toHaveBeenCalledOnce();
+    expect(siteData.purge).toHaveBeenCalledOnce();
   });
 });

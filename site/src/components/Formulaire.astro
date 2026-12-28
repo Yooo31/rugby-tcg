@@ -1,0 +1,111 @@
+---
+/** Formulaire envoyé au jeu, qui l'enregistre. Les champs vont dans le contenu. */
+import { TRAP_FIELD } from "@/features/site-forms/lib/schemas";
+import { CONTACT } from "../lib/contact";
+import { DEMO, FORMULAIRES } from "../lib/etat";
+
+interface Props {
+  vers: "pre-inscription" | "demande";
+  bouton: string;
+  /** Ce qui remplace le formulaire une fois reçu. */
+  merci: string;
+}
+const { vers, bouton, merci } = Astro.props;
+---
+
+<form action={`${FORMULAIRES}/${vers}`} method="post" novalidate data-merci={DEMO ? `${merci} (Démonstration : rien n’est enregistré.)` : merci} data-demo={DEMO ? "" : undefined}>
+  <slot />
+  {/* Piège à robots : hors de l'écran, du clavier et des lecteurs d'écran. */}
+  <p class="piege" aria-hidden="true">
+    <label>Ne pas remplir <input name={TRAP_FIELD} tabindex="-1" autocomplete="off" /></label>
+  </p>
+  <p class="erreur" data-general role="alert"></p>
+  {/* Activé par le script, sans lequel l'envoi n'aboutirait nulle part. */}
+  <button class="bouton" disabled>{bouton}</button>
+  <noscript><p>Ce formulaire a besoin de JavaScript. Écrivez-nous à {CONTACT}.</p></noscript>
+</form>
+
+<script>
+  import { envoyer } from "../lib/envoi";
+
+  type Saisie = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+
+  for (const formulaire of document.querySelectorAll<HTMLFormElement>("form[data-merci]")) {
+    const saisies = [...formulaire.querySelectorAll<Saisie>("[aria-describedby]")];
+    const general = formulaire.querySelector("[data-general]")!;
+    const bouton = formulaire.querySelector("button")!;
+    const libelle = bouton.textContent;
+    bouton.disabled = false;
+
+    const signaler = (saisie: Saisie, erreur: string) => {
+      saisie.setAttribute("aria-invalid", String(erreur !== ""));
+      document.getElementById(saisie.getAttribute("aria-describedby")!)!.textContent = erreur;
+    };
+    /** Montre les erreurs et va à la première ; vrai s'il y en a une. */
+    const refuser = (erreurDe: (saisie: Saisie) => string) => {
+      const fautives = saisies.filter((saisie) => {
+        const erreur = erreurDe(saisie);
+        signaler(saisie, erreur);
+        return erreur !== "";
+      });
+      fautives[0]?.focus();
+      return fautives.length > 0;
+    };
+    for (const saisie of saisies) saisie.addEventListener("input", () => signaler(saisie, ""));
+
+    let enCours = false;
+    formulaire.addEventListener("submit", async (evenement) => {
+      evenement.preventDefault();
+      if (enCours) return;
+      general.textContent = "";
+      const vide = (saisie: Saisie) =>
+        saisie.type === "checkbox" ? !(saisie as HTMLInputElement).checked : saisie.value.trim() === "";
+      if (
+        refuser((saisie) =>
+          vide(saisie) ? (saisie.dataset["vide"] ?? "") : saisie.validity.valid ? "" : (saisie.dataset["invalide"] ?? ""),
+        )
+      )
+        return;
+
+      enCours = true;
+      bouton.textContent = "Envoi…";
+      const resultat =
+        "demo" in formulaire.dataset
+          ? ({ etat: "recu" } as const)
+          : await envoyer(formulaire.action, new FormData(formulaire));
+      if (resultat.etat === "recu") {
+        const fin = document.createElement("p");
+        fin.className = "merci";
+        fin.setAttribute("role", "status");
+        fin.tabIndex = -1;
+        fin.textContent = formulaire.dataset["merci"]!;
+        formulaire.replaceWith(fin);
+        fin.focus({ preventScroll: true });
+        fin.scrollIntoView({ block: "nearest" });
+        return;
+      }
+      enCours = false;
+      bouton.textContent = libelle;
+      if (resultat.etat === "echec") general.textContent = resultat.message;
+      else if (!refuser((saisie) => resultat.champs[saisie.name] ?? ""))
+        general.textContent = "L’envoi n’a pas abouti. Rechargez la page et réessayez.";
+    });
+  }
+</script>
+
+<style>
+  form {
+    display: grid;
+    gap: 1rem;
+  }
+  .piege {
+    position: absolute;
+    left: -200vw;
+  }
+  .bouton {
+    width: 100%;
+  }
+  .erreur:empty {
+    display: none;
+  }
+</style>

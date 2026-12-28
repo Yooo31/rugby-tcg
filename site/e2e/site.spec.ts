@@ -113,3 +113,57 @@ test("quiz : dix blasons mènent à un score", async ({ page }) => {
     /^\d+ sur 10$/,
   );
 });
+
+test("pré-inscription : explique une erreur, puis confirme", async ({
+  page,
+}) => {
+  let envoye = "";
+  // Le jeu est remplacé : sa route a ses propres tests.
+  await page.route("**/api/site/pre-inscription", (route) => {
+    envoye = route.request().postData() ?? "";
+    return route.fulfill({
+      json: { ok: true },
+      headers: { "Access-Control-Allow-Origin": "*" },
+    });
+  });
+  await page.goto("/");
+  const bouton = page
+    .locator("#sortie")
+    .getByRole("button", { name: "Me prévenir" });
+  await bouton.click();
+  await expect(page.locator("#email-erreur")).not.toBeEmpty();
+  await expect(page.getByLabel("Votre e-mail")).toBeFocused();
+  expect(envoye).toBe("");
+
+  await page.getByLabel("Votre e-mail").fill("lea@test.fr");
+  await page.getByLabel(/^J’ai 15 ans/).check();
+  await bouton.click();
+  await expect(page.getByText("C’est noté")).toBeFocused();
+  expect(envoye).toContain("email=lea%40test.fr&consent=on");
+});
+
+test("demandes : une panne ou un refus garde la saisie", async ({ page }) => {
+  await page.goto("/espace-clubs/");
+  await page.getByLabel("Votre demande").selectOption("correction");
+  await page.getByLabel("Votre club").fill("AS Tournefeuille");
+  await page.getByLabel("Votre nom").fill("Léa Martin");
+  await page.getByLabel("Votre fonction au club").fill("Présidente");
+  await page.getByLabel("E-mail officiel du club").fill("club@test.fr");
+  const envoyer = page.getByRole("button", { name: "Envoyer" });
+
+  await page.route("**/api/site/demande", (route) => route.abort());
+  await envoyer.click();
+  await expect(page.getByRole("alert")).toContainText("n’a pas abouti");
+
+  await page.unroute("**/api/site/demande");
+  await page.route("**/api/site/demande", (route) =>
+    route.fulfill({
+      status: 400,
+      json: { error: "fields", fields: { message: "Dites-nous." } },
+      headers: { "Access-Control-Allow-Origin": "*" },
+    }),
+  );
+  await envoyer.click();
+  await expect(page.locator("#message-erreur")).toHaveText("Dites-nous.");
+  await expect(page.getByLabel("Votre club")).toHaveValue("AS Tournefeuille");
+});

@@ -94,6 +94,7 @@ src/
     vip/          pass VIP (/vip) et son badge
     payments/     bouton d'achat, offre de bienvenue, retour de Stripe, webhook
     admin/        administration (/admin), entièrement côté serveur
+    site-forms/   formulaires du site public (route `/api/site/…`) : pré-inscrits, partenaires, clubs
     referral/     parrainage (panneau du compte)
     notifications/ abonnement Web Push, tâche planifiée d'envoi
     legal/        confidentialité et mentions légales (pages publiques)
