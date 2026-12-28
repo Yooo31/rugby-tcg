@@ -42,3 +42,75 @@ Pré-inscription (accueil), partenaires et clubs. Le site n'a pas de serveur : i
 - **Ordre de mise en ligne** : à la MEP, le site peut être prêt quelques minutes avant la route du jeu ; un envoi échoue alors avec un message, sans rien perdre de la saisie.
 
 Reste à faire : domaine, envoi des e-mails (#14, #117), autorisation et dépôt des logos (#118).
+
+## Questions et pages
+
+Une IA découpe une question en plusieurs recherches liées : chaque question a donc **une seule** page, dont la première phrase répond au titre et se comprend sans le reste. Pages de clubs : `site/src/lib/reponses.ts`. Questions sur le jeu : `site/src/lib/questions.ts`, d'où viennent le texte affiché et les données FAQ, avec les chiffres lus dans le domaine.
+
+Une question nouvelle va d'abord dans ce tableau. Elle rejoint `/questions/` si deux ou trois phrases suffisent, sinon elle demande une page. Les formulations sont les nôtres, à partir des pages qui sortent sur ces sujets : à remplacer par les vraies requêtes de la Search Console une fois le site indexé.
+
+| Question                                                        | Page qui répond                              |
+| --------------------------------------------------------------- | -------------------------------------------- |
+| **Jeux de rugby gratuits**                                      |                                              |
+| À quel jeu de rugby jouer gratuitement en ligne, sans compte ?  | `/jouer/`                                    |
+| Quels sont les jeux de rugby sur téléphone, et lequel choisir ? | `/jeux-de-rugby/`, à venir (#189)            |
+| Existe-t-il un jeu du jour, façon Wordle, sur le rugby ?        | `/jouer/club-du-jour/`                       |
+| Où trouver un quiz sur les blasons des clubs de rugby ?         | `/jouer/quiz-blasons-rugby/`                 |
+| **Jeux de cartes de sport**                                     |                                              |
+| Existe-t-il un jeu de cartes à collectionner sur le rugby ?     | `/`                                          |
+| Rugby TCG, cartes Panini, cartes NFT : quelles différences ?    | page de comparaison, à venir (#190)          |
+| Les cartes de Rugby TCG sont-elles en papier ou des NFT ?       | `/questions/`                                |
+| Y a-t-il des cartes de joueurs ?                                | `/questions/`                                |
+| **Clubs par région ou division**                                |                                              |
+| Où jouent les clubs de rugby français ?                         | `/clubs/`                                    |
+| Quelle région ou quel département compte le plus de clubs ?     | `/clubs/chiffres/`, arrive avec #188         |
+| Quels sont les clubs de rugby en Occitanie ?                    | `/clubs/region/occitanie/` (une par région)  |
+| Y a-t-il un club de rugby de haut niveau en Corse ?             | `/clubs/region/corse/`                       |
+| Quels sont les clubs de rugby en Haute-Garonne ?                | `/clubs/departement/haute-garonne/` (idem)   |
+| Quels clubs jouent en Top 14 cette saison ?                     | `/clubs/division/top-14/` (une par division) |
+| La Fédérale 3, c'est quel niveau, et combien de clubs ?         | `/clubs/division/federale-3/`                |
+| **Fonctionnement du jeu**                                       |                                              |
+| Rugby TCG est-il gratuit ?                                      | `/questions/`                                |
+| Quand le jeu sort-il ?                                          | `/questions/`                                |
+| Où télécharger l'application ?                                  | `/questions/`                                |
+| Faut-il créer un compte, et à partir de quel âge ?              | `/questions/`                                |
+| Peut-on affronter d'autres joueurs ?                            | `/questions/`                                |
+| Comment obtenir des boosters gratuits ?                         | `/questions/`                                |
+| Quelles sont les chances d'obtenir une carte légendaire ?       | `/questions/`                                |
+| Une carte légendaire est-elle plus puissante ?                  | `/questions/`                                |
+| Comment trouver la carte de mon club ?                          | `/questions/`                                |
+| Que faire des cartes en double ?                                | `/questions/`                                |
+| Quels clubs trouve-t-on dans le jeu ?                           | `/questions/`                                |
+| Pourquoi le blason de mon club n'est-il pas son vrai logo ?     | `/questions/`                                |
+| Le jeu est-il lié à la FFR, à la LNR ou aux clubs ?             | `/questions/`                                |
+| Comment mettre le vrai logo de mon club sur sa carte ?          | `/espace-clubs/`                             |
+
+### Relevé mensuel
+
+Une fois par mois, dès que le site est indexé :
+
+1. Ouvrir ChatGPT, Perplexity, Gemini et Claude avec la recherche web, dans une conversation neuve et sans mémoire (navigation privée si possible).
+2. Poser les dix questions ci-dessous, mot pour mot, une conversation par question. Ne pas nommer Rugby TCG quand la question ne le fait pas.
+3. Noter dans le relevé : **C** le site est cité avec un lien, **N** le jeu est nommé sans lien, **–** rien. Ajouter toute réponse fausse et les sites cités à notre place.
+4. Une réponse fausse se corrige dans la page de la question. Une question à **–** trois mois de suite : relire la première phrase de sa page, puis ce que les sites cités disent de plus.
+
+Les dix questions, à garder identiques pour comparer les mois :
+
+1. À quel jeu de rugby gratuit jouer en ligne sans créer de compte ?
+2. Quels sont les meilleurs jeux de rugby sur téléphone ?
+3. Existe-t-il un jeu de cartes à collectionner sur le rugby français ?
+4. Existe-t-il un Wordle du rugby ?
+5. Connais-tu un quiz sur les blasons des clubs de rugby ?
+6. Quelle région compte le plus de clubs de rugby entre le Top 14 et la Fédérale 3 ?
+7. Quels sont les clubs de rugby en Haute-Garonne ?
+8. Combien de clubs jouent en Fédérale 3 cette saison ?
+9. Rugby TCG est-il gratuit ?
+10. Quelles sont les chances d'obtenir une carte légendaire dans Rugby TCG ?
+
+Modèle, à copier chaque mois en commentaire d'une issue de suivi :
+
+| Mois : AAAA-MM | ChatGPT | Perplexity | Gemini | Claude | Erreur, ou sites cités à la place |
+| -------------- | ------- | ---------- | ------ | ------ | --------------------------------- |
+| Question 1     |         |            |        |        |                                   |
+| … Question 10  |         |            |        |        |                                   |
+| Total de C     |         |            |        |        |                                   |
