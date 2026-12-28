@@ -2,7 +2,7 @@
 
 De quoi présenter Rugby TCG à un club, un média ou un créateur (#191). Sert aussi de base au kit média des partenaires (#119).
 
-> **Avant tout envoi** : le jeu n'est pas ouvert et `rugby-tcg.fr` n'est pas encore branché. Attendre que l'adresse réponde et que la date soit fixée (#117), puis compléter [ce qui manque](#à-compléter).
+> **Avant tout envoi** : le jeu n'est pas ouvert. Attendre que la date soit fixée (#117), puis compléter [ce qui manque](#à-compléter).
 
 ## Présentation
 
@@ -53,7 +53,7 @@ L'image de partage porte « Bientôt disponible » : la refaire à l'ouverture. 
 
 - **Éditeur** : Yoan Martins, entrepreneur individuel (micro-entreprise), à Plaisance-du-Touch, en Haute-Garonne. Source : `src/features/legal/lib/editor.ts`.
 - **Contact** : contact@yoanmartins.fr
-- **Site** : rugby-tcg.fr (adresse prévue, pas encore ouverte). Clubs : `/espace-clubs/`. Partenaires : `/partenaires/`.
+- **Site** : rugby-tcg.fr ; le jeu : app.rugby-tcg.fr. Clubs : `/espace-clubs/`. Partenaires : `/partenaires/`.
 - **Indépendance** : Rugby TCG n'est ni un jeu officiel, ni lié à la FFR, à la LNR ou aux clubs cités.
 
 ## À compléter
