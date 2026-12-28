@@ -74,6 +74,8 @@ export default defineConfig({
         // paiements, avec Postgres et Stripe remplacés par des doublures.
         "src/features/game/server/actions.ts": GATED,
         "src/features/payments/server/*.ts": GATED,
+        // Seule route ouverte aux visiteurs sans compte.
+        "src/features/site-forms/server/respond.ts": GATED,
       },
     },
   },

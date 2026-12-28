@@ -41,7 +41,9 @@ export function isPublicPath(pathname: string): boolean {
     // Tâches planifiées et webhook Stripe : sans session, protégés par leur
     // propre secret (en-tête ou signature).
     pathname.startsWith("/api/cron/") ||
-    pathname.startsWith("/api/stripe/")
+    pathname.startsWith("/api/stripe/") ||
+    // Formulaires du site public : des visiteurs sans compte.
+    pathname.startsWith("/api/site/")
   );
 }
 

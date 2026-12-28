@@ -1,11 +1,11 @@
 ---
 import Page from "../layouts/Page.astro";
 import { CLUBS } from "../lib/catalogue";
-import { dateDeSortie, INSCRIPTION_OUVERTE, LANCEMENT } from "../lib/etat";
+import { dateDeSortie, LANCEMENT } from "../lib/etat";
 
 const QUESTIONS = [
   { q: "Rugby TCG est-il gratuit ?", r: "Oui, et toutes les cartes de clubs peuvent s’obtenir sans payer. Les achats sont facultatifs. Avant 18 ans, il faut l’accord de ses parents pour acheter." },
-  { q: "Quand le jeu sort-il ?", r: LANCEMENT.etat === "ouvert" ? "Il est ouvert." : dateDeSortie ? `Le ${dateDeSortie}.` : `La date n’est pas encore fixée.${INSCRIPTION_OUVERTE ? " Laissez votre e-mail sur l’accueil pour la recevoir." : ""}` },
+  { q: "Quand le jeu sort-il ?", r: LANCEMENT.etat === "ouvert" ? "Il est ouvert." : dateDeSortie ? `Le ${dateDeSortie}.` : "La date n’est pas encore fixée. Laissez votre e-mail sur l’accueil pour la recevoir." },
   { q: "Où télécharger l’application ?", r: "Le jeu s’ouvre dans le navigateur de votre téléphone ou de votre ordinateur, et peut s’installer sur l’écran d’accueil. Il n’est ni sur l’App Store ni sur Google Play." },
   { q: "Quels clubs trouve-t-on dans le jeu ?", r: `Les ${CLUBS.length} clubs des divisions seniors masculines, du Top 14 à la Fédérale 3. Les clubs régionaux, les féminines et les jeunes n’y sont pas encore.` },
   { q: "Quelles sont les chances d’obtenir une légendaire ?", r: "Dans un booster gratuit, chaque carte a 1 % de chances d’être légendaire, 7 % épique, 22 % rare et 70 % commune, quel que soit le club." },

@@ -135,6 +135,12 @@ export const adminData = {
     promotions.endPromotion(prisma, promotionId, new Date()),
   grantVip: (playerId: string, adminEmail: string) =>
     admin.grantVip(prisma, playerId, adminEmail, new Date()),
+  siteOverview: () => siteForms.siteOverview(prisma),
+  listWaitlist: () => siteForms.listWaitlist(prisma),
+  leaveWaitlist: (email: string) => siteForms.leaveWaitlist(prisma, email),
+  setSiteRequestHandled: (id: string, isHandled: boolean) =>
+    siteForms.setRequestHandled(prisma, id, isHandled ? new Date() : null),
+  deleteSiteRequest: (id: string) => siteForms.deleteRequest(prisma, id),
 };
 
 /**
@@ -195,6 +201,17 @@ export const notificationData = {
 };
 import * as notifications from "./notifications";
 import { createWebPushSender } from "./web-push";
+
+/** Formulaires du site public : visiteurs sans compte, saisie déjà validée. */
+export const siteData = {
+  joinWaitlist: (email: string, consentVersion: string) =>
+    siteForms.joinWaitlist(prisma, email, consentVersion),
+  saveRequest: (request: Parameters<typeof siteForms.saveRequest>[1]) =>
+    siteForms.saveRequest(prisma, request),
+  /** Tâche planifiée : applique la durée de conservation. */
+  purge: () => siteForms.purgeSiteForms(prisma, new Date()),
+};
+import * as siteForms from "./site-forms";
 
 /** Le joueur possède-t-il ce club dans cette rareté ? (partage d'une carte) */
 export async function ownsCard(

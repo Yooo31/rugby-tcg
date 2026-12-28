@@ -1,7 +1,7 @@
 ---
 /** On cherche son club : son département passe à l'or, sa carte sort. Sans recherche, la France s'allume au passage. */
 import { CLUBS } from "../lib/catalogue";
-import { INSCRIPTION_OUVERTE } from "../lib/etat";
+import { LANCEMENT } from "../lib/etat";
 import France from "./France.astro";
 import Recherche from "./Recherche.astro";
 ---
@@ -19,7 +19,7 @@ import Recherche from "./Recherche.astro";
       <div role="status">
         <p class="nom" tabindex="-1"></p>
         <p class="lieu"></p>
-        {INSCRIPTION_OUVERTE && <a class="bouton" href="#sortie">Me prévenir</a>}
+        {LANCEMENT.etat !== "ouvert" && <a class="bouton" href="#sortie">Me prévenir</a>}
         <a class="lien voisins" href="/clubs/">Voir sa région</a>
       </div>
     </div>

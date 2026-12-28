@@ -176,3 +176,43 @@ export async function grantSeasonPassAction(formData: FormData): Promise<void> {
   await adminData.grantSeasonPass(playerId.data, seasonId.data, admin.email);
   refresh();
 }
+
+const requestIdSchema = z.uuid();
+
+/** Marque une demande du site comme traitée, ou la rouvre. */
+export async function handleSiteRequestAction(
+  formData: FormData,
+): Promise<void> {
+  await requireAdmin();
+  const id = requestIdSchema.safeParse(formData.get("requestId"));
+  if (!id.success) return;
+  await adminData.setSiteRequestHandled(
+    id.data,
+    formData.get("handled") === "yes",
+  );
+  refresh();
+}
+
+export async function deleteSiteRequestAction(
+  formData: FormData,
+): Promise<void> {
+  await requireAdmin();
+  const id = requestIdSchema.safeParse(formData.get("requestId"));
+  if (!id.success) return;
+  await adminData.deleteSiteRequest(id.data);
+  refresh();
+}
+
+/** Retire une adresse des pré-inscrits, à la demande de la personne. */
+export async function leaveWaitlistAction(
+  _previous: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  await requireAdmin();
+  const email = String(formData.get("email") ?? "").trim();
+  if (!email) return { fieldErrors: { email: "Indiquez une adresse." } };
+  if (!(await adminData.leaveWaitlist(email)))
+    return { error: "Cette adresse n’est pas inscrite." };
+  refresh();
+  return { success: "Adresse retirée." };
+}
