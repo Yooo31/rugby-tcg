@@ -1,0 +1,306 @@
+---
+import Page from "../../layouts/Page.astro";
+import { ADRESSE } from "../../lib/adresse";
+import { CLUBS } from "../../lib/catalogue";
+import { ESSAIS, ESSAIS_AVANT_BLASON } from "../../lib/club-du-jour";
+const donnees = [{ "@type": "VideoGame", name: "Le club du jour", url: `${ADRESSE}/jouer/club-du-jour/`, description: "Un club de rugby français à deviner chaque jour, en huit essais.", genre: "Jeu de déduction", gamePlatform: "Navigateur web", inLanguage: "fr", isAccessibleForFree: true }];
+---
+
+<Page titre="Club du jour : devinez le club de rugby en 8 essais" description="Chaque jour, un club de rugby français à deviner en huit essais, du Top 14 à la Fédérale 3. Indices sur la division, la région et les couleurs. Gratuit." fil={[{ nom: "Mini-jeux", adresse: "/jouer/" }, { nom: "Club du jour", adresse: "/jouer/club-du-jour/" }]} donnees={donnees}>
+  <div class="cadre etroit" id="jeu">
+    <h1>Quel est le club du jour ?</h1>
+    <p class="etat" id="etat" role="status">Proposez un club : les indices vous guident.</p>
+    <noscript><p>Ce jeu demande JavaScript. Sans lui, vous pouvez parcourir <a href="/clubs/">la carte des clubs</a>.</p></noscript>
+
+    <img id="blason" src="/blasons/mystere.svg" width="100" height="116" alt="Blason caché du club à deviner" />
+
+    <form id="essai" autocomplete="off">
+      <label class="invisible" for="club">Club, ville ou département</label>
+      <input class="champ" id="club" type="text" placeholder="Club, ville ou département" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="choix" aria-autocomplete="list" />
+      <ul id="choix" role="listbox" aria-label="Clubs proposés" hidden></ul>
+    </form>
+
+    <div id="fin" hidden></div>
+    <ol id="essais" aria-label="Vos essais"></ol>
+  </div>
+
+  <section class="cadre etroit regles">
+    <h2>Comment ça marche</h2>
+    <p>Tout le monde cherche le même club, parmi les {CLUBS.length} du Top 14 à la Fédérale 3. Il change à minuit, heure de Paris. Le samedi, il vient toujours de Fédérale 2 ou 3.</p>
+    <p>Après chaque essai, une case verte dit que l’indice est bon. La flèche indique si le club joue plus haut (↑) ou plus bas (↓). Une case jaune : une partie des couleurs seulement.</p>
+    <p>Au bout de {ESSAIS_AVANT_BLASON} essais, son blason apparaît. Vous en avez {ESSAIS} en tout.</p>
+    <p>Un doute ? La <a href="/clubs/">carte des clubs</a> peut aider.</p>
+  </section>
+</Page>
+
+<script>
+  import type { Club } from "../../lib/club";
+  import { clubDuJour, comparer, ESSAIS, ESSAIS_AVANT_BLASON, indiceDuJour, numeroDuJour, textePartage, type Indices } from "../../lib/club-du-jour";
+  import { chargerClubs, garder, lire, partager } from "../../lib/navigateur";
+  import { chercher } from "../../lib/recherche";
+
+  const CLE = "club-du-jour";
+  const PROPOSITIONS = 20;
+  const trouver = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const [etat, formulaire, champ, choix, blason, fin, liste] = [trouver("etat"), trouver<HTMLFormElement>("essai"), trouver<HTMLInputElement>("club"), trouver("choix"), trouver<HTMLImageElement>("blason"), trouver("fin"), trouver("essais")];
+
+  function element(balise: string, texte = "", classe = "") {
+    const e = document.createElement(balise);
+    e.textContent = texte;
+    if (classe) e.className = classe;
+    return e;
+  }
+
+  async function demarrer() {
+    const clubs = await chargerClubs();
+    const numero = numeroDuJour(new Date());
+    const cible = clubDuJour(clubs, numero);
+    const garde = lire<{ numero: number; essais: string[] }>(CLE);
+    const essais = (garde?.numero === numero ? garde.essais : []).flatMap((id) => clubs.find((c) => c.id === id) ?? []);
+    let proposes: Club[] = [];
+    let actif = 0;
+
+    const indices = () => essais.map((club) => comparer(club, cible));
+    const fini = () => essais.length >= ESSAIS || essais.at(-1)?.id === cible.id;
+
+    function ligne(club: Club, i: Indices) {
+      const li = document.createElement("li");
+      li.append(element("strong", club.nom));
+      const cases = element("div", "", "cases");
+      const fleche = { egal: "", "plus-haut": " ↑", "plus-bas": " ↓" }[i.division];
+      const dit = { egal: "bonne division", "plus-haut": "le club joue plus haut", "plus-bas": "le club joue plus bas" }[i.division];
+      const ajouter = (texte: string, bon: "oui" | "presque" | "non", explication: string) => {
+        const c = element("span", texte, bon);
+        c.append(element("span", ` : ${explication}`, "invisible"));
+        cases.append(c);
+      };
+      ajouter(club.division + fleche, i.division === "egal" ? "oui" : "non", dit);
+      ajouter(club.region, i.region ? "oui" : "non", i.region ? "bonne région" : "autre région");
+      ajouter(club.departement, i.departement ? "oui" : "non", i.departement ? "bon département" : "autre département");
+      ajouter(club.couleurs.join(", "), i.couleurs === "toutes" ? "oui" : i.couleurs === "aucune" ? "non" : "presque", { toutes: "bonnes couleurs", "une-partie": "une partie des couleurs", aucune: "autres couleurs" }[i.couleurs]);
+      li.append(cases);
+      return li;
+    }
+
+    function afficher() {
+      const tous = indices();
+      liste.replaceChildren(...essais.map((club, n) => ligne(club, tous[n]!)).reverse());
+      const reste = ESSAIS - essais.length;
+      const termine = fini();
+      formulaire.hidden = termine;
+      if (termine) {
+        blason.src = `/blasons/${cible.id}.svg`;
+        blason.alt = `Blason : ${cible.nom}`;
+      } else if (essais.length >= ESSAIS_AVANT_BLASON) {
+        blason.src = `/blasons/muets/${cible.muet}.svg`;
+        blason.alt = `Blason du club à deviner, sans son sigle. Couleurs : ${cible.couleurs.join(", ")}`;
+      }
+      fin.hidden = !termine;
+      if (!termine) {
+        const dernier = essais.at(-1);
+        etat.textContent = dernier ? `${dernier.nom} ? Non. ${reste === 1 ? "Dernier essai." : `Encore ${reste} essais.`}` : indiceDuJour(numero);
+        return;
+      }
+      const gagne = essais.at(-1)?.id === cible.id;
+      etat.textContent = gagne ? `Trouvé en ${essais.length} essai${essais.length > 1 ? "s" : ""} !` : "Raté pour aujourd’hui.";
+      const retour = element("p", "", "discret");
+      retour.setAttribute("role", "status");
+      const bouton = element("button", "Partager mon résultat", "bouton") as HTMLButtonElement;
+      bouton.type = "button";
+      bouton.onclick = async () => (retour.textContent = await partager(textePartage(numero, tous, location.href.split("#")[0]!)));
+      const lien = element("a", `Les clubs de la région ${cible.region}`) as HTMLAnchorElement;
+      lien.href = `/clubs/region/${cible.regionSlug}/#${cible.id}`;
+      const suite = element("a", "Me prévenir de la sortie du jeu de cartes") as HTMLAnchorElement;
+      suite.href = "/#sortie";
+      const nom = element("h2", cible.nom);
+      nom.tabIndex = -1;
+      fin.replaceChildren(nom, element("p", `${cible.ville}, ${cible.departement}. ${cible.division}.`), bouton, retour, suite, element("p", "Prochain club à minuit, heure de Paris.", "discret"), lien);
+    }
+
+    function fermer() {
+      proposes = [];
+      choix.hidden = true;
+      champ.setAttribute("aria-expanded", "false");
+      champ.removeAttribute("aria-activedescendant");
+    }
+    function proposer() {
+      if (!champ.value.trim()) return fermer();
+      const deja = new Set(essais.map((c) => c.id));
+      proposes = chercher(clubs, champ.value, PROPOSITIONS + deja.size).filter((c) => !deja.has(c.id)).slice(0, PROPOSITIONS);
+      actif = 0;
+      choix.hidden = false;
+      choix.scrollTop = 0;
+      champ.setAttribute("aria-expanded", "true");
+      choix.replaceChildren(
+        ...(proposes.length > 0
+          ? proposes.map((club, n) => {
+              const li = element("li");
+              li.id = `choix-${n}`;
+              li.setAttribute("role", "option");
+              li.append(element("strong", club.nom), element("span", `${club.ville}, ${club.division}`));
+              li.onpointerdown = (e) => e.preventDefault();
+              li.onclick = () => jouer(club);
+              return li;
+            })
+          : [element("li", "Aucun club trouvé", "vide")]),
+      );
+      marquer();
+    }
+    function marquer() {
+      [...choix.children].forEach((li, n) => li.setAttribute("aria-selected", String(n === actif && proposes.length > 0)));
+      if (proposes.length > 0) champ.setAttribute("aria-activedescendant", `choix-${actif}`);
+      else champ.removeAttribute("aria-activedescendant");
+    }
+    function jouer(club: Club) {
+      essais.push(club);
+      garder(CLE, { numero, essais: essais.map((c) => c.id) });
+      champ.value = "";
+      fermer();
+      afficher();
+      if (fini()) {
+        document.getElementById("jeu")?.scrollIntoView({ block: "start" });
+        fin.querySelector("h2")?.focus({ preventScroll: true });
+      }
+      else champ.focus({ preventScroll: true });
+    }
+
+    champ.addEventListener("input", proposer);
+    champ.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") fermer();
+      if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || proposes.length === 0) return;
+      e.preventDefault();
+      actif = (actif + (e.key === "ArrowDown" ? 1 : -1) + proposes.length) % proposes.length;
+      marquer();
+      choix.children[actif]?.scrollIntoView({ block: "nearest" });
+    });
+    formulaire.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const club = proposes[actif];
+      if (club && !choix.hidden) jouer(club);
+    });
+    if (champ.value) proposer();
+    afficher();
+  }
+  demarrer().catch(() => (etat.textContent = "Le jeu n’a pas pu se charger. Rechargez la page."));
+</script>
+
+<style is:global>
+  .etroit {
+    max-width: 40rem;
+  }
+  #jeu {
+    display: grid;
+    gap: 1rem;
+    min-height: 60svh;
+    align-content: start;
+    scroll-margin-top: 1rem;
+  }
+  #jeu .etat {
+    font-size: 1.125rem;
+  }
+  #essai {
+    position: relative;
+  }
+  #choix {
+    position: absolute;
+    z-index: 2;
+    inset-inline: 0;
+    top: calc(100% + 0.375rem);
+    margin: 0;
+    padding: 0.375rem;
+    max-height: 21rem;
+    overflow-y: auto;
+    border-radius: var(--rayon);
+    background: var(--papier);
+    color: var(--encre);
+    color-scheme: light;
+    box-shadow: 0 24px 50px -10px #000;
+    list-style: none;
+  }
+  #choix li {
+    display: grid;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    line-height: 1.3;
+    cursor: pointer;
+  }
+  #choix li span {
+    color: var(--encre-douce);
+    font-size: 0.9375rem;
+  }
+  #choix li strong {
+    font: 700 1.2rem/1.1 var(--titre);
+  }
+  #essais strong {
+    font: 700 1.35rem/1.1 var(--titre);
+  }
+  #choix li:hover,
+  #choix [aria-selected="true"] {
+    background: var(--papier-fonce);
+  }
+  #blason {
+    justify-self: center;
+    width: 7rem;
+    height: auto;
+    filter: drop-shadow(0 0.75rem 1rem #000a);
+  }
+  #fin {
+    display: grid;
+    gap: 0.75rem;
+    justify-items: center;
+    text-align: center;
+  }
+  #fin h2 {
+    outline: none;
+  }
+  #fin a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+  #essais {
+    display: grid;
+    gap: 1.25rem;
+    margin: 0.5rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .cases {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.375rem;
+    margin-top: 0.375rem;
+  }
+  .cases > span {
+    display: grid;
+    place-items: center;
+    min-height: 3rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 8px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .cases .oui {
+    background: var(--vert);
+    color: var(--nuit);
+  }
+  .cases .presque {
+    background: var(--or);
+    color: var(--nuit);
+  }
+  .cases .non {
+    background: #1d3a30;
+  }
+  .regles {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 3rem;
+  }
+  @media (width >= 34rem) {
+    .cases {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,201 @@
+---
+import "../styles/site.css";
+import { A_SA_PLACE } from "../lib/adresse";
+import { ADRESSE_DU_JEU, DEMO, LANCEMENT } from "../lib/etat";
+
+interface Props {
+  /** 60 signes au plus, sans le nom du site. */
+  titre: string;
+  /** 155 signes au plus. */
+  description: string;
+  /** Du plus général à cette page, sans l'accueil. */
+  fil?: readonly { nom: string; adresse: string }[];
+  donnees?: readonly object[];
+  image?: string;
+}
+const {
+  titre,
+  description,
+  fil = [],
+  donnees = [],
+  image = "/partage.jpg",
+} = Astro.props;
+const canonique = new URL(Astro.url.pathname, Astro.site).href;
+const absolue = (adresse: string) => new URL(adresse, Astro.site).href;
+const filDAriane = fil.length > 0 && {
+  "@type": "BreadcrumbList",
+  itemListElement: [{ nom: "Accueil", adresse: "/" }, ...fil].map(
+    ({ nom, adresse }, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      name: nom,
+      item: absolue(adresse),
+    }),
+  ),
+};
+const graphe = {
+  "@context": "https://schema.org",
+  "@graph": [...donnees, ...(filDAriane ? [filDAriane] : [])],
+};
+const ouvert = LANCEMENT.etat === "ouvert";
+---
+
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titre}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonique} />
+    {(DEMO || !A_SA_PLACE) && <meta name="robots" content="noindex" />}
+    <link rel="preload" href="/fonts/barlow-800.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#05090d" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content="Rugby TCG" />
+    <meta property="og:title" content={titre} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonique} />
+    <meta property="og:image" content={absolue(image)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {graphe["@graph"].length > 0 && <script type="application/ld+json" set:html={JSON.stringify(graphe).replaceAll("<", "\\u003c")} />}
+  </head>
+  <body>
+    <a class="saut" href="#contenu">Aller au contenu</a>
+    <header class="tete">
+      <a class="marque" href="/">
+        <svg viewBox="0 0 32 24" width="34" height="25" aria-hidden="true"><g transform="rotate(-28 16 12)"><ellipse cx="16" cy="12" rx="14" ry="8.6" fill="#f2c14e" /><path d="M8.5 12h15M11.5 9.4v5.2M14.5 9.4v5.2M17.5 9.4v5.2M20.5 9.4v5.2" stroke="#05090d" stroke-width="1.7" stroke-linecap="round" fill="none" /></g></svg>
+        <span>Rugby TCG<small>Cartes à collectionner</small></span>
+      </a>
+      <nav aria-label="Principale">
+        <a href="/jouer/">Mini-jeux</a>
+        <a href="/clubs/">Clubs</a>
+        {ouvert && <a href={ADRESSE_DU_JEU}>Jouer</a>}
+      </nav>
+    </header>
+    <main id="contenu">
+      {fil.length > 1 && (
+        <nav class="cadre fil" aria-label="Fil d’Ariane">
+          {fil.slice(0, -1).map(({ nom, adresse }) => <a href={adresse}>{nom}</a>)}
+        </nav>
+      )}
+      <slot />
+    </main>
+    <footer class="cadre pied">
+      <nav aria-label="Pied de page">
+        <a href="/questions/">Questions</a>
+        <a href="/espace-clubs/">Vous dirigez un club ?</a>
+        <a href="/partenaires/">Partenaires</a>
+        <a href="/mentions-legales/">Mentions légales</a>
+      </nav>
+      <p class="discret">
+        Jeu indépendant, sans lien avec la FFR, la LNR ni les clubs cités. Les blasons sont dessinés pour le jeu : ce ne sont pas les logos officiels. Clubs : Wikipédia (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>) et Wikidata. Carte : Victor Cazanave, svg-maps (<a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>), modifiée.
+      </p>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .saut {
+    position: absolute;
+    left: -99rem;
+  }
+  .saut:focus {
+    left: 1rem;
+    top: 1rem;
+    z-index: 9;
+    padding: 0.75rem 1rem;
+    background: var(--craie);
+    color: var(--nuit);
+  }
+  .tete {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    height: 4rem;
+    padding-inline: var(--marge);
+    background: var(--nuit);
+  }
+  .marque {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    font: 800 1.4rem/0.95 var(--titre);
+    text-decoration: none;
+    text-transform: uppercase;
+  }
+  .marque small {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--or-clair);
+    font: 700 0.95rem/1 var(--titre);
+    text-transform: none;
+  }
+  .tete nav {
+    display: flex;
+    gap: clamp(0.875rem, 4vw, 2.25rem);
+  }
+  .tete nav a,
+  .fil a,
+  .pied nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    text-decoration: none;
+  }
+  .tete nav a {
+    font: 700 1.2rem/1 var(--titre);
+  }
+  nav a:hover {
+    text-decoration: underline;
+  }
+  .fil {
+    display: flex;
+    gap: 0.75em;
+    padding-top: 0.5rem;
+    color: var(--doux);
+    font-size: 0.9375rem;
+  }
+  .fil a::before {
+    content: "←";
+    margin-right: 0.4em;
+  }
+  .fil a + a::before {
+    content: "/";
+    margin-right: 0.75em;
+  }
+  .pied {
+    display: grid;
+    gap: 0.5rem;
+    margin-top: 4.5rem;
+    padding-block: 1.25rem 2.5rem;
+    border-top: 1px solid var(--trait);
+  }
+  .pied nav {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 1.5rem;
+  }
+  .pied .discret {
+    max-width: 80ch;
+    font-size: 0.875rem;
+  }
+  @media (width >= 64rem) {
+    .tete {
+      height: 5rem;
+      padding-inline: max(var(--marge), calc((100vw - 78rem) / 2));
+    }
+    .marque {
+      font-size: 1.7rem;
+    }
+    .marque small {
+      font-size: 1.05rem;
+    }
+  }
+</style>

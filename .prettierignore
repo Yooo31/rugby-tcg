@@ -5,6 +5,10 @@ build
 coverage
 pnpm-lock.yaml
 public
+site/dist
+site/.astro
+# Le greffon Astro de Prettier n'est pas installé.
+*.astro
 src/generated
 prisma/migrations
 .claude/skills/supabase

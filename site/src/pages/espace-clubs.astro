@@ -1,0 +1,26 @@
+---
+import Page from "../layouts/Page.astro";
+import { CONTACT } from "../lib/contact";
+const sujet = encodeURIComponent("Notre club dans Rugby TCG");
+---
+
+<Page titre="Votre club dans Rugby TCG : logo, couleurs, corrections" description="Dirigeants de club : corrigez votre fiche, vos couleurs, ou autorisez votre logo officiel sur votre carte. C’est gratuit et vous pouvez changer d’avis." fil={[{ nom: "Espace clubs", adresse: "/espace-clubs/" }]}>
+  <div class="cadre pile texte">
+    <h1>Votre logo sur votre carte</h1>
+    <p>Votre club a sa carte dans le jeu, avec un blason que nous avons dessiné. Nous n’utilisons pas les logos sans accord. Avec le vôtre, il peut prendre sa place.</p>
+    <a class="bouton" href={`mailto:${CONTACT}?subject=${sujet}`}>Écrire à {CONTACT}</a>
+    <h2>Ce que nous vous demandons</h2>
+    <p>Un message depuis l’adresse officielle du club, avec votre nom et votre fonction. Nous vous répondrons avec le texte de l’autorisation à lire avant de décider.</p>
+    <h2>Ce qui ne change pas</h2>
+    <p>Le club garde tous ses droits sur son logo. L’autorisation est gratuite, limitée au jeu et à ce site, et vous pouvez la retirer.</p>
+    <h2>Une erreur sur votre fiche ?</h2>
+    <p>Mauvaise couleur, mauvaise ville, nom mal écrit : dites-le-nous à la même adresse, nous corrigeons.</p>
+  </div>
+</Page>
+
+<style>
+  h2 {
+    margin-top: 1.25rem;
+    font-size: 1.75rem;
+  }
+</style>

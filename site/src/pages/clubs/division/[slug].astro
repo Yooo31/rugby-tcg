@@ -1,0 +1,22 @@
+---
+import PageLieu from "../../../components/PageLieu.astro";
+import { DIVISIONS_DU_SITE, SAISON } from "../../../lib/catalogue";
+export const getStaticPaths = () => DIVISIONS_DU_SITE.map((division, i) => ({ params: { slug: division.slug }, props: { division, dessous: DIVISIONS_DU_SITE[i + 1] } }));
+const { division, dessous } = Astro.props;
+const { nom, clubs, slug, rang } = division;
+const n = clubs.length;
+---
+
+<PageLieu
+  titre={`Clubs de ${nom}, saison ${SAISON} : les ${n} clubs`}
+  description={`Les ${n} clubs de rugby de ${nom} pour la saison ${SAISON}, avec leur ville, leur région et leur blason. ${rang}${rang === 1 ? "er" : "e"} niveau du rugby français.`}
+  h1={`Les ${n} clubs de ${nom}`}
+  nom={nom}
+  adresse={`/clubs/division/${slug}/`}
+  clubs={clubs}
+  par={n > 30 ? "region" : "division"}
+  precision={n > 30 ? "departement" : "region"}
+  voisins={[{ titre: "Autres divisions", base: "/clubs/division/", lieux: DIVISIONS_DU_SITE.filter((d) => d.slug !== slug) }]}
+>
+  {`Saison ${SAISON}. ${rang === 1 ? "Le plus haut niveau du rugby français" : `Le ${rang}e niveau du rugby français`}${dessous ? "" : ", le dernier avant les championnats régionaux"}.`}
+</PageLieu>

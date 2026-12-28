@@ -1,0 +1,48 @@
+---
+import Page from "../layouts/Page.astro";
+import { CLUBS } from "../lib/catalogue";
+import { dateDeSortie, INSCRIPTION_OUVERTE, LANCEMENT } from "../lib/etat";
+
+const QUESTIONS = [
+  { q: "Rugby TCG est-il gratuit ?", r: "Oui, et toutes les cartes de clubs peuvent s’obtenir sans payer. Les achats sont facultatifs. Avant 18 ans, il faut l’accord de ses parents pour acheter." },
+  { q: "Quand le jeu sort-il ?", r: LANCEMENT.etat === "ouvert" ? "Il est ouvert." : dateDeSortie ? `Le ${dateDeSortie}.` : `La date n’est pas encore fixée.${INSCRIPTION_OUVERTE ? " Laissez votre e-mail sur l’accueil pour la recevoir." : ""}` },
+  { q: "Où télécharger l’application ?", r: "Le jeu s’ouvre dans le navigateur de votre téléphone ou de votre ordinateur, et peut s’installer sur l’écran d’accueil. Il n’est ni sur l’App Store ni sur Google Play." },
+  { q: "Quels clubs trouve-t-on dans le jeu ?", r: `Les ${CLUBS.length} clubs des divisions seniors masculines, du Top 14 à la Fédérale 3. Les clubs régionaux, les féminines et les jeunes n’y sont pas encore.` },
+  { q: "Quelles sont les chances d’obtenir une légendaire ?", r: "Dans un booster gratuit, chaque carte a 1 % de chances d’être légendaire, 7 % épique, 22 % rare et 70 % commune, quel que soit le club." },
+  { q: "Pourquoi le blason de mon club n’est-il pas son vrai logo ?", r: "Un logo appartient au club, et nous ne l’utilisons pas sans son accord. Un dirigeant peut nous écrire depuis l’espace clubs." },
+  { q: "À partir de quel âge peut-on jouer ?", r: "À partir de 15 ans." },
+  { q: "Le jeu est-il lié à la FFR, à la LNR ou aux clubs ?", r: "Non, Rugby TCG est un jeu indépendant. Les noms des clubs servent seulement à les désigner." },
+];
+const donnees = [{ "@type": "FAQPage", mainEntity: QUESTIONS.map(({ q, r }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: r } })) }];
+---
+
+<Page titre="Questions sur Rugby TCG, le jeu de cartes de rugby" description="Prix, date de sortie, téléchargement, clubs présents, chances d’obtenir une carte légendaire : les réponses sur Rugby TCG." fil={[{ nom: "Questions", adresse: "/questions/" }]} donnees={donnees}>
+  <div class="cadre etroit">
+    <h1>Vos questions</h1>
+    {QUESTIONS.map(({ q, r }) => (
+      <section>
+        <h2>{q}</h2>
+        <p>{r}</p>
+      </section>
+    ))}
+  </div>
+</Page>
+
+<style>
+  h1 {
+    padding-top: 1rem;
+  }
+  section {
+    padding-block: 1.25rem;
+    border-bottom: 1px solid var(--trait);
+  }
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.1;
+    text-transform: none;
+  }
+  p {
+    margin-top: 0.4rem;
+  }
+</style>

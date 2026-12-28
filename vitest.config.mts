@@ -27,6 +27,8 @@ export default defineConfig({
     // Tests contre Postgres : `pnpm test:db` (vitest.db.config.mts).
     exclude: [
       "**/node_modules/**",
+      // Le site public a ses propres tests (`pnpm --filter site test`).
+      "site/**",
       "src/**/*.db.test.ts",
       "e2e/**",
       // Copies de travail des agents (worktrees) : pas ce dépôt.
