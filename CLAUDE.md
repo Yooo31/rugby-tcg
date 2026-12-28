@@ -15,6 +15,7 @@ Jeu de cartes à collectionner (PWA mobile d'abord) sur les clubs de rugby fran�
 - **Mécanique** à modifier (boosters, missions, VIP, boutique, promotions, paiements, saison, cosmétiques, parrainage, série, classement, admin) : `docs/mecaniques.md`, puis `docs/economie.md` pour le pourquoi des montants et le cadre légal.
 - **Production**, hébergement, RGPD, notifications, Sentry, montée de Next.js, CI et versions : `docs/exploitation.md`.
 - **Site public** (`site/`, Astro) : `docs/site.md`.
+- **Présenter le jeu** (dossier de presse, messages de lancement) : `docs/presse.md`.
 - **Interface** : `docs/design-system.md`. **Sources des clubs** : `docs/data-sources.md`.
 - **Décisions d'architecture** déjà tranchées : `docs/adr/`.
 
