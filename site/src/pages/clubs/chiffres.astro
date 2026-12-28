@@ -1,7 +1,9 @@
 ---
+import MisAJour from "../../components/MisAJour.astro";
 import Tableau from "../../components/Tableau.astro";
 import Page from "../../layouts/Page.astro";
 import { CLUBS, compter, DEPARTEMENTS_DU_SITE, DIVISIONS_DU_SITE, REGIONS_DU_SITE, SAISON, type Lieu } from "../../lib/catalogue";
+import { DONNEES_DU } from "../../lib/donnees";
 import { couleursPortees, faitsMarquants, parDepartement, part } from "../../lib/chiffres";
 
 const total = CLUBS.length;
@@ -32,6 +34,7 @@ const donnees = [
     license: LICENCE,
     creator: { "@type": "Organization", name: "Rugby TCG", url: new URL("/", Astro.site).href },
     isBasedOn: ["https://fr.wikipedia.org/", "https://www.wikidata.org/"],
+    dateModified: DONNEES_DU,
     temporalCoverage: SAISON.replace("-", "/"),
     spatialCoverage: "France métropolitaine",
     inLanguage: "fr",
@@ -48,7 +51,7 @@ const donnees = [
 >
   <div class="cadre pile">
     <h1>Le rugby français en chiffres</h1>
-    <p>{total} clubs de seniors masculins, du Top 14 à la Fédérale 3, saison {SAISON}.</p>
+    <p>{total} clubs de seniors masculins, du Top 14 à la Fédérale 3, saison {SAISON}. <MisAJour /></p>
     <ul class="faits">{faits.map((fait) => <li>{fait}</li>)}</ul>
   </div>
 

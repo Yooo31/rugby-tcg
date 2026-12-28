@@ -34,12 +34,43 @@ La même fiche partout, mot pour mot : Google et les IA recoupent le site, les r
 
 Toujours « Rugby TCG », sans variante ; `verifier` le contrôle, avec l'éditeur déclaré sur l'accueil.
 
+## Dates de mise à jour
+
+« Mis à jour le … » sur l'annuaire et les chiffres, et `lastmod` au plan du site, viennent d'une seule date : `src/data/catalog/updated.json`. C'est celle du dernier changement des **données affichées**, jamais celle de la construction.
+
+- Le fichier garde aussi une empreinte de ces données (`src/lib/empreinte.ts`). Si elles changent sans que la date suive, `pnpm --filter site test` échoue et donne le contenu à y mettre.
+- Les résultats des matchs n'y comptent pas : le site ne les affiche pas.
+- Les autres pages n'ont pas de `lastmod` : mieux vaut aucune date qu'une date fausse. `verifier` contrôle que la page et le plan disent la même chose.
+
+## Changement de saison
+
+Chaque été, une fois les divisions publiées sur Wikipédia.
+
+1. **Importer** : suivre « Changer de saison » dans `docs/data-sources.md`. Montées, descentes et saison affichée suivent d'elles-mêmes dans les pages, les titres et les chiffres.
+2. **Clubs entrés ou sortis** : écrire la fiche d'identité des entrants (`src/data/catalog/identity/`), retirer celle des sortants, ajouter la carte des entrants dans `site/public/cartes`. Les tests listent les fiches en trop ou manquantes.
+3. **Clubs renommés** : l'identifiant vient du nom. Le garder malgré le nouveau nom, sinon les cartes des joueurs, le blason et les liens vers le club se perdent. L'import ne sait pas encore le faire : corriger `id` dans `clubs.wikipedia.json`, et recommencer après chaque import.
+4. **Titres** : `verifier` signale ceux que les nouveaux nombres ou noms rendent trop longs. Relire aussi les faits marquants de `/clubs/chiffres/`.
+5. **Date** : lancer les tests du site et recopier dans `updated.json` ce qu'ils donnent.
+6. **Adresses** : elles ne portent pas la saison et ne changent jamais. Un département passé sous cinq clubs perd sa page : la rediriger vers sa région dans `site/vercel.json`, avec les barres finales. `adresses.test.ts` signale les pages perdues et celles à ajouter à sa liste.
+
+   ```json
+   "redirects": [
+     {
+       "source": "/clubs/departement/ardeche/",
+       "destination": "/clubs/region/auvergne-rhone-alpes/",
+       "permanent": false
+     }
+   ]
+   ```
+
+   Redirection temporaire : le département peut retrouver ses cinq clubs la saison suivante.
+
 ## Vérifications
 
 Job **Site** de `ci.yml`, sur chaque PR et sur `main`. En local, dans l'ordre :
 
 1. `pnpm --filter site typecheck` et `pnpm --filter site test` ;
-2. `pnpm --filter site build`, puis `pnpm --filter site verifier` : titres, descriptions, h1, liens morts, données structurées ;
+2. `pnpm --filter site build`, puis `pnpm --filter site verifier` : titres, descriptions, h1, liens morts, données structurées, dates ;
 3. `pnpm e2e:site` : toutes les sortes de pages (axe, débordement, erreurs), la recherche, une partie de chaque jeu, en mobile et en bureau.
 
 ## Mise en ligne

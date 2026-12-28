@@ -1,7 +1,8 @@
 /**
  * Relit le site construit (`dist`) comme le ferait Google : titres et
  * descriptions uniques et à la bonne longueur, un seul h1, données structurées
- * valides, éditeur du jeu déclaré, nom sans variante, aucun lien ni aucune image qui ne mène nulle part.
+ * valides, éditeur du jeu déclaré, nom sans variante, aucun lien ni aucune image
+ * qui ne mène nulle part, et dans le plan du site la date que la page affiche.
  */
 import { existsSync, globSync, readFileSync } from "node:fs";
 
@@ -16,6 +17,16 @@ const NOM = "Rugby TCG";
 const NOM_OU_VARIANTE = /rugby(?:[\s_-]|&nbsp;)?tcg(?!\.[a-z])/gi;
 /** Le code des scripts n'est pas du texte lu ; les données structurées, si. */
 const SCRIPTS = /<script(?! type="application\/ld\+json")\b.*?<\/script>/gs;
+
+const plan = new Map(
+  readFileSync(new URL("sitemap-0.xml", DIST), "utf8")
+    .split("<url>")
+    .slice(1)
+    .map((url) => [
+      new URL(/<loc>(.*?)<\/loc>/.exec(url)[1]).pathname,
+      /<lastmod>(.{10})/.exec(url)?.[1],
+    ]),
+);
 
 const defauts = [];
 const vus = new Map();
@@ -78,6 +89,14 @@ for (const page of pages) {
     for (const [ecrit] of texte.matchAll(NOM_OU_VARIANTE))
       if (ecrit !== NOM)
         defauts.push(`${page} : « ${ecrit} » au lieu de ${NOM}`);
+  const adresse = `/${page.replace(/index\.html$/, "")}`;
+  const affichee = /<time datetime="(.*?)"/.exec(html)?.[1];
+  // Une page hors de l'annuaire peut porter sa propre date, sans `lastmod`.
+  const datee = plan.get(adresse) ?? (adresse.startsWith("/clubs/") || null);
+  if (datee && datee !== affichee)
+    defauts.push(
+      `${page} : ${affichee ?? "aucune date"} sur la page, ${plan.get(adresse) ?? "aucune"} au plan du site`,
+    );
   for (const [, cible] of html.matchAll(/(?:href|src)="(\/[^"#]*)/g)) {
     const fichier = cible.slice(1) + (cible.endsWith("/") ? "index.html" : "");
     if (!existsSync(new URL(fichier, DIST)))
