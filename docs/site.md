@@ -67,7 +67,10 @@ Chaque été, une fois les divisions publiées sur Wikipédia.
 
 ## Pages qui citent d'autres jeux
 
-`/jeux-de-rugby/` (données : `src/lib/jeux-de-rugby.ts`) est écrite mais **pas construite** : ni page, ni lien, ni ligne dans le plan du site, tant qu'un jeu cité n'est pas essayé ou que Rugby TCG n'est pas ouvert (`publiable`, `src/lib/publication.ts`). Elle est à part de `/jouer/`, qui vise « jeux de rugby en ligne » et fait jouer sur place ; elle aide à choisir une application.
+Deux pages sont écrites mais **pas construites** : ni page, ni lien, ni ligne dans le plan du site, tant qu'un jeu cité n'est pas essayé ou que Rugby TCG n'est pas ouvert (`publiable`, `src/lib/publication.ts`). Chacune se publie seule.
+
+- `/jeux-de-rugby/` (données : `src/lib/jeux-de-rugby.ts`) aide à choisir une application. Elle est à part de `/jouer/`, qui vise « jeux de rugby en ligne » et fait jouer sur place.
+- `/jeux-de-cartes-de-sport/` (données : `src/lib/comparaison.ts`) compare Rugby TCG à d'autres cartes de sport. Chaque information porte sa source ; notre colonne se lit dans les règles du jeu. C'est de la publicité comparative (art. L122-1 et suivants du Code de la consommation) : des faits vérifiables, à jour, sans dénigrement.
 
 Pour publier :
 
@@ -75,7 +78,7 @@ Pour publier :
 2. Passer `essaye` à `true` pour ce jeu. Un jeu que l'on n'essaiera pas se retire du tableau.
 3. Ouvrir le jeu : `LAUNCH_AT` passée, puis redéployer le site.
 
-Pour relire la page avant : mettre les `essaye` à `true` sans committer, puis `LAUNCH_AT=2020-01-01 pnpm --filter ./site build`. Règles : rien sans source (sinon « non précisé »), ni logo, ni visuel, ni note, ni texte recopié.
+Pour relire les pages avant : mettre les `essaye` à `true` sans committer, puis `LAUNCH_AT=2020-01-01 pnpm --filter ./site build`. Règles : rien sans source (sinon « non précisé »), ni logo, ni visuel, ni note, ni texte recopié.
 
 ## Vérifications
 

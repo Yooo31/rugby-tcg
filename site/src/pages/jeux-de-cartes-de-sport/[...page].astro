@@ -1,0 +1,130 @@
+---
+/**
+ * Rugby TCG face à d'autres cartes de sport. Publicité comparative (art. L122-1
+ * et suivants du Code de la consommation) : des faits vérifiables et sourcés,
+ * sans jugement ni logo. Retenue tant que tout n'est pas essayé.
+ */
+import Page from "../../layouts/Page.astro";
+import { ADRESSE_COMPARAISON, ALTERNATIVES, COMPARAISON_PUBLIEE, CRITERES, RUGBY_TCG } from "../../lib/comparaison";
+import { ADRESSE_DU_JEU } from "../../lib/etat";
+import { ADRESSE_JEUX_DE_RUGBY, JEUX_DE_RUGBY_PUBLIES } from "../../lib/jeux-de-rugby";
+import { cheminsSi, dateLongue } from "../../lib/publication";
+
+export const getStaticPaths = () => cheminsSi(COMPARAISON_PUBLIEE);
+
+/** Les sources se suivent d'un jeu à l'autre : le numéro du tableau mène à la liste. */
+const sources = ALTERNATIVES.flatMap((a) => a.sources);
+const numero = (nom: string, rang: number) => ALTERNATIVES.slice(0, ALTERNATIVES.findIndex((a) => a.nom === nom)).reduce((n, a) => n + a.sources.length, rang + 1);
+const jeux = ALTERNATIVES.map((a) => ({ ...a, notes: (rangs: readonly number[]) => rangs.map((rang) => numero(a.nom, rang)) }));
+---
+
+<Page titre="Jeux de cartes de sport : Rugby TCG et ses alternatives" description="Sport et clubs, prix, plateforme, façon d’obtenir les cartes, échange : un tableau sourcé, et les cas où un autre choix vous convient mieux." fil={[{ nom: "Jeux de cartes de sport", adresse: ADRESSE_COMPARAISON }]}>
+  <div class="cadre pile">
+    <h1>Quel jeu de cartes de sport choisir ?</h1>
+    <p><strong>Rugby TCG est notre jeu.</strong> Voici ce qui le distingue d’autres façons de collectionner des cartes ou des stickers de sport, et quand elles vous conviendront mieux.</p>
+    <p class="discret">Chaque numéro renvoie à la page d’où vient l’information, avec sa date. Prix et contenus ont pu changer depuis.</p>
+  </div>
+  <div class="cadre defile" role="region" aria-label="Tableau de comparaison" tabindex="0">
+    <table>
+      <thead>
+        <tr><td></td><th scope="col">Rugby TCG</th>{jeux.map(({ nom }) => <th scope="col">{nom}</th>)}</tr>
+      </thead>
+      <tbody>
+        {CRITERES.map(({ id, nom }) => (
+          <tr>
+            <th scope="row">{nom}</th>
+            <td>{RUGBY_TCG[id]}</td>
+            {jeux.map(({ faits, notes }) => <td>{faits[id].texte} {notes(faits[id].sources).map((n) => <a class="note" href={`#source-${n}`} aria-label={`Source ${n}`}>{n}</a>)}</td>)}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <div class="cadre etroit">
+    <section>
+      <h2>Lequel vous convient ?</h2>
+      <dl>
+        <dt>Rugby TCG</dt>
+        <dd>Vous voulez collectionner des clubs, des plus connus aux amateurs, sans revendre vos cartes. <a href={ADRESSE_DU_JEU}>Jouer à Rugby TCG</a></dd>
+        {jeux.map(({ nom, convientMieux, notes }) => (
+          <Fragment>
+            <dt>{nom}</dt>
+            <dd>{convientMieux.texte} {notes(convientMieux.sources).map((n) => <a class="note" href={`#source-${n}`} aria-label={`Source ${n}`}>{n}</a>)}</dd>
+          </Fragment>
+        ))}
+      </dl>
+      {JEUX_DE_RUGBY_PUBLIES && <p><a class="lien" href={ADRESSE_JEUX_DE_RUGBY}>Vous cherchez plutôt un jeu de match ou de gestion ?</a></p>}
+    </section>
+    <section>
+      <h2>Sources</h2>
+      <ol>
+        {sources.map(({ nom, url, consulteLe }, i) => <li id={`source-${i + 1}`}><a href={url}>{nom}</a>, page lue dans sa version du <time datetime={consulteLe}>{dateLongue(consulteLe)}</time></li>)}
+      </ol>
+      <p class="discret">Les informations sur Rugby TCG viennent des règles du jeu. Les noms cités appartiennent à leurs propriétaires, avec lesquels nous n’avons aucun lien.</p>
+    </section>
+  </div>
+</Page>
+
+<style>
+  /* Le tableau défile dans son cadre : la page, elle, ne déborde jamais. */
+  .defile {
+    margin-top: 1.5rem;
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    min-width: 58rem;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  th,
+  td {
+    padding: 0.75rem 0.75rem 0.75rem 0;
+    border-bottom: 1px solid var(--trait);
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    font: 700 1.3rem/1.1 var(--titre);
+  }
+  thead th:nth-child(2) {
+    color: var(--or-clair);
+  }
+  /* Le critère reste visible quand on fait glisser le tableau. */
+  tbody th,
+  thead td {
+    position: sticky;
+    left: 0;
+    width: 6.5rem;
+    min-width: 6.5rem;
+    background: var(--scene);
+    color: var(--doux);
+    font-weight: 600;
+  }
+  .note {
+    display: inline-block;
+    padding: 0.25rem 0.4rem;
+    color: var(--or-clair);
+    font-size: 0.8125rem;
+  }
+  section {
+    margin-top: 3rem;
+  }
+  dl {
+    margin: 1rem 0 0;
+  }
+  dt {
+    margin-top: 1rem;
+    font: 700 1.35rem/1.1 var(--titre);
+  }
+  dd {
+    margin: 0.25rem 0 0;
+  }
+  ol {
+    padding-left: 1.25rem;
+  }
+  li {
+    padding-block: 0.35rem;
+    overflow-wrap: anywhere;
+  }
+</style>
