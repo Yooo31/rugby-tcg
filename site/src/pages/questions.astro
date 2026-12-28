@@ -1,6 +1,7 @@
 ---
 import Page from "../layouts/Page.astro";
 import { CLUBS } from "../lib/catalogue";
+import { ADRESSE_COMPARAISON, COMPARAISON_PUBLIEE } from "../lib/comparaison";
 import { THEMES } from "../lib/questions";
 
 const donnees = [{ "@type": "FAQPage", mainEntity: THEMES.flatMap(({ questions }) => questions).map(({ q, r }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: r } })) }];
@@ -21,6 +22,7 @@ const donnees = [{ "@type": "FAQPage", mainEntity: THEMES.flatMap(({ questions }
         ))}
       </section>
     ))}
+    {COMPARAISON_PUBLIEE && <p><a class="lien" href={ADRESSE_COMPARAISON}>Comparer avec d’autres jeux de cartes de sport</a></p>}
   </div>
 </Page>
 

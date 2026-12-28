@@ -5,6 +5,7 @@
  */
 import Page from "../../layouts/Page.astro";
 import { CLUBS } from "../../lib/catalogue";
+import { ADRESSE_COMPARAISON, COMPARAISON_PUBLIEE } from "../../lib/comparaison";
 import { ADRESSE_DU_JEU } from "../../lib/etat";
 import { ADRESSE_JEUX_DE_RUGBY, JEUX_DE_RUGBY, JEUX_DE_RUGBY_PUBLIES } from "../../lib/jeux-de-rugby";
 import { cheminsSi, dateLongue } from "../../lib/publication";
@@ -30,6 +31,7 @@ export const getStaticPaths = () => cheminsSi(JEUX_DE_RUGBY_PUBLIES);
       </dl>
       <p class="suite"><a class="bouton" href={ADRESSE_DU_JEU}>Jouer à Rugby TCG</a></p>
       <p class="suite">Sans compte : <a href="/jouer/">nos deux mini-jeux de rugby</a>.</p>
+      {COMPARAISON_PUBLIEE && <p class="suite"><a href={ADRESSE_COMPARAISON}>Rugby TCG et les autres cartes de sport</a></p>}
     </section>
     {JEUX_DE_RUGBY.map(({ nom, editeur, type, plateformes, prix, pourQui, limite, sources }) => (
       <section>
