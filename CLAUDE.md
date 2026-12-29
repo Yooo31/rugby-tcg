@@ -98,6 +98,7 @@ src/
     site-forms/   formulaires du site public (route `/api/site/…`) : pré-inscrits, partenaires, clubs
     referral/     parrainage (panneau du compte)
     notifications/ abonnement Web Push, tâche planifiée d'envoi
+    measure/      accord pour la mesure d'audience (Google Analytics) et pages vues
     legal/        confidentialité et mentions légales (pages publiques)
     install/      « Installer l'application » : invite native (Android, Chrome) ou marche à suivre selon le téléphone
   lib/            utilitaires transverses purs (rng, dates, duration, cn)
@@ -182,7 +183,8 @@ Sens des dépendances : `app → features → (domain, data, components, lib)` ;
 ## Garde-fous de production
 
 - **Serveur simulé** (`RUGBY_TCG_SIMULATION=1`, `src/lib/simulation.ts`) : réservé aux tests `pnpm e2e:simule`, il contourne la session. `next.config.ts` refuse de se charger s'il est posé avec `NODE_ENV=production` ou sur Vercel. Seuls le proxy et les points d'entrée du jeu (`playerCommand`, `<InitialPlayer>`) le consultent ; ne pas l'étendre à d'autres chemins sans le même garde-fou. Détails : `docs/exploitation.md` (Git, CI et versions).
-- **CSP** (`next.config.ts`) : le navigateur ne parle qu'au site. Toute nouvelle ressource externe (police, image, API) doit y être ajoutée, sinon elle est bloquée sans bruit.
+- **Mesure d'audience** (`lib/measure.ts`, commun au jeu et au site) : rien de Google avant l'accord, refuser aussi simple qu'accepter, adresses nettoyées (`measuredUrl`). Tout autre traceur passe par le même accord. Détails : `docs/exploitation.md`.
+- **CSP** (`next.config.ts`) : le navigateur ne parle qu'au site, et à Google Analytics. Toute nouvelle ressource externe (police, image, API) doit y être ajoutée, sinon elle est bloquée sans bruit.
 - **Sentry** : aucune donnée personnelle ne part (`scrubEvent`, `src/lib/sentry/options.ts`). Un nouveau champ sensible s'y retire. Un problème rattrapé qui demande un geste humain (paiement à rembourser…) passe par `reportProblem` (`src/lib/sentry/report.ts`) : la console de Vercel ne garde qu'une heure. Où regarder selon le symptôme : `docs/exploitation.md` (Journaux et erreurs).
 - **Next.js** : versions exactes, `next` et `eslint-config-next` toujours ensemble ; `pnpm audit --prod` sans faille sur `next`. `next build` qui refuse de se lancer (« SecurityFatalError ») est le signal pour monter de version.
 - **Base Supabase injoignable** (`NXDOMAIN`) : le projet gratuit est en pause, bouton **Restore** dans le tableau de bord.
