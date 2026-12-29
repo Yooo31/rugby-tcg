@@ -1,14 +1,11 @@
 import { render, screen, waitFor } from "@testing-library/react";
-// La clé publique est lue au chargement du module : à définir avant l'import.
-vi.hoisted(() => {
-  process.env["NEXT_PUBLIC_VAPID_PUBLIC_KEY"] = "clé-publique";
-});
 import userEvent from "@testing-library/user-event";
 import * as push from "../lib/push";
 import * as actions from "../server/actions";
 import { NotificationsToggle } from "./NotificationsToggle";
 
 vi.mock("../lib/push", () => ({
+  PUBLIC_KEY: "clé-publique",
   pushSupport: vi.fn(() => "supported"),
   currentSubscription: vi.fn(async () => null),
   subscribeDevice: vi.fn(),

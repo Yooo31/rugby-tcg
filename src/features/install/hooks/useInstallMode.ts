@@ -1,7 +1,13 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { installMode, type InstallMode } from "../lib/install";
+import { isOpenedFromIcon } from "@/lib/device";
+import {
+  installGuide,
+  installMode,
+  type InstallGuide,
+  type InstallMode,
+} from "../lib/install";
 
 /** Invite d'installation de Chrome (absente des types du DOM). */
 interface BeforeInstallPromptEvent extends Event {
@@ -34,6 +40,8 @@ export function listenForInstallPrompt(): void {
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
     deferredPrompt = event as BeforeInstallPromptEvent;
+    // Le navigateur ne propose que ce qui n'est pas, ou plus, installé.
+    wasInstalled = false;
     notify();
   });
   window.addEventListener("appinstalled", () => {
@@ -59,6 +67,10 @@ const getServerVersion = () => -1;
  */
 export function useInstallMode(): {
   readonly mode: InstallMode | null;
+  /** Marche à suivre du téléphone ; `null` sur un ordinateur. */
+  readonly guide: InstallGuide | null;
+  /** Ouvert depuis l'icône, et pas seulement installé à l'instant. */
+  readonly isStandalone: boolean;
   readonly install: () => Promise<void>;
 } {
   useSyncExternalStore(subscribe, getVersion, getServerVersion);
@@ -68,13 +80,12 @@ export function useInstallMode(): {
     () => false,
   );
 
+  const isStandalone = isClient && isOpenedFromIcon();
   const mode = isClient
     ? installMode({
         userAgent: navigator.userAgent,
         maxTouchPoints: navigator.maxTouchPoints,
-        isStandalone:
-          wasInstalled ||
-          (window.matchMedia?.("(display-mode: standalone)").matches ?? false),
+        isStandalone: wasInstalled || isStandalone,
         hasPrompt: deferredPrompt !== null,
       })
     : null;
@@ -84,7 +95,9 @@ export function useInstallMode(): {
     if (!pending) return;
     try {
       await pending.prompt();
-      await pending.userChoice;
+      const { outcome } = await pending.userChoice;
+      // Android installe pendant quelques secondes, avant `appinstalled`.
+      if (outcome === "accepted") wasInstalled = true;
     } catch {
       // Invite refusée par le navigateur : le joueur pourra installer par le menu.
     } finally {
@@ -94,5 +107,7 @@ export function useInstallMode(): {
     }
   };
 
-  return { mode, install };
+  const guide = isClient ? installGuide(navigator) : null;
+
+  return { mode, guide, isStandalone, install };
 }

@@ -5,8 +5,11 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { PendingLabel } from "@/components/ui/pending-label";
 import { useToast } from "@/components/ui/toast";
+import { isOpenedFromIcon } from "@/lib/device";
 import {
   currentSubscription,
+  deniedHelp,
+  PUBLIC_KEY,
   pushSupport,
   subscribeDevice,
   type PushSupport,
@@ -19,8 +22,6 @@ type State =
   | { readonly status: "denied" }
   | { readonly status: "off" }
   | { readonly status: "on"; readonly endpoint: string };
-
-const PUBLIC_KEY = process.env["NEXT_PUBLIC_VAPID_PUBLIC_KEY"] ?? "";
 
 /** État des notifications sur cet appareil, lu au chargement. */
 async function detectState(): Promise<State> {
@@ -80,6 +81,18 @@ export function NotificationsToggle({
     };
   }, [initialOnSubscribed]);
 
+  // De retour des réglages du téléphone : l'autorisation a pu changer.
+  const isDenied = state.status === "denied";
+  useEffect(() => {
+    if (!isDenied) return;
+    const recheck = () => {
+      if (document.visibilityState === "visible")
+        void detectState().then(setState);
+    };
+    document.addEventListener("visibilitychange", recheck);
+    return () => document.removeEventListener("visibilitychange", recheck);
+  }, [isDenied]);
+
   const enable = async () => {
     setIsPending(true);
     setHasFailed(false);
@@ -132,8 +145,7 @@ export function NotificationsToggle({
   if (state.status === "denied")
     return (
       <p className="text-ink-muted text-sm text-pretty">
-        Les notifications sont bloquées pour ce site. Autorisez-les dans les
-        réglages du navigateur pour les activer.
+        {deniedHelp(navigator, isOpenedFromIcon())}
       </p>
     );
 

@@ -3,6 +3,7 @@ import type { PlayerRepository } from "@/data";
 import {
   cosmeticIdSchema,
   localAreaSchema,
+  proposableMissionIdSchema,
   seasonTrackSchema,
   usernameSchema,
   welcomeMissionIdSchema,
@@ -29,6 +30,8 @@ const PARAMETERS = {
   recycleDuplicates: z.tuple([]),
   claimMission: z.tuple([rewardIdSchema]),
   claimWelcomeMission: z.tuple([welcomeMissionIdSchema]),
+  proposeWelcomeMission: z.tuple([proposableMissionIdSchema]),
+  completeInstallMission: z.tuple([]),
   claimAlbumReward: z.tuple([rewardIdSchema]),
   claimSeasonTier: z.tuple([seasonTierSchema, seasonTrackSchema]),
   claimGiveaway: z.tuple([giveawayIdSchema]),

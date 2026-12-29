@@ -40,6 +40,9 @@ export async function saveSubscription(
   target: PushTarget,
 ): Promise<void> {
   await prisma.$transaction([
+    // Comme toute action du joueur : une mission proposée au même instant par un
+    // autre appareil ne doit pas effacer la réussite notée ici.
+    prisma.$queryRaw`SELECT id FROM players WHERE id = ${playerId}::uuid FOR UPDATE`,
     prisma.pushSubscription.upsert({
       where: { endpoint: target.endpoint },
       create: { playerId, ...target },
@@ -47,7 +50,9 @@ export async function saveSubscription(
     }),
     prisma.$executeRaw`INSERT INTO welcome_missions (player_id, mission_id, status)
       VALUES (${playerId}::uuid, ${NOTIFICATIONS_MISSION_ID}, 'completed')
-      ON CONFLICT (player_id, mission_id) DO NOTHING`,
+      ON CONFLICT (player_id, mission_id) DO UPDATE
+        SET status = 'completed', updated_at = now()
+        WHERE welcome_missions.status = 'proposed'`,
   ]);
 }
 

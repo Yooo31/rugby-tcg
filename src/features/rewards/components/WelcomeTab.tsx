@@ -1,6 +1,6 @@
 "use client";
 
-import { hasWelcomeToShow } from "@/domain";
+import { welcomeSection } from "@/domain";
 import type { ReadyGame } from "@/features/game";
 import { cn } from "@/lib/utils";
 
@@ -18,10 +18,12 @@ export function WelcomeTab({
   readonly onOpen: () => void;
   readonly className?: string;
 }) {
-  const missions = game.welcomeMissions;
-  if (!hasWelcomeToShow(missions)) return null;
-  const index = missions.findIndex(({ status }) => status !== "claimed");
-  const current = missions[index]!;
+  const missions = welcomeSection(game.welcomeMissions);
+  if (missions.length === 0) return null;
+  const current = missions.find(({ status }) => status !== "claimed")!;
+  // Compté sur toutes les missions : la suite ne change pas de longueur quand
+  // l'une d'elles passe parmi les missions du jour.
+  const rank = game.welcomeMissions.indexOf(current) + 1;
   const isClaimable = current.status === "claimable";
 
   return (
@@ -36,7 +38,7 @@ export function WelcomeTab({
       <span>
         Bienvenue{" "}
         <span className="tabular-nums">
-          {index + 1}/{missions.length}
+          {rank}/{game.welcomeMissions.length}
         </span>
       </span>
       <span className="text-ink-muted mt-1 text-sm">

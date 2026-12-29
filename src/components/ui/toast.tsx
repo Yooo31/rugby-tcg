@@ -69,7 +69,16 @@ export function ToastProvider({
     // Au-dessus de tout, même d'une fenêtre modale déjà ouverte.
     bubbleRef.current?.showPopover?.();
     const timer = setTimeout(() => setToast(null), TOAST_MS);
-    return () => clearTimeout(timer);
+    // Fenêtre refermée par l'action elle-même : l'annonce revient à la page,
+    // sinon elle resterait dans une fenêtre que plus personne ne lit.
+    const isOrphan = toast.dialog?.hasAttribute("open") === false;
+    const move = isOrphan
+      ? setTimeout(() => setToast({ ...toast, dialog: null }))
+      : undefined;
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(move);
+    };
   }, [toast]);
 
   return (

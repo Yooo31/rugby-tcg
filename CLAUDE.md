@@ -99,7 +99,7 @@ src/
     referral/     parrainage (panneau du compte)
     notifications/ abonnement Web Push, tâche planifiée d'envoi
     legal/        confidentialité et mentions légales (pages publiques)
-    install/      « Installer l'application » : invite native (Android, Chrome) ou marche à suivre (iPhone)
+    install/      « Installer l'application » : invite native (Android, Chrome) ou marche à suivre selon le téléphone
   lib/            utilitaires transverses purs (rng, dates, duration, cn)
   test/           setup et fabriques de test
 ```
@@ -176,7 +176,7 @@ Sens des dépendances : `app → features → (domain, data, components, lib)` ;
 - **iPhone, application installée (iOS 26)** : deux défauts du système sont contournés dans `globals.css` (bande noire en bas, haut flouté) et par `statusBarStyle: "default"`. Ne pas remettre `black-translucent`, ni poser un élément fixe étroit tout en haut de l'écran au-dessus de la bande `StatusBand` (un vrai élément : WebKit ignore un pseudo-élément). Aucun navigateur de bureau ne les reproduit : vérifier sur un iPhone, icône retirée puis remise si le style de barre d'état change.
 - Tout effet animé respecte `prefers-reduced-motion`.
 - **Sons** (`lib/sounds.ts`, fichiers de `public/sounds` fabriqués par `scripts/sounds/generate.py`) : `prepareSounds` pendant un toucher, puis `playSound` ; `doneSound` sur un `AsyncButton`. Coupés par `SoundToggle` (Compte) ou `SoundButton` (ouverture), réglage de l'appareil. Jamais nécessaires pour comprendre, jamais une erreur s'ils manquent. Pas de fichier son venu d'ailleurs sans ses droits.
-- **Installer l'application** (`InstallAppCard`) : dans Compte. Invite native quand le navigateur en fournit une (`beforeinstallprompt`, gardée dès le chargement), marche à suivre sur iPhone et iPad (Partager → Sur l'écran d'accueil, condition des notifications), rien une fois le jeu ouvert en mode application.
+- **Installer l'application** : dans Compte (`InstallAppCard`) et par la popin des missions proposées sur téléphone (`WelcomePromptProvider`, `features/rewards`). Invite native quand le navigateur en fournit une (`beforeinstallprompt`, gardée dès le chargement), sinon marche à suivre du téléphone (`installGuide`, `InstallSteps` : Safari, Chrome sur iPhone, Samsung Internet, Android, navigateur intégré à Instagram ou TikTok ; sur iPhone, c'est la condition des notifications), rien une fois le jeu ouvert en mode application.
 - Chaque carte porte un nom accessible complet (club, division, puissance, rareté).
 
 ## Garde-fous de production

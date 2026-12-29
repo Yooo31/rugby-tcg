@@ -1,6 +1,7 @@
 import {
   base64UrlToBytes,
   currentSubscription,
+  deniedHelp,
   pushSupport,
   subscribeDevice,
 } from "./push";
@@ -83,5 +84,19 @@ describe("notifications côté navigateur", () => {
       userVisibleOnly: true,
       applicationServerKey: new Uint8Array([1, 2, 3]),
     });
+  });
+});
+
+describe("deniedHelp", () => {
+  it("explique où réautoriser les notifications, selon l'appareil", () => {
+    const android = "Mozilla/5.0 (Linux; Android 15; Pixel 7)";
+    const help = (userAgent: string, isInstalled: boolean) =>
+      deniedHelp({ userAgent, maxTouchPoints: 5 }, isInstalled);
+    expect(help(IPHONE, true)).toMatch(/Réglages de l'appareil/);
+    expect(help(android, true)).toMatch(/doigt sur l'icône/);
+    expect(help(android, false)).toMatch(/réglages du navigateur/);
+    expect(help("Mozilla/5.0 (Windows NT 10.0)", true)).toMatch(
+      /réglages du navigateur/,
+    );
   });
 });
