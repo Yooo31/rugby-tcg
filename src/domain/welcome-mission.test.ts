@@ -4,11 +4,11 @@ import {
   completeInstallMission,
   dailySlotMission,
   FIRST_BOOSTER_REWARD,
-  hasWelcomeToShow,
   INSTALL_REWARD,
   NOTIFICATIONS_REWARD,
   proposeWelcomeMission,
   welcomeProgress,
+  welcomeSection,
   type WelcomeLog,
 } from "./welcome-mission";
 
@@ -142,25 +142,31 @@ describe("missions proposées sur téléphone", () => {
   });
 });
 
-describe("hasWelcomeToShow", () => {
-  it("reste vrai tant qu'une mission n'est pas récupérée", () => {
-    expect(hasWelcomeToShow(welcomeProgress({}, fresh))).toBe(true);
+describe("welcomeSection", () => {
+  const shown = (log: WelcomeLog) =>
+    welcomeSection(welcomeProgress(log, opened)).map(
+      ({ mission }) => mission.id,
+    );
+
+  it("montre tout tant qu'une mission n'est pas récupérée, puis plus rien", () => {
+    expect(shown({})).toEqual(["first-booster", "notifications"]);
     expect(
-      hasWelcomeToShow(
-        welcomeProgress(
-          { "first-booster": "claimed", notifications: "claimed" },
-          opened,
-        ),
-      ),
-    ).toBe(false);
+      shown({ "first-booster": "claimed", notifications: "claimed" }),
+    ).toEqual([]);
     expect(
-      hasWelcomeToShow(
-        welcomeProgress(
-          { "first-booster": "waived", notifications: "waived" },
-          opened,
-        ),
-      ),
-    ).toBe(false);
+      shown({ "first-booster": "waived", notifications: "waived" }),
+    ).toEqual([]);
+  });
+
+  it("laisse la mission proposée aux missions du jour", () => {
+    expect(shown({ install: "proposed" })).toEqual(["first-booster"]);
+    expect(shown({ "first-booster": "claimed", install: "proposed" })).toEqual(
+      [],
+    );
+    expect(shown({ install: "completed", notifications: "proposed" })).toEqual([
+      "first-booster",
+      "install",
+    ]);
   });
 });
 

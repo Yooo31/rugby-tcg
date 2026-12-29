@@ -41,9 +41,9 @@ export function canEnablePush(): boolean {
 /** Où réautoriser les notifications, une fois refusées sur cet appareil. */
 export function deniedHelp(userAgent: string): string {
   if (/iPhone|iPad|iPod/.test(userAgent))
-    return "Vous les avez refusées. Pour les autoriser : Réglages de l'iPhone, Notifications, Rugby TCG, puis « Autoriser les notifications ».";
+    return "Vous les avez refusées. Pour les autoriser : Réglages de l'iPhone, Notifications, Rugby TCG, puis « Autoriser les notifications ».";
   if (/Android/.test(userAgent))
-    return "Vous les avez refusées. Pour les autoriser : gardez le doigt sur l'icône Rugby TCG, touchez « Infos sur l'appli », puis Notifications.";
+    return "Vous les avez refusées. Pour les autoriser : gardez le doigt sur l'icône Rugby TCG, touchez « Infos sur l'appli », puis Notifications.";
   return "Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur pour les activer.";
 }
 

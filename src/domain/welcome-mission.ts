@@ -171,11 +171,19 @@ export function welcomeProgress(
   });
 }
 
-/** Les missions de bienvenue restent à l'écran tant qu'une n'est pas récupérée. */
-export function hasWelcomeToShow(
+/**
+ * Les missions de la rubrique « Bienvenue », tant qu'une n'est pas récupérée.
+ * Une mission qui tient une place du jour est montrée avec les missions du
+ * jour : ici, ni elle ni celles qu'elle retient, pour ne pas la doubler.
+ */
+export function welcomeSection(
   progress: readonly WelcomeMissionProgress[],
-): boolean {
-  return progress.some(({ status }) => status !== "claimed");
+): readonly WelcomeMissionProgress[] {
+  const hasSlot = progress.some(({ takesDailySlot }) => takesDailySlot);
+  const shown = hasSlot
+    ? progress.filter((entry) => entry.isUnlocked && !entry.takesDailySlot)
+    : progress;
+  return shown.some(({ status }) => status !== "claimed") ? shown : [];
 }
 
 /**

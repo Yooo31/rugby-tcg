@@ -21,19 +21,19 @@ const OPEN_IOS: Step = {
 };
 const OPEN: Step = { text: "Ouvrez Rugby TCG depuis son icône." };
 const ADD_IOS: Step = {
-  text: "Choisissez « Sur l'écran d'accueil », puis « Ajouter ».",
+  text: "Choisissez « Sur l'écran d'accueil », puis « Ajouter ».",
   icon: SquarePlus,
 };
 
 const STEPS: Record<InstallGuide, readonly Step[]> = {
   "in-app": [
     { text: "Ouvrez le menu de cette page, en haut de l'écran." },
-    { text: "Choisissez « Ouvrir dans le navigateur » (Safari ou Chrome)." },
+    { text: "Choisissez « Ouvrir dans le navigateur » (Safari ou Chrome)." },
     { text: "Connectez-vous : le jeu vous guidera pour la suite." },
   ],
   "ios-safari": [
     {
-      text: "Dans Safari, touchez Partager. Vous ne le voyez pas ? Il est derrière « ··· ».",
+      text: "Dans Safari, touchez Partager. Vous ne le voyez pas ? Il est derrière « ··· ».",
       icon: Share,
     },
     ADD_IOS,
@@ -46,7 +46,7 @@ const STEPS: Record<InstallGuide, readonly Step[]> = {
   ],
   samsung: [
     { text: "Ouvrez le menu du navigateur, en bas à droite.", icon: Menu },
-    { text: "Choisissez « Ajouter la page à », puis « Écran d'accueil »." },
+    { text: "Choisissez « Ajouter la page à », puis « Écran d'accueil »." },
     OPEN,
   ],
   android: [
@@ -55,7 +55,7 @@ const STEPS: Record<InstallGuide, readonly Step[]> = {
       icon: EllipsisVertical,
     },
     {
-      text: "Choisissez « Ajouter à l'écran d'accueil » ou « Installer l'application ».",
+      text: "Choisissez « Ajouter à l'écran d'accueil » ou « Installer l'application ».",
     },
     OPEN,
   ],

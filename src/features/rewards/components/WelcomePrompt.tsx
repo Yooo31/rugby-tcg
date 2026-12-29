@@ -125,7 +125,7 @@ function WelcomePrompt({
         entry?.status === "claimable" ? (
           <ClaimPrompt game={game} entry={entry} onDone={onClose} />
         ) : (
-          <Button variant="secondary" size="lg" block onClick={close}>
+          <Button variant="secondary" block onClick={close}>
             Plus tard
           </Button>
         )

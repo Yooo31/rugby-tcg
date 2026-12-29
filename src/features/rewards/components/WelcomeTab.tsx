@@ -1,6 +1,6 @@
 "use client";
 
-import { hasWelcomeToShow } from "@/domain";
+import { welcomeSection } from "@/domain";
 import type { ReadyGame } from "@/features/game";
 import { cn } from "@/lib/utils";
 
@@ -18,8 +18,8 @@ export function WelcomeTab({
   readonly onOpen: () => void;
   readonly className?: string;
 }) {
-  const missions = game.welcomeMissions;
-  if (!hasWelcomeToShow(missions)) return null;
+  const missions = welcomeSection(game.welcomeMissions);
+  if (missions.length === 0) return null;
   const index = missions.findIndex(({ status }) => status !== "claimed");
   const current = missions[index]!;
   const isClaimable = current.status === "claimable";

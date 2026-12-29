@@ -3,7 +3,7 @@
 import { Bell, Check, Lock, Package, Smartphone } from "lucide-react";
 import { RewardLabel } from "@/components/ui/reward";
 import {
-  hasWelcomeToShow,
+  welcomeSection,
   type PendingReward,
   type WelcomeMissionId,
   type WelcomeMissionProgress,
@@ -31,11 +31,8 @@ export function WelcomeMissions({
   readonly game: ReadyGame;
   readonly rewards: readonly PendingReward[];
 }) {
-  const missions = game.welcomeMissions.filter(
-    ({ takesDailySlot }) => !takesDailySlot,
-  );
-  if (!hasWelcomeToShow(missions)) return null;
-  const isInstallProposed = missions.length < game.welcomeMissions.length;
+  const missions = welcomeSection(game.welcomeMissions);
+  if (missions.length === 0) return null;
   return (
     <section aria-labelledby="welcome-missions-title" className="mb-5">
       <h3
@@ -50,11 +47,6 @@ export function WelcomeMissions({
             key={entry.mission.id}
             game={game}
             entry={entry}
-            lockedText={
-              isInstallProposed
-                ? "Après l'ajout à l'écran d'accueil"
-                : "Après la première mission"
-            }
             pending={rewards.find(
               ({ source }) =>
                 source.type === "welcome" &&
@@ -70,13 +62,10 @@ export function WelcomeMissions({
 function WelcomeTile({
   game,
   entry: { mission, status, isUnlocked },
-  lockedText,
   pending,
 }: {
   readonly game: ReadyGame;
   readonly entry: WelcomeMissionProgress;
-  /** Ce qui débloque la mission. */
-  readonly lockedText: string;
   readonly pending: PendingReward | undefined;
 }) {
   const isDone = status === "claimed";
@@ -97,7 +86,7 @@ function WelcomeTile({
         {mission.title}
       </p>
       {isUnlocked ? null : (
-        <p className="text-ink-muted text-sm">{lockedText}</p>
+        <p className="text-ink-muted text-sm">Après la première mission</p>
       )}
       {isToDo && mission.id === "first-booster" ? (
         <p className="text-ink-muted text-sm text-pretty">
