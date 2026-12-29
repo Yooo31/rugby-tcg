@@ -3,8 +3,9 @@
  * Usage : pnpm --filter site kit-media (Playwright installé). À relancer à chaque
  * saison, ou quand le logo, les visuels ou les offres changent.
  *
- * Les nombres de clubs viennent du catalogue. Rien n'y est promis qui n'existe
- * pas dans le jeu, et aucune audience n'y est avancée tant qu'il n'est pas ouvert.
+ * Les nombres de clubs viennent du catalogue. Aucune audience n'y est avancée tant
+ * que le jeu n'est pas ouvert. Les offres sont des propositions : l'album sur
+ * mesure et la mention « sponsorisé » restent à développer au premier partenaire.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
@@ -89,17 +90,17 @@ const PAGES = `
   <h2>Les petits clubs autant que les grands</h2>
   <div class="rang" style="margin-top: 64px">
     <div><p class="chiffre">${clubs.length}</p><p style="margin-top: 12px">clubs seniors masculins, chacun avec sa carte</p></div>
-    <div><p class="chiffre">${EN_FEDERALE}</p><p style="margin-top: 12px">jouent en Fédérale : le rugby des villages et des petites villes</p></div>
+    <div><p class="chiffre">${EN_FEDERALE}</p><p style="margin-top: 12px">jouent en Fédérale, le rugby amateur</p></div>
     <div><p class="chiffre">${DIVISIONS}</p><p style="margin-top: 12px">divisions, du Top 14 à la Fédérale 3</p></div>
   </div>
-  <p style="margin-top: 60px; width: 980px">Un club de Fédérale 3 a les mêmes chances de sortir en carte légendaire qu’un club de Top 14. Le jeu s’ouvre dans le navigateur, dès 15 ans, sans rien télécharger.</p>
+  <p style="margin-top: 60px; width: 980px">Un club de Fédérale 3 a les mêmes chances de sortir en carte légendaire qu’un club de Top 14. Le jeu s’ouvre dans le navigateur, dès 15 ans, sans rien télécharger. Les achats y sont facultatifs.</p>
   ${pied("Clubs : Wikipédia (CC BY-SA 4.0) · 3")}
 </section>
 <section>
   <h2>Ce que nous pouvons faire ensemble</h2>
   <div class="rang" style="margin-top: 44px">
     <div class="papier"><h3>Offrir un cadeau</h3><p>Des boosters ou des lingots pour tous les joueurs, à votre nom, pendant quelques jours : un match, un tournoi, une fête de club.</p></div>
-    <div class="papier"><h3>Habiller les cartes</h3><p>Un dos de carte à vos couleurs, que les joueurs montrent à chaque ouverture de booster.</p></div>
+    <div class="papier"><h3>Habiller les cartes</h3><p>Un dos de carte à vos couleurs, que les joueurs peuvent équiper et retrouver à chaque ouverture de booster.</p></div>
     <div class="papier"><h3>Créer un album</h3><p>Une sélection de clubs autour de votre événement ou de votre territoire, à compléter.</p></div>
   </div>
   <p style="margin-top: 44px; width: 1060px"><strong>Notre règle :</strong> tout contenu sponsorisé est signalé comme tel dans le jeu, et ne donne aucun avantage. Le prix et le contenu se décident ensemble, selon votre projet.</p>
