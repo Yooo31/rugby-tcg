@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { LegalLinks } from "@/features/legal";
@@ -10,9 +11,12 @@ export default function AuthLayout({ children }: LayoutProps<"/">) {
         href="/"
         className="font-display flex items-center justify-center gap-2 text-3xl font-extrabold tracking-wide uppercase"
       >
-        <span
-          aria-hidden
-          className="bg-pitch h-6 w-3.5 -skew-x-12 rounded-[3px]"
+        <Image
+          src="/icons/icon-192.png"
+          alt=""
+          width={44}
+          height={44}
+          preload
         />
         Rugby <span className="text-pitch">TCG</span>
       </Link>
