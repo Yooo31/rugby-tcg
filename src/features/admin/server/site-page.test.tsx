@@ -15,11 +15,16 @@ vi.mock("@/data/server", () => ({
 }));
 
 const createdAt = new Date("2026-12-28T10:00:00Z");
-const entry = { email: "lea@test.fr", consentVersion: "v1", createdAt };
+const entry = {
+  email: "lea@test.fr",
+  consentVersion: "v1",
+  source: null,
+  createdAt,
+};
 const request = {
   id: "00000000-0000-4000-8000-000000000001",
   kind: "club",
-  organisation: "AS Tournefeuille",
+  organisation: "Colomiers Rugby",
   name: "Léa",
   role: "Présidente",
   topic: "logo",
@@ -33,6 +38,10 @@ describe("ce que le site a reçu", () => {
   it("montre les demandes ; on ne supprime que celles traitées", async () => {
     vi.mocked(adminData.siteOverview).mockResolvedValueOnce({
       waitlist: 42,
+      sources: [
+        { source: "tiktok", entries: 30, players: 5 },
+        { source: null, entries: 12, players: 1 },
+      ],
       pending: 7,
       latest: [entry],
       requests: [
@@ -50,6 +59,8 @@ describe("ce que le site a reçu", () => {
     });
     render(await AdminSitePage());
     expect(screen.getByText("42")).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: "tiktok 30 5" })).toBeVisible();
+    expect(screen.getByRole("row", { name: "Inconnue 12 1" })).toBeVisible();
     expect(screen.getByText(/plus anciennes, sur 7/)).toBeInTheDocument();
     expect(screen.getByText(/autoriser notre logo/)).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: "Supprimer" })).toHaveLength(
@@ -61,6 +72,7 @@ describe("ce que le site a reçu", () => {
   it("dit quand il n'y a rien", async () => {
     vi.mocked(adminData.siteOverview).mockResolvedValueOnce({
       waitlist: 0,
+      sources: [],
       pending: 0,
       latest: [],
       requests: [],

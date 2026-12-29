@@ -6,6 +6,9 @@ import VotreClub from "../components/VotreClub.astro";
 import Page from "../layouts/Page.astro";
 import { ADRESSE } from "../lib/adresse";
 import { CLUBS } from "../lib/catalogue";
+import { LANCEMENT } from "../lib/etat";
+import { jourIso, SORTIE } from "../lib/lancement";
+import { annonceDeSortie } from "../lib/questions";
 import { DESCRIPTION_LONGUE, NOM, organisation, PUBLIE_PAR } from "../lib/identite";
 
 const total = CLUBS.length;
@@ -18,19 +21,24 @@ const donnees = [
   organisation(),
   { "@type": "WebSite", name: NOM, url: `${ADRESSE}/`, inLanguage: "fr-FR", publisher: PUBLIE_PAR },
   {
-    "@type": "VideoGame",
+    "@type": ["VideoGame", "WebApplication"],
     name: NOM,
     url: `${ADRESSE}/`,
     description: DESCRIPTION_LONGUE,
+    image: `${ADRESSE}/partage.jpg`,
     genre: "Jeu de cartes à collectionner",
+    applicationCategory: "GameApplication",
+    operatingSystem: "Tous, dans le navigateur",
     gamePlatform: "Navigateur web",
+    datePublished: jourIso(new Date(SORTIE)),
+    offers: { "@type": "Offer", price: 0, priceCurrency: "EUR", url: `${ADRESSE}/`, ...(LANCEMENT.etat === "ouvert" ? { availability: "https://schema.org/InStock" } : { availability: "https://schema.org/PreOrder", availabilityStarts: jourIso(new Date(SORTIE)) }) },
     inLanguage: "fr",
     publisher: PUBLIE_PAR,
   },
 ];
 ---
 
-<Page titre="Rugby TCG : jeu de cartes à collectionner de rugby" description={`Ouvrez des boosters gratuits et collectionnez les cartes de ${total} clubs de rugby français, du Top 14 à la Fédérale 3. Bientôt disponible.`} donnees={donnees}>
+<Page titre="Rugby TCG : jeu de cartes à collectionner de rugby" description={`Ouvrez des boosters gratuits et collectionnez les cartes de ${total} clubs de rugby français, du Top 14 à la Fédérale 3. ${annonceDeSortie}`} donnees={donnees}>
   <Heros />
 
   <section class="cadre jouer">

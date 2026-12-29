@@ -4,7 +4,7 @@ import { ADRESSE } from "../../lib/adresse";
 import { CLUBS } from "../../lib/catalogue";
 import { NIVEAUX, QUESTIONS } from "../../lib/quiz";
 /** Un blason par niveau, pour donner le ton. */
-const EXEMPLES = ["stade-rochelais", "blagnac-scr", "as-tournefeuille"].flatMap((id) => CLUBS.find((c) => c.id === id) ?? []);
+const EXEMPLES = ["stade-rochelais", "blagnac-scr", "colomiers-rugby"].flatMap((id) => CLUBS.find((c) => c.id === id) ?? []);
 const donnees = [{ "@type": "VideoGame", name: "Quiz des blasons de rugby", url: `${ADRESSE}/jouer/quiz-blasons-rugby/`, description: "Dix blasons de clubs de rugby français à reconnaître, sur trois niveaux.", genre: "Quiz", gamePlatform: "Navigateur web", inLanguage: "fr", isAccessibleForFree: true }];
 ---
 
@@ -37,7 +37,7 @@ const donnees = [{ "@type": "VideoGame", name: "Quiz des blasons de rugby", url:
 
 <script>
   import type { Club } from "../../lib/club";
-  import { chargerClubs, partager } from "../../lib/navigateur";
+  import { adresseAPartager, chargerClubs, partager } from "../../lib/navigateur";
   import { creerQuiz, NIVEAUX, QUESTIONS, type NiveauId, type Question } from "../../lib/quiz";
 
   const trouver = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -135,7 +135,7 @@ const donnees = [{ "@type": "VideoGame", name: "Quiz des blasons de rugby", url:
       return b;
     };
     const nom = NIVEAUX.find(({ id }) => id === niveau)!.nom;
-    const texte = `Quiz des blasons de rugby, niveau ${nom} : ${points}/${QUESTIONS}\n${resultats.map((r) => (r ? "🟩" : "⬜")).join("")}\n${location.href.split("#")[0]}`;
+    const texte = `Quiz des blasons de rugby, niveau ${nom} : ${points}/${QUESTIONS}\n${resultats.map((r) => (r ? "🟩" : "⬜")).join("")}\n${adresseAPartager()}`;
     const suite = document.createElement("a");
     suite.href = "/jouer/club-du-jour/";
     suite.textContent = "Essayer le club du jour";

@@ -54,7 +54,7 @@ export async function signUp(
   const parsed = parseForm(signUpSchema, formData);
   if ("state" in parsed) return parsed.state;
 
-  const { email, password, username, referralCode } = parsed.data;
+  const { email, password, username, referralCode, source } = parsed.data;
   const values = { email, username, referralCode: referralCode ?? "" };
   if (!(await isUsernameAvailable(username))) {
     return { fieldErrors: { username: USERNAME_TAKEN_MESSAGE }, values };
@@ -77,6 +77,7 @@ export async function signUp(
       data: {
         username,
         referralCode: referralCode ?? null,
+        source,
         termsAcceptedAt: new Date().toISOString(),
       },
     },

@@ -37,6 +37,11 @@ export function PrivacyPolicy() {
             paiement et ne nous parviennent jamais.
           </li>
           <li>
+            Le nom du lien qui vous a amené (un réseau, un club, un article),
+            s&apos;il en porte un, pour savoir ce qui fait connaître le jeu
+            (notre intérêt légitime).
+          </li>
+          <li>
             Votre parrain ou vos filleuls, si vous utilisez le parrainage.
           </li>
           <li>

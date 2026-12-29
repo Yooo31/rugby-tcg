@@ -100,7 +100,7 @@ describe("inscription", () => {
     });
     const state = await signUp(
       {},
-      form({ ...SIGN_UP, referralCode: "abc234" }),
+      form({ ...SIGN_UP, referralCode: "abc234", source: "TikTok" }),
     );
     expect(auth.signUp).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -109,6 +109,7 @@ describe("inscription", () => {
           data: {
             username: SIGN_UP.username,
             referralCode: "ABC234",
+            source: "tiktok",
             termsAcceptedAt: expect.any(String),
           },
         }),

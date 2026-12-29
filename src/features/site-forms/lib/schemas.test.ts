@@ -5,7 +5,7 @@ const errorOn = (result: { error?: { issues: { path: PropertyKey[] }[] } }) =>
 
 const CLUB = {
   kind: "club",
-  organisation: "AS Tournefeuille",
+  organisation: "Colomiers Rugby",
   name: "Léa Martin",
   role: "Présidente",
   topic: "logo",

@@ -6,7 +6,7 @@
  */
 import Page from "../../layouts/Page.astro";
 import { ADRESSE_COMPARAISON, ALTERNATIVES, COMPARAISON_PUBLIEE, CRITERES, RUGBY_TCG } from "../../lib/comparaison";
-import { ADRESSE_DU_JEU } from "../../lib/etat";
+import { INSCRIPTION } from "../../lib/etat";
 import { ADRESSE_JEUX_DE_RUGBY, JEUX_DE_RUGBY_PUBLIES } from "../../lib/jeux-de-rugby";
 import { cheminsSi, dateLongue } from "../../lib/publication";
 
@@ -45,7 +45,7 @@ const jeux = ALTERNATIVES.map((a) => ({ ...a, notes: (rangs: readonly number[]) 
       <h2>Lequel vous convient ?</h2>
       <dl>
         <dt>Rugby TCG</dt>
-        <dd>Vous voulez collectionner des clubs, des plus connus aux amateurs, sans revendre vos cartes. <a href={ADRESSE_DU_JEU}>Jouer à Rugby TCG</a></dd>
+        <dd>Vous voulez collectionner des clubs, des plus connus aux amateurs, sans revendre vos cartes. <a href={INSCRIPTION}>Jouer à Rugby TCG</a></dd>
         {jeux.map(({ nom, convientMieux, notes }) => (
           <Fragment>
             <dt>{nom}</dt>

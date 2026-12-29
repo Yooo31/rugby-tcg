@@ -10,6 +10,8 @@ const LISTED_PENDING = 100;
 const LISTED_HANDLED = 20;
 /** Dernières adresses affichées dans l'admin ; l'export les donne toutes. */
 const LISTED_ENTRIES = 10;
+/** Provenances affichées : un nom vient du lien, n'importe qui peut en inventer. */
+const LISTED_SOURCES = 30;
 
 interface NewSiteRequest {
   readonly kind: "partner" | "club";
@@ -21,16 +23,20 @@ interface NewSiteRequest {
   readonly message: string;
 }
 
-/** Inscrit une adresse ; si elle l'est déjà, son accord est renouvelé. */
+/**
+ * Inscrit une adresse ; si elle l'est déjà, son accord est renouvelé et sa
+ * première provenance gardée.
+ */
 export async function joinWaitlist(
   prisma: PrismaClient,
   email: string,
   consentVersion: string,
+  source: string | null = null,
 ): Promise<void> {
   const consent = { consentVersion, createdAt: new Date() };
   await prisma.waitlistEntry.upsert({
     where: { email },
-    create: { email, ...consent },
+    create: { email, source, ...consent },
     update: consent,
   });
 }
@@ -44,7 +50,15 @@ export async function saveRequest(
 
 /** Ce que l'admin voit d'un coup d'œil. */
 export async function siteOverview(prisma: PrismaClient) {
-  const [waitlist, latest, pending, waiting, handled] = await Promise.all([
+  const [
+    waitlist,
+    latest,
+    pending,
+    waiting,
+    handled,
+    entrySources,
+    playerSources,
+  ] = await Promise.all([
     prisma.waitlistEntry.count(),
     prisma.waitlistEntry.findMany({
       orderBy: { createdAt: "desc" },
@@ -62,8 +76,44 @@ export async function siteOverview(prisma: PrismaClient) {
       orderBy: { handledAt: "desc" },
       take: LISTED_HANDLED,
     }),
+    prisma.waitlistEntry.groupBy({ by: ["source"], _count: true }),
+    prisma.player.groupBy({ by: ["source"], _count: true }),
   ]);
-  return { waitlist, latest, pending, requests: [...waiting, ...handled] };
+  return {
+    waitlist,
+    latest,
+    pending,
+    requests: [...waiting, ...handled],
+    sources: mergeSources(entrySources, playerSources),
+  };
+}
+
+interface SourceCount {
+  readonly source: string | null;
+  readonly _count: number;
+}
+
+/** Une ligne par provenance, celles qui amènent le plus de monde en tête. */
+function mergeSources(
+  entries: readonly SourceCount[],
+  players: readonly SourceCount[],
+) {
+  const rows = new Map<
+    string | null,
+    { source: string | null; entries: number; players: number }
+  >();
+  const add = (
+    { source, _count }: SourceCount,
+    column: "entries" | "players",
+  ) => {
+    const row = rows.get(source) ?? { source, entries: 0, players: 0 };
+    rows.set(source, { ...row, [column]: _count });
+  };
+  entries.forEach((count) => add(count, "entries"));
+  players.forEach((count) => add(count, "players"));
+  return [...rows.values()]
+    .sort((a, b) => b.entries + b.players - (a.entries + a.players))
+    .slice(0, LISTED_SOURCES);
 }
 
 export function listWaitlist(prisma: PrismaClient) {

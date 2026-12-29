@@ -5,7 +5,7 @@
  */
 
 /** Identifiant de mesure Google. Public par nature : il part dans le navigateur. */
-export const GA_ID: string = "";
+export const GA_ID: string = "G-40HEDWXT92";
 
 /** Le jeu et le site partagent ce domaine, donc le choix du visiteur. */
 const MEASURED_DOMAIN = "rugby-tcg.fr";

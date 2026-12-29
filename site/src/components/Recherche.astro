@@ -10,7 +10,7 @@ const { id = "recherche", "sur-place": surPlace = false } = Astro.props;
 
 <club-recherche class="recherche" data-sur-place={surPlace ? "" : undefined}>
   <label for={id}>Club, ville ou département</label>
-  <input class="champ" id={id} type="search" autocomplete="off" spellcheck="false" placeholder="Tournefeuille" aria-describedby={`${id}-info`} />
+  <input class="champ" id={id} type="search" autocomplete="off" spellcheck="false" placeholder="Colomiers" aria-describedby={`${id}-info`} />
   <ul></ul>
   <p class="discret" id={`${id}-info`} role="status"></p>
   <noscript><p class="discret">La recherche demande JavaScript. Les clubs sont aussi classés <a href="/clubs/">par région</a>.</p></noscript>
