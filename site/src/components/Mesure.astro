@@ -4,8 +4,16 @@
  * (`src/lib/measure.ts`). Rien n'est chargé avant l'accord ; ne pas répondre
  * vaut refus. Caché tant que le script n'a pas reconnu le vrai domaine.
  */
+import { GA_ID, isMeasured } from "@/lib/measure";
+import { ADRESSE } from "../lib/adresse";
+
+/** Avant le premier affichage, pour que rien ne bouge ensuite. */
+const DEMANDE = isMeasured(new URL(ADRESSE).hostname, GA_ID)
+  ? `if(!/(^|; )mesure=/.test(document.cookie))document.documentElement.setAttribute("data-bandeau","")`
+  : "";
 ---
 
+{DEMANDE && <script is:inline set:html={DEMANDE} />}
 <section class="mesure" aria-label="Mesure d’audience" data-mesure hidden>
   <p>Pouvons-nous compter votre visite avec Google Analytics ? Sans publicité, et rien ne change si vous refusez. <a href="/mentions-legales/#mesure">En savoir plus</a></p>
   <div>
@@ -15,48 +23,67 @@
 </section>
 
 <script>
-  import { choiceCookie, isMeasured, readChoice, startMeasure, stopMeasure, trackPage, type MeasureChoice } from "@/lib/measure";
+  import { choiceCookie, isMeasured, readChoice, renewChoice, startMeasure, stopMeasure, trackPage, type MeasureChoice } from "@/lib/measure";
 
   const bandeau = document.querySelector<HTMLElement>("[data-mesure]")!;
   const rouvrir = document.querySelector<HTMLElement>("[data-mesure-rouvrir]");
+  /** Déjà comptée : rouvrir le bandeau et accepter encore ne compte pas deux fois. */
+  let comptee = false;
 
-  const compter = () => {
+  function montrer(visible: boolean) {
+    bandeau.hidden = !visible;
+    document.documentElement.toggleAttribute("data-bandeau", visible);
+  }
+  /** Applique le choix gardé, y compris celui fait dans un autre onglet. */
+  function appliquer() {
+    const choix = readChoice(document.cookie);
+    if (choix !== "granted") {
+      if (choix === "denied") stopMeasure();
+      return;
+    }
     startMeasure();
-    trackPage();
-  };
+    if (!comptee) trackPage();
+    comptee = true;
+  }
 
   if (isMeasured(location.hostname)) {
-    const choix = readChoice(document.cookie);
-    bandeau.hidden = choix !== null;
-    if (choix === "granted") compter();
+    renewChoice();
+    montrer(readChoice(document.cookie) === null);
+    appliquer();
+    document.addEventListener("visibilitychange", appliquer);
+    let vientDuPied = false;
     if (rouvrir) {
       rouvrir.hidden = false;
       rouvrir.addEventListener("click", () => {
-        bandeau.hidden = false;
+        vientDuPied = true;
+        montrer(true);
         bandeau.querySelector("button")?.focus();
       });
     }
     for (const bouton of bandeau.querySelectorAll<HTMLElement>("[data-choix]"))
       bouton.addEventListener("click", () => {
-        const nouveau = bouton.dataset["choix"] as MeasureChoice;
-        document.cookie = choiceCookie(nouveau);
-        bandeau.hidden = true;
-        if (nouveau === "granted") compter();
-        else stopMeasure();
+        document.cookie = choiceCookie(bouton.dataset["choix"] as MeasureChoice);
+        montrer(false);
+        if (vientDuPied) rouvrir?.focus();
+        appliquer();
       });
-  }
+  } else montrer(false);
 </script>
 
 <style>
+  /* Le bas de la page reste atteignable. */
+  :global([data-bandeau] body) {
+    padding-bottom: 9rem;
+  }
   .mesure {
     position: fixed;
     inset: auto 0 0;
     z-index: 20;
     display: grid;
-    gap: 1rem;
+    gap: 0.75rem;
     max-width: 34rem;
     margin-inline: auto;
-    padding: 1.25rem var(--marge) max(1.25rem, env(safe-area-inset-bottom));
+    padding: 1rem var(--marge) max(1.25rem, env(safe-area-inset-bottom));
     border-radius: 1.25rem 1.25rem 0 0;
     background: var(--papier);
     color: var(--encre);

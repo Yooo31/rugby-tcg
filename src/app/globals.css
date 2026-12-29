@@ -161,6 +161,11 @@
   }
 }
 
+/* Bandeau de mesure d'audience : le bas de la page reste atteignable. */
+body:has([data-measure-banner]) {
+  padding-bottom: 10rem;
+}
+
 /* Onglets effacés sous une fiche (`useHiddenTabs`) : le cadre descend tout en bas. */
 :root[data-tabs="hidden"] {
   --tabs-height: 0px;

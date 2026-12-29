@@ -50,12 +50,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body>
         <StatusBand />
-        {children}
-        <ServiceWorkerRegistration />
-        {/* Lit l'adresse de la page, connue seulement à la requête. */}
+        {/* Lit l'adresse de la page, connue seulement à la requête. En tête : le
+            clavier et les lecteurs d'écran y passent d'abord. */}
         <Suspense fallback={null}>
           <MeasureBanner />
         </Suspense>
+        {children}
+        <ServiceWorkerRegistration />
       </body>
     </html>
   );

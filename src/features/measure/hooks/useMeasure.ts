@@ -17,7 +17,12 @@ const listeners = new Set<() => void>();
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
-  return () => listeners.delete(listener);
+  // De retour sur cet onglet : le choix a pu changer dans un autre.
+  document.addEventListener("visibilitychange", listener);
+  return () => {
+    listeners.delete(listener);
+    document.removeEventListener("visibilitychange", listener);
+  };
 }
 
 const currentState = (): MeasureState =>

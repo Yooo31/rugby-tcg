@@ -86,16 +86,17 @@ export function PrivacyPolicy() {
         <h2>Cookies et mesure d&apos;audience</h2>
         <p>
           Deux cookies sont nécessaires et ne demandent pas votre accord : celui
-          qui garde votre session ouverte, et celui qui retient six mois votre
-          choix ci-dessous.
+          qui garde votre session ouverte, et celui qui retient votre choix
+          ci-dessous, six mois au plus.
         </p>
         <p>
           Avec votre accord seulement, Google Analytics compte les visites du
           jeu et de rugby-tcg.fr : pages vues, provenance, type d&apos;appareil,
-          pays. Il dépose des cookies (_ga) qui s&apos;effacent au bout de
-          treize mois. Google garde ces données quatorze mois au plus. Elles ne
-          sont liées ni à votre pseudo ni à votre e-mail, et ne servent pas à la
-          publicité. Refuser ne change rien au jeu.
+          pays. Il dépose des cookies (_ga) qui s&apos;effacent dès que vous
+          refusez, ou six mois après votre dernière visite. Google garde ces
+          données quatorze mois au plus. Elles ne sont liées ni à votre pseudo
+          ni à votre e-mail, et ne servent pas à la publicité. Refuser ne change
+          rien au jeu.
         </p>
         <MeasureSettings />
       </section>

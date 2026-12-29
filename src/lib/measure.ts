@@ -14,8 +14,6 @@ const COOKIE_NAME = "mesure";
 const DAY_SECONDS = 24 * 60 * 60;
 /** La CNIL recommande de redemander au bout de six mois. */
 const CHOICE_MAX_AGE = 182 * DAY_SECONDS;
-/** Traceurs de Google : treize mois au plus, sans les prolonger à chaque visite. */
-const TRACKER_MAX_AGE = 390 * DAY_SECONDS;
 
 export type MeasureChoice = "granted" | "denied";
 
@@ -27,17 +25,42 @@ export function isMeasured(hostname: string, id = GA_ID): boolean {
   );
 }
 
-export function readChoice(cookies: string): MeasureChoice | null {
-  const value = cookies
-    .split("; ")
-    .find((cookie) => cookie.startsWith(`${COOKIE_NAME}=`))
-    ?.slice(COOKIE_NAME.length + 1);
-  return value === "granted" || value === "denied" ? value : null;
+/** « granted.1798550000 » : le choix, et sa date en secondes. */
+function readCookie(cookies: string) {
+  const [choice, madeAt] =
+    cookies
+      .split("; ")
+      .find((cookie) => cookie.startsWith(`${COOKIE_NAME}=`))
+      ?.slice(COOKIE_NAME.length + 1)
+      .split(".") ?? [];
+  if (choice !== "granted" && choice !== "denied") return null;
+  return { choice, madeAt: Number(madeAt) } as const;
 }
 
+export const readChoice = (cookies: string): MeasureChoice | null =>
+  readCookie(cookies)?.choice ?? null;
+
+const nowInSeconds = () => Math.floor(Date.now() / 1000);
+
 /** Le cookie qui garde le choix, valable sur le jeu comme sur le site. */
-export const choiceCookie = (choice: MeasureChoice): string =>
-  `${COOKIE_NAME}=${choice}; domain=${MEASURED_DOMAIN}; path=/; max-age=${CHOICE_MAX_AGE}; samesite=lax; secure`;
+export function choiceCookie(
+  choice: MeasureChoice,
+  madeAt = nowInSeconds(),
+  now = madeAt,
+): string {
+  const remaining = Math.max(0, madeAt + CHOICE_MAX_AGE - now);
+  return `${COOKIE_NAME}=${choice}.${madeAt}; domain=${MEASURED_DOMAIN}; path=/; max-age=${remaining}; samesite=lax; secure`;
+}
+
+/**
+ * Safari oublie au bout de sept jours un cookie posé par une page : le réécrire
+ * à chaque visite le garde, sans dépasser six mois depuis le choix.
+ */
+export function renewChoice(now = nowInSeconds()): void {
+  const kept = readCookie(document.cookie);
+  if (kept && Number.isFinite(kept.madeAt))
+    document.cookie = choiceCookie(kept.choice, kept.madeAt, now);
+}
 
 /**
  * L'adresse envoyée à Google : la page et la provenance (`utm_…`), rien
@@ -69,9 +92,16 @@ const gtag = function () {
 
 let isLoaded = false;
 
+function setPaused(isPaused: boolean, id: string): void {
+  measureWindow()[`ga-disable-${id}`] = isPaused;
+}
+
+/** Suspend l'envoi sans rien effacer : pages de l'équipe. */
+export const pauseMeasure = (id = GA_ID): void => setPaused(true, id);
+
 /** Charge Google Analytics, une fois l'accord donné. Sans effet s'il l'est déjà. */
 export function startMeasure(id = GA_ID): void {
-  measureWindow()[`ga-disable-${id}`] = false;
+  setPaused(false, id);
   if (isLoaded) return;
   isLoaded = true;
   // Aucun usage publicitaire, même avec l'accord : on ne le demande pas.
@@ -88,8 +118,7 @@ export function startMeasure(id = GA_ID): void {
     allow_google_signals: false,
     allow_ad_personalization_signals: false,
     cookie_domain: MEASURED_DOMAIN,
-    cookie_expires: TRACKER_MAX_AGE,
-    cookie_update: false,
+    cookie_expires: CHOICE_MAX_AGE,
   });
   const script = document.createElement("script");
   script.async = true;
@@ -99,7 +128,7 @@ export function startMeasure(id = GA_ID): void {
 
 /** Retrait de l'accord : plus rien ne part, et les traceurs déposés s'effacent. */
 export function stopMeasure(id = GA_ID): void {
-  measureWindow()[`ga-disable-${id}`] = true;
+  setPaused(true, id);
   for (const cookie of document.cookie.split("; ")) {
     const name = cookie.split("=")[0] ?? "";
     if (name === "_ga" || name.startsWith("_ga_"))
@@ -107,18 +136,26 @@ export function stopMeasure(id = GA_ID): void {
   }
 }
 
+/** L'accord tient-il encore ? Il a pu être retiré dans un autre onglet. */
+function isStillGranted(id: string): boolean {
+  if (!isLoaded) return false;
+  if (readChoice(document.cookie) === "granted") return true;
+  stopMeasure(id);
+  return false;
+}
+
 /** Page vue. À appeler à chaque changement de page, après `startMeasure`. */
-export function trackPage(): void {
-  const location = measuredUrl(window.location.href);
-  // Aussi pour les événements que Google envoie de lui-même ensuite.
-  gtag("set", { page_location: location });
-  gtag("event", "page_view", {
-    page_location: location,
-    page_title: document.title,
+export function trackPage(id = GA_ID): void {
+  if (!isStillGranted(id)) return;
+  // `set` : aussi pour les événements que Google envoie de lui-même ensuite.
+  gtag("set", {
+    page_location: measuredUrl(window.location.href),
+    page_referrer: document.referrer && measuredUrl(document.referrer),
   });
+  gtag("event", "page_view");
 }
 
 /** Fait marquant ; ignoré tant que le visiteur n'a pas accepté la mesure. */
-export function trackEvent(name: string): void {
-  if (isLoaded) gtag("event", name);
+export function trackEvent(name: string, id = GA_ID): void {
+  if (isStillGranted(id)) gtag("event", name);
 }

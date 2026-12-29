@@ -196,6 +196,15 @@ const ouvert = LANCEMENT.etat === "ouvert";
     width: 100%;
     max-width: 24rem;
   }
+  /* Bandeau de mesure ouvert : le bouton passe au-dessus de la scène, sinon il serait caché. */
+  @media (width < 64rem) {
+    :global([data-bandeau]) .heros {
+      grid-template-rows: auto auto minmax(0, 1fr);
+    }
+    :global([data-bandeau]) .scene {
+      order: 1;
+    }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .posee {
       transition: translate 0.25s var(--vif);
