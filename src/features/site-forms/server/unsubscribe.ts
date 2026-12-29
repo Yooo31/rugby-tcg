@@ -13,7 +13,7 @@ export const parseToken = (value: unknown): string | null =>
  * page, pas d'origine. Même réponse que le jeton soit connu ou non.
  */
 export async function unsubscribeResponse(request: Request): Promise<Response> {
-  const token = parseToken(new URL(request.url).searchParams.get("jeton"));
+  const token = parseToken(new URL(request.url).searchParams.get("token"));
   if (token) await siteEmailData.leave(token);
   return new Response(null, { status: 204 });
 }

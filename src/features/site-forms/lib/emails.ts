@@ -4,7 +4,8 @@ import { CLUB_TOPICS, type ClubTopic } from "./schemas";
 
 /** Textes des e-mails liés au site public. Aucun ne reprend la saisie d'un visiteur, sauf l'alerte à l'administrateur. */
 
-const TOKEN_PARAM = "jeton";
+/** Un nom que Sentry masque d'office. */
+const TOKEN_PARAM = "token";
 const SIGNATURE = "Rugby TCG, jeu indépendant édité par Yoan Martins.";
 
 /** Adresses portées par les e-mails : pages du jeu, et désinscription en un clic. */
@@ -67,6 +68,16 @@ interface SiteRequest {
 }
 
 const kindLabel = (kind: string) => (kind === "club" ? "Club" : "Partenaire");
+
+/** Alerte sans rien de la saisie : quand le service refuse la version complète. */
+export const briefAlertEmail = (adminHref: string): EmailContent => ({
+  subject: "Nouvelle demande depuis le site",
+  preview: "Elle vous attend dans l’administration.",
+  title: "Nouvelle demande",
+  paragraphs: ["Ouvrez l’administration pour la lire."],
+  button: { label: "Ouvrir les demandes", href: adminHref },
+  footer: [],
+});
 
 /** Une demande : son contenu. Plusieurs d'un coup : leur nombre et leurs auteurs. */
 export function requestAlertEmail(

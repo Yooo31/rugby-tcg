@@ -89,9 +89,8 @@ export async function AdminSitePage() {
 
       <Section title="E-mails aux pré-inscrits">
         <p className="text-chalk-muted text-sm">
-          Seules les adresses confirmées les reçoivent, une fois chacune. 200
-          par jour au plus, confirmations comprises : au-delà, la suite part le
-          lendemain.
+          Seules les adresses confirmées les reçoivent, une fois chacune. 150
+          par jour au plus : au-delà, la suite part le lendemain.
         </p>
         {(Object.keys(CAMPAIGNS) as Campaign[]).map((campaign) => (
           <CampaignRow
@@ -151,14 +150,16 @@ function CampaignRow({
   readonly launch: Campaigns["launched"][number] | undefined;
 }) {
   const content = campaignPreview(campaign);
+  const isOver = !canLaunch(campaign, new Date(), new Date(LAUNCH_AT));
   return (
     <article className="border-line flex flex-col gap-3 border-t pt-3">
       <h3 className="font-medium">{CAMPAIGNS[campaign].label}</h3>
       {launch ? (
         <p className="text-sm">
           Lancé le {formatDateTime(launch.launchedAt)}. {launch.sent} envoyés,{" "}
-          {launch.remaining} à venir, {launch.refused} refusés,{" "}
-          {launch.unanswered} sans réponse du service.
+          {launch.remaining}{" "}
+          {isOver ? "abandonnés, le jeu étant sorti" : "à venir"},{" "}
+          {launch.refused} refusés, {launch.unanswered} sans réponse du service.
         </p>
       ) : null}
       <details className="text-sm">
@@ -172,9 +173,7 @@ function CampaignRow({
       <CampaignForms
         campaign={campaign}
         recipients={confirmed}
-        canLaunch={
-          !launch && canLaunch(campaign, new Date(), new Date(LAUNCH_AT))
-        }
+        canLaunch={!launch && !isOver}
       />
     </article>
   );

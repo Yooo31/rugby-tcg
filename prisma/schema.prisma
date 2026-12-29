@@ -402,17 +402,19 @@ model Promotion {
 /// Visiteurs du site public à prévenir de la sortie (#117). Pas des joueurs.
 model WaitlistEntry {
   /// Toujours en minuscules.
-  email          String   @id
+  email              String         @id
   /// Version du texte accepté (`CONSENT_VERSION`, features/site-forms).
-  consentVersion String   @map("consent_version")
+  consentVersion     String         @map("consent_version")
   /// Provenance (`src/lib/source.ts`). Nulle : inconnue.
-  source         String?
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+  source             String?
+  createdAt          DateTime       @default(now()) @map("created_at") @db.Timestamptz
   /// Secret des liens « confirmer » et « se désinscrire ».
-  token              String    @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  confirmationSentAt DateTime? @map("confirmation_sent_at") @db.Timestamptz
+  token              String         @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  confirmationSentAt DateTime?      @map("confirmation_sent_at") @db.Timestamptz
+  /// Envois du lien : plafonnés, pour que personne ne serve à harceler cette adresse.
+  confirmationCount  Int            @default(0) @map("confirmation_count")
   /// Nul : l'adresse n'a pas prouvé qu'elle voulait nos e-mails.
-  confirmedAt        DateTime? @map("confirmed_at") @db.Timestamptz
+  confirmedAt        DateTime?      @map("confirmed_at") @db.Timestamptz
   sends              CampaignSend[]
 
   @@index([createdAt])

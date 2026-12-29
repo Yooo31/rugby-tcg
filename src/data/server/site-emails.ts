@@ -1,18 +1,25 @@
 import "server-only";
 import type { PrismaClient } from "@/generated/prisma/client";
+import { LAUNCH_AT } from "@/lib/launch";
 import { isUniqueViolation } from "./prisma-store";
 
 const HOUR_MS = 60 * 60 * 1000;
 const DAY_MS = 24 * HOUR_MS;
 /** Validité du lien de confirmation, annoncée dans l'e-mail. */
 const CONFIRMATION_VALIDITY_MS = 7 * DAY_MS;
+/** Liens de confirmation envoyés au plus à une adresse qui n'y répond pas. */
+const MAX_CONFIRMATIONS = 3;
 /**
- * E-mails aux pré-inscrits par 24 heures. Brevo en offre 300 : le reste va aux
- * comptes des joueurs (inscription, mot de passe) et aux demandes du site.
+ * Plafonds par 24 heures. Brevo offre 300 e-mails par jour, comptes des joueurs
+ * compris (inscription, mot de passe) : ces plafonds leur en laissent toujours.
+ * Séparés, pour qu'un robot qui remplit le formulaire ne bloque pas la sortie.
  */
-export const DAILY_WAITLIST_EMAILS = 200;
-/** Accusés de réception par 24 heures : au-delà, c'est un abus du formulaire. */
-const DAILY_ACKNOWLEDGEMENTS = 30;
+export const DAILY_CONFIRMATIONS = 80;
+export const DAILY_CAMPAIGN_EMAILS = 150;
+const DAILY_ACKNOWLEDGEMENTS = 20;
+const DAILY_ALERTS = 15;
+/** Entre deux alertes à l'administrateur : les demandes suivantes sont regroupées. */
+const ALERT_INTERVAL_MS = 10 * 60 * 1000;
 
 export type CampaignKind = "date" | "release";
 
@@ -21,7 +28,11 @@ const dayBefore = (now: Date) => new Date(now.getTime() - DAY_MS);
 /** Pré-inscrits à qui le lien de confirmation n'est jamais parti. */
 export function unsentConfirmations(prisma: PrismaClient, limit: number) {
   return prisma.waitlistEntry.findMany({
-    where: { confirmedAt: null, confirmationSentAt: null },
+    where: {
+      confirmedAt: null,
+      confirmationSentAt: null,
+      confirmationCount: { lt: MAX_CONFIRMATIONS },
+    },
     orderBy: { createdAt: "asc" },
     take: limit,
     select: { email: true },
@@ -30,8 +41,8 @@ export function unsentConfirmations(prisma: PrismaClient, limit: number) {
 
 /**
  * Réserve l'envoi du lien à `email` et rend son jeton. `null` si l'adresse est
- * déjà confirmée ou a reçu le lien depuis moins d'un jour : le formulaire ne
- * doit pas servir à harceler quelqu'un.
+ * déjà confirmée, a reçu le lien depuis moins d'un jour, ou n'y a jamais
+ * répondu : le formulaire ne doit pas servir à harceler quelqu'un.
  */
 export async function claimConfirmation(
   prisma: PrismaClient,
@@ -42,25 +53,33 @@ export async function claimConfirmation(
     where: {
       email,
       confirmedAt: null,
+      confirmationCount: { lt: MAX_CONFIRMATIONS },
       OR: [
         { confirmationSentAt: null },
         { confirmationSentAt: { lt: dayBefore(now) } },
       ],
     },
-    data: { confirmationSentAt: now },
+    data: { confirmationSentAt: now, confirmationCount: { increment: 1 } },
     select: { token: true },
   });
   return entry?.token ?? null;
 }
 
-/** L'envoi a échoué : la tâche planifiée réessaiera. */
+/**
+ * Le lien n'est pas arrivé : la tâche planifiée réessaiera. `wasSent` vaut faux
+ * quand rien n'est parti ; dans le doute, l'essai reste compté.
+ */
 export async function releaseConfirmation(
   prisma: PrismaClient,
   email: string,
+  wasSent: boolean,
 ): Promise<void> {
   await prisma.waitlistEntry.updateMany({
     where: { email, confirmedAt: null },
-    data: { confirmationSentAt: null },
+    data: {
+      confirmationSentAt: null,
+      ...(wasSent ? {} : { confirmationCount: { decrement: 1 } }),
+    },
   });
 }
 
@@ -95,21 +114,33 @@ export async function leaveWaitlistByToken(
   await prisma.waitlistEntry.deleteMany({ where: { token } });
 }
 
-/** E-mails que l'on peut encore envoyer aux pré-inscrits sur 24 heures. */
-export async function waitlistEmailBudget(
-  prisma: PrismaClient,
-  now: Date,
-): Promise<number> {
+/** Ce que l'on peut encore envoyer sur 24 heures. */
+export async function waitlistEmailBudget(prisma: PrismaClient, now: Date) {
   const since = { gt: dayBefore(now) };
   const [confirmations, sends] = await Promise.all([
     prisma.waitlistEntry.count({ where: { confirmationSentAt: since } }),
     prisma.campaignSend.count({ where: { sentAt: since } }),
   ]);
-  return Math.max(0, DAILY_WAITLIST_EMAILS - confirmations - sends);
+  return {
+    confirmations: Math.max(0, DAILY_CONFIRMATIONS - confirmations),
+    campaigns: Math.max(0, DAILY_CAMPAIGN_EMAILS - sends),
+  };
 }
 
-/** Réserve les demandes pas encore signalées à l'administrateur. */
-export function claimRequestAlerts(prisma: PrismaClient, now: Date) {
+/**
+ * Réserve les demandes pas encore signalées à l'administrateur. Aucune si une
+ * alerte vient de partir ou s'il y en a déjà eu trop aujourd'hui : elles
+ * attendront la suivante.
+ */
+export async function claimRequestAlerts(prisma: PrismaClient, now: Date) {
+  const alerts = await prisma.siteRequest.groupBy({
+    by: ["alertedAt"],
+    where: { alertedAt: { gt: dayBefore(now) } },
+    orderBy: { alertedAt: "desc" },
+  });
+  const last = alerts[0]?.alertedAt?.getTime() ?? 0;
+  if (alerts.length >= DAILY_ALERTS || now.getTime() - last < ALERT_INTERVAL_MS)
+    return [];
   return prisma.siteRequest.updateManyAndReturn({
     where: { alertedAt: null },
     data: { alertedAt: now },
@@ -192,10 +223,17 @@ export async function campaignOverview(prisma: PrismaClient) {
   return { confirmed, launched };
 }
 
-/** Prochains destinataires des e-mails lancés, la sortie d'abord. */
-export async function nextRecipients(prisma: PrismaClient, limit: number) {
+/**
+ * Prochains destinataires des e-mails lancés. Une fois le jeu sorti, annoncer
+ * sa date n'a plus de sens : les retardataires n'ont que l'e-mail de sortie.
+ */
+export async function nextRecipients(
+  prisma: PrismaClient,
+  limit: number,
+  now: Date,
+) {
   const campaigns = await prisma.campaign.findMany({
-    orderBy: { kind: "desc" },
+    where: now >= new Date(LAUNCH_AT) ? { kind: "release" } : {},
   });
   const recipients: { kind: CampaignKind; email: string; token: string }[] = [];
   for (const { kind, launchedAt } of campaigns) {

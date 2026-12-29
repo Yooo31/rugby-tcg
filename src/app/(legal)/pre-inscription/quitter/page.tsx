@@ -22,6 +22,6 @@ export default function LeaveWaitlistPage(
 async function Content({
   searchParams,
 }: PageProps<"/pre-inscription/quitter">) {
-  const { jeton } = await searchParams;
-  return <WaitlistLink purpose="leave" token={String(jeton ?? "")} />;
+  const { token } = await searchParams;
+  return <WaitlistLink purpose="leave" token={String(token ?? "")} />;
 }

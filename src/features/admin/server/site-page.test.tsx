@@ -38,6 +38,7 @@ const entry = {
   createdAt,
   token: "00000000-0000-4000-8000-000000000009",
   confirmationSentAt: null,
+  confirmationCount: 0,
   confirmedAt: null,
 };
 const request = {

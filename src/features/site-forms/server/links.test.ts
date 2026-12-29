@@ -10,11 +10,11 @@ vi.mock("@/data/server", () => ({
 const TOKEN = "11111111-1111-4111-8111-111111111111";
 const form = (jeton: string) => {
   const data = new FormData();
-  data.set("jeton", jeton);
+  data.set("token", jeton);
   return data;
 };
 const oneClick = (jeton: string) =>
-  new Request(`https://app.test/api/site/desinscription?jeton=${jeton}`, {
+  new Request(`https://app.test/api/site/desinscription?token=${jeton}`, {
     method: "POST",
   });
 
@@ -43,7 +43,7 @@ describe("liens des e-mails", () => {
   it("ne désinscrit personne à la simple ouverture du lien", () => {
     const response = unsubscribeRedirect(oneClick(TOKEN));
     expect(response.headers.get("location")).toBe(
-      `https://app.test/pre-inscription/quitter?jeton=${TOKEN}`,
+      `https://app.test/pre-inscription/quitter?token=${TOKEN}`,
     );
     expect(siteEmailData.leave).not.toHaveBeenCalled();
   });

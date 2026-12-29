@@ -29,6 +29,8 @@ const API = "https://api.brevo.com/v3/smtp";
 const SENDER = { name: "Rugby TCG", email: "bonjour@rugby-tcg.fr" };
 const TIMEOUT_MS = 10_000;
 const BAD_REQUEST = 400;
+/** À partir de là, une passerelle a pu échouer après avoir pris l'e-mail. */
+const SERVER_ERROR = 500;
 /** Maximum d'adresses bloquées par page de Brevo, et de pages lues par passage. */
 const BLOCKED_PAGE = 100;
 const MAX_BLOCKED_PAGES = 10;
@@ -55,7 +57,8 @@ function createBrevoMailer(apiKey: string, contact: string): Mailer {
             sender: SENDER,
             to: [{ email: to }],
             replyTo: { email: replyTo ?? contact },
-            subject: content.subject,
+            // Une saisie de visiteur peut contenir un retour à la ligne.
+            subject: content.subject.replace(/\s+/g, " "),
             htmlContent: emailHtml(content),
             textContent: emailText(content),
             ...(extra ? { headers: extra } : {}),
@@ -63,6 +66,7 @@ function createBrevoMailer(apiKey: string, contact: string): Mailer {
         });
         if (response.ok) return "sent";
         problem("envoi", String(response.status));
+        if (response.status >= SERVER_ERROR) return "unknown";
         return response.status === BAD_REQUEST ? "refused" : "failed";
       } catch (error) {
         problem("envoi", error instanceof Error ? error.name : "inconnue");

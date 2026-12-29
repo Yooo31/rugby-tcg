@@ -30,9 +30,9 @@ describe("e-mails du site", () => {
   it("met le jeton dans chaque lien", () => {
     const links = emailLinks("https://app.test", "abc");
     expect(Object.values(links)).toEqual([
-      "https://app.test/pre-inscription/confirmer?jeton=abc",
-      "https://app.test/pre-inscription/quitter?jeton=abc",
-      "https://app.test/api/site/desinscription?jeton=abc",
+      "https://app.test/pre-inscription/confirmer?token=abc",
+      "https://app.test/pre-inscription/quitter?token=abc",
+      "https://app.test/api/site/desinscription?token=abc",
     ]);
     expect(confirmationEmail(links.confirm).button?.href).toBe(links.confirm);
   });

@@ -5,6 +5,7 @@
 ALTER TABLE "waitlist"
   ADD COLUMN "token" UUID NOT NULL DEFAULT gen_random_uuid(),
   ADD COLUMN "confirmation_sent_at" TIMESTAMPTZ,
+  ADD COLUMN "confirmation_count" INTEGER NOT NULL DEFAULT 0,
   ADD COLUMN "confirmed_at" TIMESTAMPTZ;
 CREATE UNIQUE INDEX "waitlist_token_key" ON "waitlist"("token");
 

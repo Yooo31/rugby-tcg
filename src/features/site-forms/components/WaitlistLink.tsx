@@ -55,7 +55,7 @@ export function WaitlistLink({
       {state === "idle" ? (
         <form action={action} className="flex flex-col gap-4">
           <p className="text-chalk-muted">{words.text}</p>
-          <input type="hidden" name="jeton" value={token} />
+          <input type="hidden" name="token" value={token} />
           <Button type="submit" disabled={isPending} aria-busy={isPending}>
             {isPending ? words.pending : words.button}
           </Button>

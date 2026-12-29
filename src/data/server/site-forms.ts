@@ -163,12 +163,16 @@ export async function purgeSiteForms(
   limit.setUTCMonth(limit.getUTCMonth() - RETENTION_MONTHS);
   const where = { createdAt: { lt: limit } };
   const waitlist = await prisma.waitlistEntry.deleteMany({ where });
+  const unconfirmedLimit = new Date(now.getTime() - UNCONFIRMED_RETENTION_MS);
   const unconfirmed = await prisma.waitlistEntry.deleteMany({
     where: {
       confirmedAt: null,
-      confirmationSentAt: {
-        lt: new Date(now.getTime() - UNCONFIRMED_RETENTION_MS),
-      },
+      // Jamais essayé (clé absente, quota) : la personne n'a pas pu répondre.
+      confirmationCount: { gt: 0 },
+      OR: [
+        { confirmationSentAt: { lt: unconfirmedLimit } },
+        { confirmationSentAt: null, createdAt: { lt: unconfirmedLimit } },
+      ],
     },
   });
   const requests = await prisma.siteRequest.deleteMany({ where });

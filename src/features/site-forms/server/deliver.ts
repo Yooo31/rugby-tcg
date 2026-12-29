@@ -1,6 +1,6 @@
 import "server-only";
 import { CLUB_CATALOG } from "@/data/catalog";
-import { createServerRateLimiter, siteEmailData } from "@/data/server";
+import { siteEmailData } from "@/data/server";
 import { createMailer, type Mailer } from "@/features/emails/server";
 import { EDITOR } from "@/features/legal/server";
 import { parseAdminEmails } from "@/lib/admins";
@@ -8,6 +8,7 @@ import { LAUNCH_AT, launchDayLabel } from "@/lib/launch";
 import { reportProblem } from "@/lib/sentry/report";
 import {
   acknowledgementEmail,
+  briefAlertEmail,
   campaignEmail,
   confirmationEmail,
   emailLinks,
@@ -16,16 +17,14 @@ import {
 } from "../lib/emails";
 
 const PUBLIC_SITE = "https://rugby-tcg.fr";
-/** E-mails aux pré-inscrits par passage de la tâche planifiée (15 minutes). */
+/** E-mails de chaque sorte par passage de la tâche planifiée (15 minutes). */
 const BATCH = 40;
+/** Au-delà, le passage s'arrête : l'appel de la tâche planifiée attend 60 secondes. */
+const MAX_RUN_MS = 35_000;
 /** Refus de suite qui trahissent un problème général, pas une mauvaise adresse. */
 const MAX_REFUSALS_IN_A_ROW = 3;
 
-/** Une alerte au plus toutes les dix minutes ; les demandes suivantes sont regroupées. */
-const alertLimiter = createServerRateLimiter({
-  limit: 1,
-  windowMs: 10 * 60 * 1000,
-});
+type Outcome = Awaited<ReturnType<Mailer["send"]>>;
 
 const mailer = () => createMailer(EDITOR.email);
 const gameUrl = () =>
@@ -36,15 +35,25 @@ export async function sendConfirmation(email: string): Promise<void> {
   const service = mailer();
   if (!service) return;
   // Quota du jour épuisé : la tâche planifiée l'enverra demain.
-  if ((await siteEmailData.budget()) <= 0) return;
+  const { confirmations } = await siteEmailData.budget();
+  if (confirmations > 0) await confirmTo(service, email);
+}
+
+async function confirmTo(
+  service: Mailer,
+  email: string,
+): Promise<Outcome | null> {
   const token = await siteEmailData.claimConfirmation(email);
-  if (!token) return;
+  if (!token) return null;
   const { confirm } = emailLinks(gameUrl(), token);
   const outcome = await service.send({
     to: email,
     content: confirmationEmail(confirm),
   });
-  if (outcome === "failed") await siteEmailData.releaseConfirmation(email);
+  // Un lien reçu deux fois ne gêne personne ; jamais reçu, l'inscrit est perdu.
+  if (outcome === "failed" || outcome === "unknown")
+    await siteEmailData.releaseConfirmation(email, outcome === "unknown");
+  return outcome;
 }
 
 /** Prévient l'administrateur, puis accuse réception. */
@@ -59,21 +68,17 @@ export async function sendRequestEmails(email: string): Promise<void> {
 async function alertAdmins(service: Mailer): Promise<void> {
   const admins = [...parseAdminEmails(process.env["ADMIN_EMAILS"])];
   if (admins.length === 0) return;
-  if (!(await alertLimiter.take("site:alerte"))) return;
   const requests = await siteEmailData.claimRequestAlerts();
   const [first] = requests;
   if (!first) return;
-  const content = requestAlertEmail(
-    requests,
-    new URL("/admin/site", gameUrl()).href,
-  );
+  const adminHref = new URL("/admin/site", gameUrl()).href;
+  const content = requestAlertEmail(requests, adminHref);
+  const reply = requests.length === 1 ? { replyTo: first.email } : {};
   let isDelivered = false;
   for (const to of admins) {
-    const outcome = await service.send({
-      to,
-      content,
-      ...(requests.length === 1 ? { replyTo: first.email } : {}),
-    });
+    let outcome = await service.send({ to, content, ...reply });
+    if (outcome === "refused")
+      outcome = await service.send({ to, content: briefAlertEmail(adminHref) });
     isDelivered ||= outcome === "sent" || outcome === "unknown";
   }
   if (!isDelivered)
@@ -125,11 +130,12 @@ export async function sendCampaignTrial(
 export async function deliverSiteEmails(): Promise<void> {
   const service = mailer();
   if (!service) return;
+  const deadline = Date.now() + MAX_RUN_MS;
   try {
     await alertAdmins(service);
-    const waiting = await siteEmailData.unsentConfirmations(BATCH);
-    for (const { email } of waiting) await sendConfirmation(email);
-    await deliverCampaigns(service);
+    // Les e-mails lancés d'abord : une vague d'inscriptions ne les retarde pas.
+    const isUp = await deliverCampaigns(service, deadline);
+    if (isUp) await deliverConfirmations(service, deadline);
   } catch (error) {
     reportProblem("E-mails du site interrompus", {
       detail: error instanceof Error ? error.name : "inconnue",
@@ -137,41 +143,47 @@ export async function deliverSiteEmails(): Promise<void> {
   }
 }
 
-async function deliverCampaigns(service: Mailer): Promise<void> {
-  const since = await siteEmailData.firstLaunch();
-  if (!since) return;
-  // Avant d'écrire : retirer ceux que le service ne peut ou ne doit plus joindre.
-  await siteEmailData.removeBlocked(await service.blockedSince(since));
-
-  const limit = Math.min(BATCH, await siteEmailData.budget());
-  if (limit > 0) await deliverBatch(service, limit);
-}
-
-async function deliverBatch(service: Mailer, limit: number): Promise<void> {
-  const refusals: Recipient[] = [];
-  for (const recipient of await siteEmailData.nextRecipients(limit)) {
-    const outcome = await deliverTo(service, recipient);
-    // Panne ou silence du service : inutile d'insister, la suite attendra.
-    if (outcome === "failed" || outcome === "unknown") return;
-    if (outcome === "sent") refusals.length = 0;
-    if (outcome === "refused") refusals.push(recipient);
-    if (refusals.length === MAX_REFUSALS_IN_A_ROW) {
-      for (const { kind, email } of refusals)
-        await siteEmailData.settleSend(kind, email, null);
-      return;
-    }
-  }
+async function deliverConfirmations(
+  service: Mailer,
+  deadline: number,
+): Promise<void> {
+  const { confirmations } = await siteEmailData.budget();
+  const limit = Math.min(BATCH, confirmations);
+  if (limit === 0) return;
+  await deliverBatch(await siteEmailData.unsentConfirmations(limit), deadline, {
+    send: ({ email }) => confirmTo(service, email),
+    release: ({ email }) => siteEmailData.releaseConfirmation(email, false),
+  });
 }
 
 type Recipient = Awaited<
   ReturnType<typeof siteEmailData.nextRecipients>
 >[number];
 
+/** Faux si le service ne répond plus : inutile de lui confier la suite. */
+async function deliverCampaigns(
+  service: Mailer,
+  deadline: number,
+): Promise<boolean> {
+  const since = await siteEmailData.firstLaunch();
+  if (!since) return true;
+  // Avant d'écrire : retirer ceux que le service ne peut ou ne doit plus joindre.
+  await siteEmailData.removeBlocked(await service.blockedSince(since));
+
+  const { campaigns } = await siteEmailData.budget();
+  const limit = Math.min(BATCH, campaigns);
+  if (limit === 0) return true;
+  return deliverBatch(await siteEmailData.nextRecipients(limit), deadline, {
+    send: (recipient) => campaignTo(service, recipient),
+    release: ({ kind, email }) => siteEmailData.settleSend(kind, email, null),
+  });
+}
+
 /** Écrit à une personne, une seule fois. `null` : un autre passage s'en charge. */
-async function deliverTo(
+async function campaignTo(
   service: Mailer,
   { kind, email, token }: Recipient,
-): Promise<Awaited<ReturnType<Mailer["send"]>> | null> {
+): Promise<Outcome | null> {
   // Réservé avant l'envoi : mieux vaut un e-mail manqué que reçu deux fois.
   if (!(await siteEmailData.claimSend(kind, email))) return null;
   const outcome = await service.send({
@@ -186,4 +198,34 @@ async function deliverTo(
       outcome === "failed" ? null : outcome,
     );
   return outcome;
+}
+
+/**
+ * Envoie l'un après l'autre, jusqu'à l'échéance. S'arrête à la première panne,
+ * ou à trois refus de suite, qui sont alors rendus : le problème vient de nous.
+ */
+async function deliverBatch<T>(
+  recipients: readonly T[],
+  deadline: number,
+  {
+    send,
+    release,
+  }: {
+    readonly send: (recipient: T) => Promise<Outcome | null>;
+    readonly release: (recipient: T) => Promise<void>;
+  },
+): Promise<boolean> {
+  const refusals: T[] = [];
+  for (const recipient of recipients) {
+    if (Date.now() >= deadline) return true;
+    const outcome = await send(recipient);
+    if (outcome === "failed" || outcome === "unknown") return false;
+    if (outcome === "sent") refusals.length = 0;
+    if (outcome === "refused") refusals.push(recipient);
+    if (refusals.length === MAX_REFUSALS_IN_A_ROW) {
+      for (const refused of refusals) await release(refused);
+      return false;
+    }
+  }
+  return true;
 }

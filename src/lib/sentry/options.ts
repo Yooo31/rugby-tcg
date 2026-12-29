@@ -27,6 +27,8 @@ export function sentryOptions({ dsn, environment }: SentryEnv) {
   };
 }
 
+const withoutQuery = (url: string) => url.replace(/[?#].*$/, "");
+
 /** Retire de l'événement tout ce qui pourrait identifier un joueur. */
 export function scrubEvent(event: ErrorEvent): ErrorEvent {
   const scrubbed: ErrorEvent = { ...event };
@@ -44,8 +46,31 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent {
     delete request.data;
     // L'adresse peut porter le jeton d'un lien reçu par e-mail.
     delete request.query_string;
-    if (request.url) request.url = request.url.replace(/[?#].*$/, "");
+    if (request.url) request.url = withoutQuery(request.url);
     scrubbed.request = request;
   }
+  const next = scrubbed.contexts?.["nextjs"];
+  if (typeof next?.["request_path"] === "string")
+    scrubbed.contexts = {
+      ...scrubbed.contexts,
+      nextjs: { ...next, request_path: withoutQuery(next["request_path"]) },
+    };
+  // Pages ouvertes et requêtes faites avant l'erreur.
+  if (scrubbed.breadcrumbs)
+    scrubbed.breadcrumbs = scrubbed.breadcrumbs.map((crumb) => ({
+      ...crumb,
+      ...(crumb.data
+        ? {
+            data: Object.fromEntries(
+              Object.entries(crumb.data).map(([key, value]) => [
+                key,
+                ["url", "from", "to"].includes(key) && typeof value === "string"
+                  ? withoutQuery(value)
+                  : value,
+              ]),
+            ),
+          }
+        : {}),
+    }));
   return scrubbed;
 }

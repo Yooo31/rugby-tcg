@@ -230,8 +230,8 @@ export const siteEmailData = {
     siteEmails.unsentConfirmations(prisma, limit),
   claimConfirmation: (email: string) =>
     siteEmails.claimConfirmation(prisma, email, new Date()),
-  releaseConfirmation: (email: string) =>
-    siteEmails.releaseConfirmation(prisma, email),
+  releaseConfirmation: (email: string, wasSent: boolean) =>
+    siteEmails.releaseConfirmation(prisma, email, wasSent),
   /** `token` vient du lien reçu par e-mail : lui seul prouve l'accès à la boîte. */
   confirm: (token: string) =>
     siteEmails.confirmWaitlist(prisma, token, new Date()),
@@ -242,7 +242,8 @@ export const siteEmailData = {
     siteEmails.releaseRequestAlerts(prisma, ids),
   canAcknowledge: (email: string) =>
     siteEmails.canAcknowledge(prisma, email, new Date()),
-  nextRecipients: (limit: number) => siteEmails.nextRecipients(prisma, limit),
+  nextRecipients: (limit: number) =>
+    siteEmails.nextRecipients(prisma, limit, new Date()),
   claimSend: (kind: siteEmails.CampaignKind, email: string) =>
     siteEmails.claimSend(prisma, kind, email, new Date()),
   settleSend: (

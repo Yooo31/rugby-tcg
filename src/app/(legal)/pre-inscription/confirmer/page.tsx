@@ -22,6 +22,6 @@ export default function ConfirmWaitlistPage(
 async function Content({
   searchParams,
 }: PageProps<"/pre-inscription/confirmer">) {
-  const { jeton } = await searchParams;
-  return <WaitlistLink purpose="confirm" token={String(jeton ?? "")} />;
+  const { token } = await searchParams;
+  return <WaitlistLink purpose="confirm" token={String(token ?? "")} />;
 }

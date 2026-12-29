@@ -6,7 +6,7 @@ vi.mock("@/lib/sentry/report", () => ({ reportProblem: vi.fn() }));
 
 const fetchMock = vi.fn<typeof fetch>();
 const CONTENT = {
-  subject: "Objet",
+  subject: "Objet\nBcc: pirate@test.fr",
   preview: "",
   title: "Titre",
   paragraphs: [],
@@ -42,6 +42,7 @@ describe("envoi par Brevo", () => {
     expect(body).toMatchObject({
       to: [{ email: "lea@test.fr" }],
       replyTo: { email: "contact@test.fr" },
+      subject: "Objet Bcc: pirate@test.fr",
       headers: { "List-Unsubscribe": "<https://rugby.test>" },
       textContent: expect.stringContaining("Titre"),
       htmlContent: expect.stringContaining("<html"),
@@ -55,9 +56,11 @@ describe("envoi par Brevo", () => {
     expect(await send()).toBe("refused");
     fetchMock.mockResolvedValueOnce(new Response("", { status: 429 }));
     expect(await send()).toBe("failed");
+    fetchMock.mockResolvedValueOnce(new Response("", { status: 502 }));
+    expect(await send()).toBe("unknown");
     fetchMock.mockRejectedValueOnce(new DOMException("", "TimeoutError"));
     expect(await send()).toBe("unknown");
-    expect(reportProblem).toHaveBeenCalledTimes(3);
+    expect(reportProblem).toHaveBeenCalledTimes(4);
     expect(JSON.stringify(vi.mocked(reportProblem).mock.calls)).not.toContain(
       "lea@",
     );

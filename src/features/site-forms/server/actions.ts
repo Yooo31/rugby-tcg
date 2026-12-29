@@ -10,7 +10,7 @@ export async function confirmWaitlistAction(
   _previous: WaitlistLinkState,
   formData: FormData,
 ): Promise<WaitlistLinkState> {
-  const token = parseToken(formData.get("jeton"));
+  const token = parseToken(formData.get("token"));
   return token && (await siteEmailData.confirm(token)) ? "done" : "invalid";
 }
 
@@ -18,7 +18,7 @@ export async function leaveWaitlistByLinkAction(
   _previous: WaitlistLinkState,
   formData: FormData,
 ): Promise<WaitlistLinkState> {
-  const token = parseToken(formData.get("jeton"));
+  const token = parseToken(formData.get("token"));
   if (!token) return "invalid";
   await siteEmailData.leave(token);
   return "done";

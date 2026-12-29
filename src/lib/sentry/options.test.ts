@@ -46,6 +46,24 @@ describe("réglages Sentry", () => {
     expect(JSON.stringify(scrubbed.request)).not.toContain("secret");
   });
 
+  it("retire le jeton d'un lien d'e-mail partout où une adresse apparaît", () => {
+    const scrubbed = scrubEvent({
+      type: undefined,
+      contexts: {
+        nextjs: { request_path: "/pre-inscription/confirmer?token=secret" },
+      },
+      breadcrumbs: [
+        { data: { from: "/", to: "/x?token=secret", status: 200 } },
+        { message: "clic" },
+      ],
+    } as ErrorEvent);
+    expect(JSON.stringify(scrubbed)).not.toContain("secret");
+    expect(scrubbed.breadcrumbs?.[0]?.data).toMatchObject({ status: 200 });
+    expect(scrubbed.contexts?.["nextjs"]).toEqual({
+      request_path: "/pre-inscription/confirmer",
+    });
+  });
+
   it("interdit toujours la déduction de l'adresse IP, même sans utilisateur", () => {
     expect(scrubEvent({ type: undefined } as ErrorEvent).user).toEqual({
       ip_address: null,
