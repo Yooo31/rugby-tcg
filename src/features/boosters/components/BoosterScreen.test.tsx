@@ -157,8 +157,10 @@ describe("BoosterScreen", () => {
       }),
     ).toBeInTheDocument();
     expect((await player.get()).collection).toHaveLength(BOOSTER_SIZE);
-    // Les cartes rejoignent leur région sur Le Tour.
-    expect(router.push).toHaveBeenCalledExactlyOnceWith("/tour");
+    // Les cartes rejoignent leur région sur Le Tour, une image plus tard.
+    await waitFor(() =>
+      expect(router.push).toHaveBeenCalledExactlyOnceWith("/tour"),
+    );
   });
 
   it("change de sachet au toucher d'un voisin et aux flèches du clavier", async () => {

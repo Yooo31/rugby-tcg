@@ -4,7 +4,10 @@ import { PromotionTooCloseError } from "@/data/server";
 import {
   adjustPlayerAction,
   createPromotionAction,
+  deleteSiteRequestAction,
   endPromotionAction,
+  handleSiteRequestAction,
+  leaveWaitlistAction,
 } from "./actions";
 import { requireAdmin } from "./guard";
 
@@ -19,6 +22,9 @@ vi.mock("@/data/server", () => ({
     adjustPlayer: vi.fn(async () => undefined),
     createPromotion: vi.fn(async () => undefined),
     endPromotion: vi.fn(async () => undefined),
+    setSiteRequestHandled: vi.fn(async () => undefined),
+    deleteSiteRequest: vi.fn(async () => undefined),
+    leaveWaitlist: vi.fn(async () => true),
   },
   PromotionTooCloseError: class PromotionTooCloseError extends Error {},
 }));
@@ -117,5 +123,47 @@ describe("promotions", () => {
     expect(adminData.endPromotion).not.toHaveBeenCalled();
     await endPromotionAction(form({ promotionId: PLAYER_ID }));
     expect(adminData.endPromotion).toHaveBeenCalledWith(PLAYER_ID);
+  });
+});
+
+describe("demandes et pré-inscrits du site", () => {
+  const requestId = PLAYER_ID;
+
+  it("vérifie les droits avant tout", async () => {
+    for (const run of [
+      () => handleSiteRequestAction(form({ requestId, handled: "yes" })),
+      () => deleteSiteRequestAction(form({ requestId })),
+      () => leaveWaitlistAction({}, form({ email: "lea@test.fr" })),
+    ]) {
+      vi.mocked(requireAdmin).mockRejectedValueOnce(new Error("introuvable"));
+      await expect(run()).rejects.toThrow("introuvable");
+    }
+    expect(adminData.setSiteRequestHandled).not.toHaveBeenCalled();
+    expect(adminData.deleteSiteRequest).not.toHaveBeenCalled();
+    expect(adminData.leaveWaitlist).not.toHaveBeenCalled();
+  });
+
+  it("traite, rouvre et supprime une demande bien identifiée", async () => {
+    await handleSiteRequestAction(form({ requestId: "1", handled: "yes" }));
+    await deleteSiteRequestAction(form({ requestId: "1" }));
+    expect(adminData.setSiteRequestHandled).not.toHaveBeenCalled();
+    expect(adminData.deleteSiteRequest).not.toHaveBeenCalled();
+
+    await handleSiteRequestAction(form({ requestId, handled: "yes" }));
+    await handleSiteRequestAction(form({ requestId, handled: "no" }));
+    expect(vi.mocked(adminData.setSiteRequestHandled).mock.calls).toEqual([
+      [requestId, true],
+      [requestId, false],
+    ]);
+    await deleteSiteRequestAction(form({ requestId }));
+    expect(adminData.deleteSiteRequest).toHaveBeenCalledWith(requestId);
+  });
+
+  it("retire une adresse, ou dit qu'elle n'est pas inscrite", async () => {
+    expect((await leaveWaitlistAction({}, form({}))).fieldErrors).toBeDefined();
+    const values = form({ email: "lea@test.fr" });
+    expect((await leaveWaitlistAction({}, values)).success).toBeDefined();
+    vi.mocked(adminData.leaveWaitlist).mockResolvedValueOnce(false);
+    expect((await leaveWaitlistAction({}, values)).error).toBeDefined();
   });
 });

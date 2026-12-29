@@ -10,6 +10,8 @@ const TEAR = { start: 120, length: 640 };
 const STRIP_START = TEAR.start + TEAR.length;
 const MOUTH_LENGTH = 520;
 const RISE_LENGTH = 1050;
+/** La déchirure s'entend quand elle commence à se voir, en millisecondes. */
+export const TEAR_SOUND_MS = TEAR.start;
 /** Décalage entre deux cartes qui sortent. */
 const RISE_STAGGER = 75;
 const SINK_LENGTH = 1250;

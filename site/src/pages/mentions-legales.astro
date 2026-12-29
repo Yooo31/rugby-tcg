@@ -6,6 +6,7 @@ import Page from "../layouts/Page.astro";
 <Page titre="Mentions légales et confidentialité" description="Éditeur, hébergement, marques et données personnelles du site de Rugby TCG, le jeu de cartes sur les clubs de rugby français." fil={[{ nom: "Mentions légales", adresse: "/mentions-legales/" }]}>
   <div class="cadre etroit pile texte">
     <h1>Mentions légales</h1>
+    <p>Le site de Rugby TCG est édité par {EDITOR.name} et hébergé par Vercel.</p>
     <h2>Éditeur</h2>
     <p>
       {EDITOR.name}, {EDITOR.status}<br />
@@ -19,14 +20,26 @@ import Page from "../layouts/Page.astro";
     <h2>Clubs et marques</h2>
     <p>Rugby TCG est un jeu indépendant, sans lien avec la Fédération française de rugby, la Ligue nationale de rugby ou les clubs cités. Les noms des clubs servent à les désigner ; leurs marques et logos appartiennent à leurs détenteurs et ne sont pas utilisés. Les blasons affichés sont dessinés pour le jeu.</p>
     <h2 id="confidentialite">Confidentialité</h2>
-    <p>Ce site ne demande aucune donnée personnelle, ne pose aucun cookie et ne mesure pas votre visite.</p>
+    <p>Ce site ne pose aucun cookie et ne mesure pas votre visite. Il garde seulement ce que vous écrivez dans ses formulaires.</p>
+    <ul>
+      <li><strong>Pré-inscription :</strong> votre adresse e-mail et la date de votre accord, pour vous écrire à propos de la sortie du jeu. C’est votre accord qui nous y autorise, et vous pouvez le retirer à tout moment en nous écrivant.</li>
+      <li><strong>Partenaires et clubs :</strong> votre nom, votre organisation, votre fonction, votre e-mail et votre message, pour vous répondre (notre intérêt légitime à traiter votre demande).</li>
+    </ul>
+    <p>Ces données sont effacées au bout de douze mois au plus. Personne d’autre que l’éditeur ne les lit. Elles sont enregistrées dans la base du jeu, chez Supabase Pte. Ltd., sur des serveurs situés à Paris, et passent par Vercel. Sentry (Functional Software Inc., États-Unis) nous signale les pannes techniques. Rien n’est vendu ni utilisé pour de la publicité.</p>
+    <p>Contre les envois automatiques, une empreinte de votre adresse IP est gardée quelques heures.</p>
     <p>Votre partie du club du jour est gardée dans votre navigateur seulement. Pour l’effacer, supprimez les données de ce site dans ses réglages.</p>
-    <p>Comme tout hébergeur, Vercel reçoit l’adresse IP des visiteurs pour leur envoyer les pages et protéger le service.</p>
-    <p>Pour toute question ou pour exercer vos droits, écrivez à <a href={`mailto:${EDITOR.email}`}>{EDITOR.email}</a>. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>
+    <p>Comme tout hébergeur, Vercel reçoit l’adresse IP des visiteurs pour leur envoyer les pages et protéger le service. Les transferts vers les États-Unis sont encadrés par les clauses contractuelles types de la Commission européenne.</p>
+    <p>Pour toute question ou pour consulter, corriger, récupérer ou effacer vos données, vous opposer à leur usage ou le limiter, écrivez à <a href={`mailto:${EDITOR.email}`}>{EDITOR.email}</a>. Vous pouvez aussi saisir la CNIL (cnil.fr).</p>
   </div>
 </Page>
 
 <style>
+  ul {
+    display: grid;
+    gap: 0.5rem;
+    padding-left: 1.1rem;
+    list-style: disc;
+  }
   h2 {
     margin-top: 1rem;
     font-size: 1.75rem;

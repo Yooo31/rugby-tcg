@@ -1,6 +1,7 @@
 ---
 import PageLieu from "../../../components/PageLieu.astro";
-import { decrire, DEPARTEMENTS_DU_SITE, SAISON } from "../../../lib/catalogue";
+import { decrire, DEPARTEMENTS_DU_SITE } from "../../../lib/catalogue";
+import { repondreLieu } from "../../../lib/reponses";
 export const getStaticPaths = () => DEPARTEMENTS_DU_SITE.map((departement) => ({ params: { slug: departement.slug }, props: { departement } }));
 const { departement } = Astro.props;
 const { nom, code, clubs, slug } = departement;
@@ -13,11 +14,12 @@ const devant = DEPARTEMENTS_DU_SITE.filter((d) => d.clubs.length > n).length;
   titre={`Clubs de rugby ${departement.dans} (${code}) : ${n} clubs`}
   description={decrire(clubs, `les clubs de rugby ${departement.dans} par division, du Top 14 à la Fédérale 3.`)}
   h1={`${n} clubs de rugby ${departement.dans}`}
+  reponse={repondreLieu(departement)}
   nom={nom}
   adresse={`/clubs/departement/${slug}/`}
   clubs={clubs}
   parent={{ nom: club.region, adresse: `/clubs/region/${club.regionSlug}/` }}
   voisins={[{ titre: `Autres départements : ${club.region}`, base: "/clubs/departement/", lieux: DEPARTEMENTS_DU_SITE.filter((d) => d.slug !== slug && d.clubs[0]?.region === club.region) }]}
 >
-  {`Du Top 14 à la Fédérale 3, saison ${SAISON}. ${devant === 0 ? "Aucun département n’en compte plus." : devant === 1 ? "Un seul département en compte plus." : `${devant} départements en comptent plus.`}`}
+  {devant === 0 ? "Aucun département n’en compte plus." : devant === 1 ? "Un seul département en compte plus." : `${devant} départements en comptent plus.`}
 </PageLieu>

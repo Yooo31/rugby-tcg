@@ -6,8 +6,12 @@ ignoredBuiltDependencies:
   - unrs-resolver
 
 # Correctifs de sécurité de dépendances indirectes, tant que leurs parents
-# (Prisma) n'ont pas publié de version qui les embarque.
+# (Prisma, et svgo pour Astro) n'ont pas publié de version qui les embarque.
 # À retirer quand `pnpm audit` reste propre sans eux.
 overrides:
   effect@<3.22.1: ^3.22.1
   mysql2@<3.25.0: ^3.25.0
+  # svgo 4.1 (Astro) : css-select 7 est la première version qui accepte ces deux-là.
+  css-select@<7: ^7.0.0
+  css-what@<8.1.0: ^8.1.0
+  domutils@<4.1.0: ^4.1.0

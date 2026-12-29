@@ -11,6 +11,13 @@ import {
 import { GameGate, GameProvider, type ReadyGame } from "@/features/game";
 import { createSeededRng } from "@/lib/rng";
 import { PanelButtons, type GamePanel } from "./PanelButtons";
+import { playSound } from "@/lib/sounds";
+
+vi.mock("@/lib/sounds", async (original) => ({
+  ...(await original<typeof import("@/lib/sounds")>()),
+  playSound: vi.fn(),
+}));
+beforeEach(() => vi.mocked(playSound).mockClear());
 
 const giveaway: Giveaway = {
   id: "noel",
@@ -119,6 +126,27 @@ describe("Panneau Récompenses", () => {
       "Récupéré : +100 lingots et 1 booster. Une récompense n'a pas pu être prise. Cette récompense n'est plus disponible.",
     );
     expect((await player.get()).ingots).toBe(100);
+    // Un gain partiel s'entend, une seule fois.
+    expect(playSound).toHaveBeenCalledExactlyOnceWith("reward");
+  });
+
+  it("reste muet quand rien n'a pu être récupéré", async () => {
+    const user = userEvent.setup();
+    const refuse = async () => {
+      throw new RewardNotClaimableError();
+    };
+    await renderButtons(0, () => ({
+      claimStreak: refuse,
+      claimGiveaway: refuse,
+    }));
+    await user.click(
+      await screen.findByRole("button", { name: /Récompenses/ }),
+    );
+    await user.click(screen.getByRole("button", { name: "Tout récupérer" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /^Une récompense n'a pas pu être prise/,
+    );
+    expect(playSound).not.toHaveBeenCalled();
   });
 });
 

@@ -59,7 +59,7 @@ export default defineConfig({
         "src/data/{catalog,mock,player}/**/*.ts": GATED,
         "src/data/repositories.ts": GATED,
         "src/data/server/{rows,notification-state,web-push}.ts": GATED,
-        "src/lib/{dates,duration,rng,utils,rate-limit,security-headers,money}.ts":
+        "src/lib/{dates,duration,rng,utils,rate-limit,security-headers,money,sounds}.ts":
           GATED,
         "src/lib/sentry/**/*.ts": GATED,
         "src/lib/supabase/routes.ts": GATED,
@@ -74,6 +74,8 @@ export default defineConfig({
         // paiements, avec Postgres et Stripe remplacés par des doublures.
         "src/features/game/server/actions.ts": GATED,
         "src/features/payments/server/*.ts": GATED,
+        // Seule route ouverte aux visiteurs sans compte.
+        "src/features/site-forms/server/respond.ts": GATED,
       },
     },
   },

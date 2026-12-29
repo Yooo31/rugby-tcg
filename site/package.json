@@ -9,7 +9,8 @@
     "preview": "astro preview",
     "test": "vitest run",
     "typecheck": "astro check",
-    "verifier": "node scripts/verifier.mjs"
+    "verifier": "node scripts/verifier.mjs",
+    "kit-media": "node scripts/kit-media.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",

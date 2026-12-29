@@ -395,3 +395,35 @@ model Promotion {
   @@index([startsAt, endsAt])
   @@map("promotions")
 }
+
+/// Visiteurs du site public à prévenir de la sortie (#117). Pas des joueurs.
+model WaitlistEntry {
+  /// Toujours en minuscules.
+  email          String   @id
+  /// Version du texte accepté (`CONSENT_VERSION`, features/site-forms).
+  consentVersion String   @map("consent_version")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([createdAt])
+  @@map("waitlist")
+}
+
+/// Demande envoyée depuis le site public par un partenaire ou un club (#118, #119).
+model SiteRequest {
+  id           String    @id @default(uuid()) @db.Uuid
+  /// « partner » ou « club ».
+  kind         String
+  organisation String
+  name         String
+  /// Fonction dans le club ; vide pour un partenaire.
+  role         String?
+  /// « logo », « correction » ou « other » ; vide pour un partenaire.
+  topic        String?
+  email        String
+  message      String
+  handledAt    DateTime? @map("handled_at") @db.Timestamptz
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  @@index([createdAt])
+  @@map("site_requests")
+}

@@ -1,6 +1,7 @@
 ---
 import CarteFrance from "../../components/CarteFrance.astro";
 import Liens from "../../components/Liens.astro";
+import MisAJour from "../../components/MisAJour.astro";
 import Recherche from "../../components/Recherche.astro";
 import Page from "../../layouts/Page.astro";
 import { CLUBS, DEPARTEMENTS_DU_SITE, DIVISIONS_DU_SITE, REGIONS_DU_SITE, SAISON } from "../../lib/catalogue";
@@ -12,7 +13,7 @@ const part = Math.round((100 * ((premiere?.clubs.length ?? 0) + (deuxieme?.clubs
 <Page titre={`Carte des ${total} clubs de rugby français, saison ${SAISON}`} description={`Tous les clubs de rugby du Top 14 à la Fédérale 3 : ${total} clubs à trouver par région, par département, par division ou par nom. Saison ${SAISON}.`} fil={[{ nom: "Clubs", adresse: "/clubs/" }]}>
   <div class="cadre pile">
     <h1>Où jouent les {total} clubs de rugby ?</h1>
-    <p>Du Top 14 à la Fédérale 3, saison {SAISON}. Plus la région est claire, plus elle compte de clubs : {part} % jouent {premiere?.dans} ou {deuxieme?.dans}.</p>
+    <p>{part} % des {total} clubs de rugby du Top 14 à la Fédérale 3 jouent {premiere?.dans} ou {deuxieme?.dans}, saison {SAISON}. Plus la région est claire, plus elle compte de clubs.</p>
   </div>
   <div class="cadre deux">
     <CarteFrance />
@@ -29,6 +30,8 @@ const part = Math.round((100 * ((premiere?.clubs.length ?? 0) + (deuxieme?.clubs
         <Liens base="/clubs/departement/" lieux={DEPARTEMENTS_DU_SITE} />
         <p class="discret">Un département a sa page à partir de cinq clubs. Les autres sont dans celle de leur région.</p>
       </details>
+      <a class="lien" href="/clubs/chiffres/">Le rugby français en chiffres</a>
+      <p class="discret"><MisAJour /></p>
     </div>
   </div>
 </Page>

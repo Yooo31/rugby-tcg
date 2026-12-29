@@ -73,7 +73,7 @@ const MAIN: Record<Layout, string> = {
   scene: cn(FRAME, "bottom-(--tabs-height) pt-(--hud-height)"),
   book: cn(
     FRAME,
-    "bottom-0 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))]",
+    "bottom-0 pt-[calc(max(0.75rem,env(safe-area-inset-top))+0.5rem)] pb-[max(0.75rem,env(safe-area-inset-bottom))]",
   ),
   page: "mx-auto max-w-6xl px-4 pt-4 pb-[calc(var(--tabs-height)+1.5rem)] sm:px-6 md:pb-16",
 };

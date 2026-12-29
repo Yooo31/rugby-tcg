@@ -2,6 +2,7 @@
 import "../styles/site.css";
 import { A_SA_PLACE } from "../lib/adresse";
 import { ADRESSE_DU_JEU, DEMO, LANCEMENT } from "../lib/etat";
+import { NOM } from "../lib/identite";
 
 interface Props {
   /** 60 signes au plus, sans le nom du site. */
@@ -54,7 +55,7 @@ const ouvert = LANCEMENT.etat === "ouvert";
     <meta name="theme-color" content="#05090d" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
-    <meta property="og:site_name" content="Rugby TCG" />
+    <meta property="og:site_name" content={NOM} />
     <meta property="og:title" content={titre} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonique} />
@@ -68,8 +69,8 @@ const ouvert = LANCEMENT.etat === "ouvert";
     <a class="saut" href="#contenu">Aller au contenu</a>
     <header class="tete">
       <a class="marque" href="/">
-        <svg viewBox="0 0 32 24" width="34" height="25" aria-hidden="true"><g transform="rotate(-28 16 12)"><ellipse cx="16" cy="12" rx="14" ry="8.6" fill="#f2c14e" /><path d="M8.5 12h15M11.5 9.4v5.2M14.5 9.4v5.2M17.5 9.4v5.2M20.5 9.4v5.2" stroke="#05090d" stroke-width="1.7" stroke-linecap="round" fill="none" /></g></svg>
-        <span>Rugby TCG<small>Cartes à collectionner</small></span>
+        <img src="/favicon.svg" width="40" height="40" alt="" />
+        <span>{NOM}<small>Cartes à collectionner</small></span>
       </a>
       <nav aria-label="Principale">
         <a href="/jouer/">Mini-jeux</a>

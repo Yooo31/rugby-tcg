@@ -15,6 +15,7 @@ Jeu de cartes à collectionner (PWA mobile d'abord) sur les clubs de rugby fran�
 - **Mécanique** à modifier (boosters, missions, VIP, boutique, promotions, paiements, saison, cosmétiques, parrainage, série, classement, admin) : `docs/mecaniques.md`, puis `docs/economie.md` pour le pourquoi des montants et le cadre légal.
 - **Production**, hébergement, RGPD, notifications, Sentry, montée de Next.js, CI et versions : `docs/exploitation.md`.
 - **Site public** (`site/`, Astro) : `docs/site.md`.
+- **Présenter le jeu** (dossier de presse, messages de lancement) : `docs/presse.md`.
 - **Interface** : `docs/design-system.md`. **Sources des clubs** : `docs/data-sources.md`.
 - **Décisions d'architecture** déjà tranchées : `docs/adr/`.
 
@@ -94,6 +95,7 @@ src/
     vip/          pass VIP (/vip) et son badge
     payments/     bouton d'achat, offre de bienvenue, retour de Stripe, webhook
     admin/        administration (/admin), entièrement côté serveur
+    site-forms/   formulaires du site public (route `/api/site/…`) : pré-inscrits, partenaires, clubs
     referral/     parrainage (panneau du compte)
     notifications/ abonnement Web Push, tâche planifiée d'envoi
     legal/        confidentialité et mentions légales (pages publiques)
@@ -171,7 +173,9 @@ Sens des dépendances : `app → features → (domain, data, components, lib)` ;
 - **Panneau** : `PaperSheet` (`components/ui`), papier crème, texte `ink`. Récompenses et missions : `PanelButtons` (`features/rewards`), liste composée par `pendingRewards` (`domain`).
 - **Réglages de confort sur l'appareil** (`lib/device-storage.ts`, clé par pseudo) : la carte à la une (`useFeaturedCard`, sinon `bestCard`) et le repère « Nouveau » (`useNewCards` : cartes obtenues depuis la dernière visite des dernières cartes ; sans repère, tout est réputé vu). Jamais une donnée du jeu ; effacé à la suppression du compte (`forgetPlayer`). Tous deux dans `features/cards`, que la coquille, Mon club et le classeur lisent.
 - Mobile d'abord, cibles tactiles ≥ 44 px, pas de défilement horizontal de page, encoches respectées (`--hud-height`, `--tabs-height`).
+- **iPhone, application installée (iOS 26)** : deux défauts du système sont contournés dans `globals.css` (bande noire en bas, haut flouté) et par `statusBarStyle: "default"`. Ne pas remettre `black-translucent`, ni poser un élément fixe étroit tout en haut de l'écran au-dessus de la bande `StatusBand` (un vrai élément : WebKit ignore un pseudo-élément). Aucun navigateur de bureau ne les reproduit : vérifier sur un iPhone, icône retirée puis remise si le style de barre d'état change.
 - Tout effet animé respecte `prefers-reduced-motion`.
+- **Sons** (`lib/sounds.ts`, fichiers de `public/sounds` fabriqués par `scripts/sounds/generate.py`) : `prepareSounds` pendant un toucher, puis `playSound` ; `doneSound` sur un `AsyncButton`. Coupés par `SoundToggle` (Compte) ou `SoundButton` (ouverture), réglage de l'appareil. Jamais nécessaires pour comprendre, jamais une erreur s'ils manquent. Pas de fichier son venu d'ailleurs sans ses droits.
 - **Installer l'application** (`InstallAppCard`) : dans Compte. Invite native quand le navigateur en fournit une (`beforeinstallprompt`, gardée dès le chargement), marche à suivre sur iPhone et iPad (Partager → Sur l'écran d'accueil, condition des notifications), rien une fois le jeu ouvert en mode application.
 - Chaque carte porte un nom accessible complet (club, division, puissance, rareté).
 
@@ -190,7 +194,7 @@ Sens des dépendances : `app → features → (domain, data, components, lib)` ;
 - **Un chantier = une issue GitHub.** Branche `<type>/<n>-<sujet>` créée par `gh issue develop <n> --base develop --name <branche> --checkout` ; PR vers `develop` avec `Closes #<n>`, fusionnée en squash.
 - Titre de PR vers `develop` = commit conventionnel (il devient le message du squash, vérifié par le job Commits). Modèle : `.github/pull_request_template.md`.
 - CI obligatoire sur les deux branches : Qualité, Base de données, Build, Bout en bout, Commits.
-- **MEP chaque lundi**, automatique : release candidate `vX.Y.Z-rc.N`, PR `chore(release): vX.Y.Z` `develop` → `main` fusionnée par commit de fusion quand la CI passe, puis `production.yml` applique les migrations **avant** de déployer sur Vercel, et semantic-release publie `vX.Y.Z`. Dépendances par Renovate, fusionnées seules sur `develop` si la CI passe. Détails et réglages : `docs/exploitation.md` (Mise en production).
+- **MEP chaque mardi à 5 h (Paris)**, automatique : release candidate `vX.Y.Z-rc.N`, PR `chore(release): vX.Y.Z` `develop` → `main` fusionnée par commit de fusion quand la CI passe, puis `production.yml` applique les migrations **avant** de déployer sur Vercel, et semantic-release publie `vX.Y.Z`. Dépendances par Renovate, fusionnées seules sur `develop` si la CI passe. Détails et réglages : `docs/exploitation.md` (Mise en production).
 
 ## Méthode de travail
 
