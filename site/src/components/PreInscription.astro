@@ -1,6 +1,6 @@
 ---
 /** La sortie : le jeu s'il est ouvert, sinon la pré-inscription. */
-import { ADRESSE_DU_JEU, dateDeSortie, LANCEMENT } from "../lib/etat";
+import { INSCRIPTION, dateDeSortie, LANCEMENT } from "../lib/etat";
 import Champ from "./Champ.astro";
 import Formulaire from "./Formulaire.astro";
 ---
@@ -12,7 +12,7 @@ import Formulaire from "./Formulaire.astro";
         <>
           <h2>Le jeu est ouvert</h2>
           <p>Trois boosters gratuits vous attendent.</p>
-          <a class="bouton" href={ADRESSE_DU_JEU}>Ouvrir un booster</a>
+          <a class="bouton" href={INSCRIPTION}>Ouvrir un booster</a>
         </>
       ) : (
         <>

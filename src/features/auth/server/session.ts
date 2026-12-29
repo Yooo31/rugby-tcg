@@ -39,8 +39,8 @@ const metadataText = (
 };
 
 /**
- * Crée la ligne du joueur à sa première venue, avec le pseudo et le code de
- * parrainage saisis à l'inscription. Ils attendent dans les métadonnées du
+ * Crée la ligne du joueur à sa première venue, avec le pseudo, le code de
+ * parrainage et la provenance notés à l'inscription. Ils attendent dans les métadonnées du
  * compte jusque-là (l'e-mail doit parfois être confirmé avant).
  */
 export async function ensurePlayerForUser(user: {
@@ -50,5 +50,6 @@ export async function ensurePlayerForUser(user: {
   await ensurePlayerRow(user.id, {
     username: metadataText(user.user_metadata, "username"),
     referralCode: metadataText(user.user_metadata, "referralCode"),
+    source: metadataText(user.user_metadata, "source"),
   });
 }

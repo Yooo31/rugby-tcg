@@ -37,6 +37,13 @@ describe("formulaires du site", () => {
     expect(siteData.joinWaitlist).toHaveBeenCalledWith(
       "lea@test.fr",
       expect.any(String),
+      null,
+    );
+    await send("pre-inscription", { ...SIGN_UP, source: "TikTok" });
+    expect(siteData.joinWaitlist).toHaveBeenLastCalledWith(
+      "lea@test.fr",
+      expect.any(String),
+      "tiktok",
     );
   });
 

@@ -16,7 +16,7 @@ const BUTTON =
 /** Ce que le site public a reçu : pré-inscrits, partenaires et clubs. */
 export async function AdminSitePage() {
   await requireAdmin();
-  const { waitlist, latest, pending, requests } =
+  const { waitlist, latest, pending, requests, sources } =
     await adminData.siteOverview();
   const shown = requests.filter(({ handledAt }) => handledAt === null).length;
 
@@ -27,6 +27,33 @@ export async function AdminSitePage() {
           <Stat label="Pré-inscrits" value={waitlist} />
           <Stat label="Demandes à traiter" value={pending} />
         </dl>
+      </Section>
+
+      <Section title="Provenance">
+        <p className="text-chalk-muted text-sm">
+          Ajoutez <code>?utm_source=tiktok</code> à un lien partagé pour compter
+          ceux qu&apos;il amène. Lettres sans accent, chiffres et tirets.
+        </p>
+        <table className="text-sm tabular-nums">
+          <thead className="text-chalk-muted">
+            <tr>
+              <th className="py-1 text-left font-medium">Source</th>
+              <th className="py-1 text-right font-medium">Pré-inscrits</th>
+              <th className="py-1 text-right font-medium">Joueurs</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sources.map(({ source, entries, players }) => (
+              <tr key={source} className="border-line border-t">
+                <th scope="row" className="py-1.5 text-left font-medium">
+                  {source ?? "Inconnue"}
+                </th>
+                <td className="py-1.5 text-right">{entries}</td>
+                <td className="py-1.5 text-right">{players}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </Section>
 
       <Section title="Demandes">

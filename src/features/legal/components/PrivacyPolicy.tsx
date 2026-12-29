@@ -5,7 +5,7 @@ import { LegalPage } from "./LegalPage";
 /** Politique de confidentialité (RGPD). */
 export function PrivacyPolicy() {
   return (
-    <LegalPage title="Confidentialité" updatedOn="26 décembre 2026">
+    <LegalPage title="Confidentialité" updatedOn="29 décembre 2026">
       <section>
         <h2>Qui est responsable de vos données ?</h2>
         <p>
@@ -34,6 +34,11 @@ export function PrivacyPolicy() {
             Vos achats : contenu acheté, prix, date et référence du paiement.
             Vos coordonnées bancaires sont saisies chez notre prestataire de
             paiement et ne nous parviennent jamais.
+          </li>
+          <li>
+            Le nom du lien qui vous a amené (un réseau, un club, un article),
+            s&apos;il en porte un, pour savoir ce qui fait connaître le jeu
+            (notre intérêt légitime).
           </li>
           <li>
             Votre parrain ou vos filleuls, si vous utilisez le parrainage.

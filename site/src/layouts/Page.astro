@@ -97,6 +97,25 @@ const ouvert = LANCEMENT.etat === "ouvert";
         Jeu indépendant, sans lien avec la FFR, la LNR ni les clubs cités. Les blasons sont dessinés pour le jeu : ce ne sont pas les logos officiels. Clubs : Wikipédia (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>) et Wikidata. Carte : Victor Cazanave, svg-maps (<a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>), modifiée.
       </p>
     </footer>
+    <script>
+      import { sourceOf, withSource } from "@/lib/source";
+
+      const jeu = "https://app.rugby-tcg.fr";
+
+      // La provenance suit le visiteur dans l'adresse de nos liens : aucun
+      // stockage. Au clic, car des liens changent une fois la page affichée.
+      const source = sourceOf(new URLSearchParams(location.search));
+      if (source)
+        document.addEventListener(
+          "click",
+          ({ target }) => {
+            const lien = target instanceof Element && target.closest<HTMLAnchorElement>("a[href]");
+            if (!lien || lien.getAttribute("href")!.startsWith("#")) return;
+            if (lien.origin === location.origin || lien.origin === jeu) lien.href = withSource(lien.href, source);
+          },
+          true,
+        );
+    </script>
   </body>
 </html>
 

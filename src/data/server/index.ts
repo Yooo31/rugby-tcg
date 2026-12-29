@@ -1,5 +1,6 @@
 import "server-only";
 import { prisma } from "@/lib/db";
+import { cleanSource } from "@/lib/source";
 import type { RateLimiter } from "@/lib/rate-limit";
 import { CLUB_CATALOG } from "../catalog";
 import type { LeaderboardRepository, PlayerRepository } from "../repositories";
@@ -59,9 +60,13 @@ export async function ensurePlayer(
   signup: {
     readonly username?: string | null;
     readonly referralCode?: string | null;
+    readonly source?: string | null;
   } = {},
 ): Promise<void> {
   const created = await ensurePlayerRow(prisma, playerId);
+  const source = cleanSource(signup.source);
+  if (created && source)
+    await prisma.player.update({ where: { id: playerId }, data: { source } });
   // Le parrainage ne s'applique qu'à la création du joueur, jamais après coup.
   const code = referralCodeSchema.safeParse(signup.referralCode).data;
   if (created && code) await referral.applyReferral(prisma, playerId, code);
@@ -204,8 +209,11 @@ import { createWebPushSender } from "./web-push";
 
 /** Formulaires du site public : visiteurs sans compte, saisie déjà validée. */
 export const siteData = {
-  joinWaitlist: (email: string, consentVersion: string) =>
-    siteForms.joinWaitlist(prisma, email, consentVersion),
+  joinWaitlist: (
+    email: string,
+    consentVersion: string,
+    source: string | null,
+  ) => siteForms.joinWaitlist(prisma, email, consentVersion, source),
   saveRequest: (request: Parameters<typeof siteForms.saveRequest>[1]) =>
     siteForms.saveRequest(prisma, request),
   /** Tâche planifiée : applique la durée de conservation. */
