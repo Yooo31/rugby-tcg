@@ -194,7 +194,7 @@ Sens des dépendances : `app → features → (domain, data, components, lib)` ;
 - **Un chantier = une issue GitHub.** Branche `<type>/<n>-<sujet>` créée par `gh issue develop <n> --base develop --name <branche> --checkout` ; PR vers `develop` avec `Closes #<n>`, fusionnée en squash.
 - Titre de PR vers `develop` = commit conventionnel (il devient le message du squash, vérifié par le job Commits). Modèle : `.github/pull_request_template.md`.
 - CI obligatoire sur les deux branches : Qualité, Base de données, Build, Bout en bout, Commits.
-- **MEP chaque lundi**, automatique : release candidate `vX.Y.Z-rc.N`, PR `chore(release): vX.Y.Z` `develop` → `main` fusionnée par commit de fusion quand la CI passe, puis `production.yml` applique les migrations **avant** de déployer sur Vercel, et semantic-release publie `vX.Y.Z`. Dépendances par Renovate, fusionnées seules sur `develop` si la CI passe. Détails et réglages : `docs/exploitation.md` (Mise en production).
+- **MEP chaque mardi à 5 h (Paris)**, automatique : release candidate `vX.Y.Z-rc.N`, PR `chore(release): vX.Y.Z` `develop` → `main` fusionnée par commit de fusion quand la CI passe, puis `production.yml` applique les migrations **avant** de déployer sur Vercel, et semantic-release publie `vX.Y.Z`. Dépendances par Renovate, fusionnées seules sur `develop` si la CI passe. Détails et réglages : `docs/exploitation.md` (Mise en production).
 
 ## Méthode de travail
 

@@ -1,4 +1,4 @@
--- Mise en production du lundi, déclenchée par Supabase (pg_cron + pg_net).
+-- Mise en production du mardi, déclenchée par Supabase (pg_cron + pg_net).
 -- GitHub Actions a lancé la première avec neuf heures de retard : ici, Postgres
 -- demande à GitHub de lancer le workflow « Release candidate » à l'heure dite.
 --
@@ -18,8 +18,9 @@ WHERE EXISTS (SELECT 1 FROM cron.job WHERE jobname = 'release');
 
 SELECT cron.schedule(
   'release',
-  -- Lundi 6 h UTC : 7 h à Paris l'hiver, 8 h l'été.
-  '0 6 * * 1',
+  -- pg_cron compte en UTC : 5 h à Paris, c'est 4 h l'hiver et 3 h l'été. La tâche
+  -- se réveille aux deux heures, et la condition finale ne garde que la bonne.
+  '0 3,4 * * 2',
   $$
   SELECT net.http_post(
     url := 'https://api.github.com/repos/Yooo31/rugby-tcg/actions/workflows/release-candidate.yml/dispatches',
@@ -37,6 +38,7 @@ SELECT cron.schedule(
       'User-Agent', 'rugby-tcg-pg-cron'
     ),
     timeout_milliseconds := 30000
-  );
+  )
+  WHERE extract(hour FROM now() AT TIME ZONE 'Europe/Paris') = 5;
   $$
 );
