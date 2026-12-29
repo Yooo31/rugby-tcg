@@ -25,6 +25,12 @@ interface Theme {
 const HEURE_MS = 60 * 60 * 1000;
 const heures = BOOSTER_REFILL_MS / HEURE_MS;
 const chance = (rarete: Rarity) => `${Math.round(RARITY_ODDS[rarete] * 100)} %`;
+/** Une phrase courte, pour la description de l’accueil. */
+export const annonceDeSortie = dateDeSortie
+  ? `Sortie le ${dateDeSortie}.`
+  : LANCEMENT.etat === "ouvert"
+    ? "Jouez maintenant."
+    : "Bientôt disponible.";
 const sortie =
   LANCEMENT.etat === "ouvert"
     ? "Le jeu est ouvert."
@@ -36,6 +42,10 @@ export const THEMES: readonly Theme[] = [
   {
     nom: "Jouer",
     questions: [
+      {
+        q: "Existe-t-il un TCG sur le rugby ?",
+        r: "Oui : Rugby TCG, un jeu de cartes à collectionner (« trading card game », ou TCG) gratuit et en ligne, consacré aux clubs de rugby français. On ouvre des boosters et on complète sa collection : il n’y a ni deck à construire, ni duel.",
+      },
       {
         q: "Rugby TCG est-il gratuit ?",
         r: "Oui, et toutes les cartes de clubs peuvent s’obtenir sans payer. Les achats sont facultatifs. Avant 18 ans, il faut l’accord de ses parents pour acheter.",

@@ -10,6 +10,8 @@ const LISTED_PENDING = 100;
 const LISTED_HANDLED = 20;
 /** Dernières adresses affichées dans l'admin ; l'export les donne toutes. */
 const LISTED_ENTRIES = 10;
+/** Provenances affichées : un nom vient du lien, n'importe qui peut en inventer. */
+const LISTED_SOURCES = 30;
 
 interface NewSiteRequest {
   readonly kind: "partner" | "club";
@@ -109,9 +111,9 @@ function mergeSources(
   };
   entries.forEach((count) => add(count, "entries"));
   players.forEach((count) => add(count, "players"));
-  return [...rows.values()].sort(
-    (a, b) => b.entries + b.players - (a.entries + a.players),
-  );
+  return [...rows.values()]
+    .sort((a, b) => b.entries + b.players - (a.entries + a.players))
+    .slice(0, LISTED_SOURCES);
 }
 
 export function listWaitlist(prisma: PrismaClient) {

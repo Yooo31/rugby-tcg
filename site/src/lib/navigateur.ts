@@ -1,4 +1,5 @@
 /** Ce que les pages partagent dans le navigateur. */
+import { CAMPAIGN_PARAM } from "@/lib/source";
 import type { Club } from "./club";
 
 let clubs: Promise<Club[]> | null = null;
@@ -15,6 +16,10 @@ export function chargerClubs(): Promise<Club[]> {
   });
   return clubs;
 }
+
+/** L'adresse de cette page à partager : la provenance du joueur n'est pas celle de ses amis. */
+export const adresseAPartager = () =>
+  `${location.origin}${location.pathname}?${CAMPAIGN_PARAM}=partage`;
 
 /** Partage du téléphone, sinon copie. Renvoie ce qu'il faut dire au joueur. */
 export async function partager(texte: string): Promise<string> {

@@ -64,12 +64,12 @@ export async function ensurePlayer(
   } = {},
 ): Promise<void> {
   const created = await ensurePlayerRow(prisma, playerId);
-  const source = cleanSource(signup.source);
-  if (created && source)
-    await prisma.player.update({ where: { id: playerId }, data: { source } });
   // Le parrainage ne s'applique qu'à la création du joueur, jamais après coup.
   const code = referralCodeSchema.safeParse(signup.referralCode).data;
   if (created && code) await referral.applyReferral(prisma, playerId, code);
+  const source = cleanSource(signup.source);
+  if (created && source)
+    await prisma.player.update({ where: { id: playerId }, data: { source } });
 
   const username = usernameSchema.safeParse(signup.username).data;
   if (!username) return;

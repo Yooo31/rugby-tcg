@@ -6,7 +6,8 @@
  */
 
 /** Dans un lien partagé, le nom que les outils de mesure connaissent. */
-const CAMPAIGN_PARAM = "utm_source";
+// fallow-ignore-next-line unused-export -- lu par le site (`site/`)
+export const CAMPAIGN_PARAM = "utm_source";
 /**
  * Entre nos propres pages, un nom à nous : un `utm_source` interne ferait
  * croire à Google Analytics qu'une nouvelle visite commence.

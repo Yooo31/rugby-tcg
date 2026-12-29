@@ -8,7 +8,7 @@ Le but : ramener des joueurs depuis Google et les réseaux. Astro, entièrement 
 - **Jeux** (`src/lib`, testés) : `club-du-jour` (même club pour tous, minuit à Paris, quatre jours sur sept en Top 14 ou Pro D2, clocher le samedi) et `quiz` (quatre clubs de même division et de couleurs différentes).
 - **Annuaire** : régions, divisions, et départements d'au moins cinq clubs. Pas de page par club tant qu'elle n'aurait rien de propre : Google déclasse les pages en série.
 - **Chiffres** (`/clubs/chiffres/`) : voir plus bas.
-- **Réglages à la construction** : `LAUNCH_AT` (date ISO, vide = pas de date), `FORMS_URL` (route des formulaires ; vide = celle du jeu en production), `DEMO=1` (formulaire factice, `noindex`).
+- **Réglages à la construction** : `LAUNCH_AT` (date ISO, remplace `SORTIE`, `src/lib/lancement.ts` ; vide = pas de date), `FORMS_URL` (route des formulaires ; vide = celle du jeu en production), `DEMO=1` (formulaire factice, `noindex`).
 - **Commandes** : `pnpm --filter site dev | build | test | typecheck`.
 - **Cible** : Lighthouse mobile à 100 sur les quatre notes, environ 100 Ko par page, 350 Ko pour l’accueil.
 
@@ -76,13 +76,13 @@ Pour publier :
 
 1. **Essayer soi-même chaque jeu** du tableau, relire sa fiche avec les pages citées, corriger, et mettre à jour `consulteLe`. Les fiches lues sont celles de l'App Store : chercher aussi chaque jeu sur Google Play et compléter `plateformes`.
 2. Passer `essaye` à `true` pour ce jeu. Un jeu que l'on n'essaiera pas se retire du tableau.
-3. Ouvrir le jeu : `LAUNCH_AT` passée, puis redéployer le site.
+3. Ouvrir le jeu : date de sortie passée (`SORTIE`, `src/lib/lancement.ts`), puis reconstruire le site avec un changement dans `site/`.
 
 Pour relire les pages avant : mettre les `essaye` à `true` sans committer, puis `LAUNCH_AT=2020-01-01 pnpm --filter ./site build`. Règles : rien sans source (sinon « non précisé »), ni logo, ni visuel, ni note, ni texte recopié.
 
 ## Kit média
 
-`public/kit-media-rugby-tcg.pdf`, proposé sur `/partenaires/` et à joindre aux messages (`docs/presse.md`). Fabriqué par `pnpm --filter site kit-media` (`CHROMIUM=<chemin>` si Playwright n'a pas son navigateur) ; les nombres de clubs viennent du catalogue. À relancer au changement de saison. Une fois le jeu ouvert : y ajouter l'audience et retirer « pas encore ouvert ».
+`public/kit-media-rugby-tcg.pdf`, proposé sur `/partenaires/` et à joindre aux messages (`docs/presse.md`). Fabriqué par `pnpm --filter site kit-media` (`CHROMIUM=<chemin>` si Playwright n'a pas son navigateur) ; les nombres de clubs viennent du catalogue. À relancer au changement de saison. Une fois le jeu ouvert : y ajouter l'audience et retirer la date de sortie.
 
 ## Vérifications
 
@@ -142,6 +142,7 @@ Une question nouvelle va d'abord dans ce tableau. Elle rejoint `/questions/` si 
 | Existe-t-il un jeu du jour, façon Wordle, sur le rugby ?        | `/jouer/club-du-jour/`                       |
 | Où trouver un quiz sur les blasons des clubs de rugby ?         | `/jouer/quiz-blasons-rugby/`                 |
 | **Jeux de cartes de sport**                                     |                                              |
+| Existe-t-il un TCG sur le rugby ?                               | `/questions/`                                |
 | Existe-t-il un jeu de cartes à collectionner sur le rugby ?     | `/`                                          |
 | Rugby TCG, cartes Panini, cartes NFT : quelles différences ?    | page de comparaison, à venir (#190)          |
 | Les cartes de Rugby TCG sont-elles en papier ou des NFT ?       | `/questions/`                                |
