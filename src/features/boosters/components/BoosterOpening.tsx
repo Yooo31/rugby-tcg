@@ -15,9 +15,10 @@ import { useToast } from "@/components/ui/toast";
 import type { PulledCard } from "@/domain";
 import { CardCosmeticsProvider } from "@/features/cards";
 import { useGame, type OpenedBooster } from "@/features/game";
+import { prepareSounds } from "@/lib/sounds";
 import { useOpeningShow } from "../hooks/useOpeningShow";
 import { usePackScene, type PackStand } from "../hooks/usePackScene";
-import { rarestLast } from "../lib/best-pull";
+import { OPENING_SOUNDS, rarestLast } from "../lib/best-pull";
 import {
   drawRequest,
   requestVariant,
@@ -93,6 +94,8 @@ export function BoosterOpeningProvider({
   ) => {
     if (!player || isDrawing.current) return;
     isDrawing.current = true;
+    // Pendant le toucher : le navigateur refuserait le son plus tard.
+    prepareSounds(...OPENING_SOUNDS);
     pack.want(requestVariant(next.request));
     setSession({ ...next, step: { name: "opening", opened: null } });
     try {

@@ -1,6 +1,8 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { OpenedBooster } from "@/features/game";
+import { playSound } from "@/lib/sounds";
 import { bestPull, PULL_EFFECTS } from "../lib/best-pull";
+import { TEAR_SOUND_MS } from "../lib/opening-timeline";
 import type { PackScene } from "../lib/pack-scene";
 import type { PackVariant } from "../lib/pack-variant";
 import type { usePackScene } from "./usePackScene";
@@ -85,6 +87,7 @@ export function useOpeningShow({
       if (!ready || !screenRef.current) {
         // Trop tard pour elle : l'image du sachet prend la suite.
         entering?.giveUp();
+        playSound("tear");
         return wait(SHAKE_DURATION_MS);
       }
       const effect = PULL_EFFECTS[bestPull(booster)];
@@ -92,6 +95,7 @@ export function useOpeningShow({
       navigator.vibrate?.([...effect.vibration]);
       if (!entering)
         pack.takeOff(ready, screenRef.current, pack.standing?.box ?? null);
+      playSound("tear", TEAR_SOUND_MS);
       await ready.open({
         color: getComputedStyle(document.documentElement)
           .getPropertyValue(effect.colorToken)
