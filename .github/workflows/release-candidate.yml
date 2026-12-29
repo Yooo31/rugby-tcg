@@ -1,18 +1,15 @@
-# Mise en production : chaque lundi matin, ou à la demande (Actions → Release
-# candidate → Run workflow). Le job calcule la prochaine version à partir des
-# commits de develop (mêmes règles que semantic-release), pose la release
-# candidate (tag vX.Y.Z-rc.N, pré-release GitHub), puis ouvre ou met à jour la
-# PR « chore(release): vX.Y.Z » develop → main, fusionnée automatiquement par un
-# commit de fusion quand toute la CI passe. Sur main, production.yml applique
-# les migrations puis déploie, et release.yml publie vX.Y.Z. Voir
-# docs/exploitation.md (Mise en production).
+# Mise en production : lancée chaque lundi à 6 h UTC par Supabase (pg_cron, voir
+# supabase/cron/release.sql : la planification de GitHub avait neuf heures de
+# retard), ou à la demande (Actions → Release candidate → Run workflow). Le job
+# calcule la prochaine version à partir des commits de develop (mêmes règles que
+# semantic-release), pose la release candidate (tag vX.Y.Z-rc.N, pré-release
+# GitHub), puis ouvre ou met à jour la PR « chore(release): vX.Y.Z » develop →
+# main, fusionnée automatiquement par un commit de fusion quand toute la CI
+# passe. Sur main, production.yml applique les migrations puis déploie, et
+# release.yml publie vX.Y.Z. Voir docs/exploitation.md (Mise en production).
 name: Release candidate
 
 on:
-  schedule:
-    # Lundi 6 h UTC : 7 h à Paris l'hiver, 8 h l'été. Renovate fusionne ses
-    # mises à jour pendant le week-end : elles partent avec la MEP.
-    - cron: "0 6 * * 1"
   workflow_dispatch:
     inputs:
       auto-merge:
@@ -86,7 +83,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           TITLE: ${{ steps.plan.outputs.title }}
-          AUTO_MERGE: ${{ github.event_name == 'schedule' || inputs.auto-merge }}
+          AUTO_MERGE: ${{ inputs.auto-merge }}
         run: |
           number=$(gh pr list --base main --head develop --state open --json number --jq '.[0].number // empty')
           if [ -n "$number" ]; then
