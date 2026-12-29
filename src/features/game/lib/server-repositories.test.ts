@@ -54,6 +54,20 @@ describe("dépôts branchés sur les actions serveur", () => {
     );
   });
 
+  it("recharge une page trop ancienne, sans annoncer d'échec", async () => {
+    const reload = vi.fn();
+    vi.stubGlobal("location", { ...window.location, reload });
+    window.sessionStorage.clear();
+    mocked.playerCommand.mockRejectedValueOnce(
+      Object.assign(new Error("inconnue"), { name: "UnrecognizedActionError" }),
+    );
+    const settled = vi.fn();
+    createServerRepositories().player.openBooster().then(settled, settled);
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledOnce());
+    expect(settled).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
   it("sert le catalogue sans passer par le serveur", async () => {
     const { clubs, albums } = createServerRepositories();
     expect((await clubs.list()).length).toBeGreaterThan(100);
