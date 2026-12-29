@@ -34,6 +34,8 @@ La composition des divisions vient de Wikipédia (CC BY-SA 4.0), les communes de
 
 ## Visuels
 
+Pour un partenaire, joindre le kit média : `site/public/kit-media-rugby-tcg.pdf`.
+
 Les blasons sont dessinés pour le jeu : aucun n'est un logo officiel. Le préciser à qui publie une carte.
 
 | Visuel                                 | Fichier                             | Taille     |

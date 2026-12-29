@@ -80,6 +80,10 @@ Pour publier :
 
 Pour relire les pages avant : mettre les `essaye` à `true` sans committer, puis `LAUNCH_AT=2020-01-01 pnpm --filter ./site build`. Règles : rien sans source (sinon « non précisé »), ni logo, ni visuel, ni note, ni texte recopié.
 
+## Kit média
+
+`public/kit-media-rugby-tcg.pdf`, proposé sur `/partenaires/` et à joindre aux messages (`docs/presse.md`). Fabriqué par `pnpm --filter site kit-media` (`CHROMIUM=<chemin>` si Playwright n'a pas son navigateur) ; les nombres de clubs viennent du catalogue. À relancer au changement de saison. Une fois le jeu ouvert : y ajouter l'audience et retirer « pas encore ouvert ».
+
 ## Vérifications
 
 Job **Site** de `ci.yml`, sur chaque PR et sur `main`. En local, dans l'ordre :
