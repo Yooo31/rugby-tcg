@@ -91,7 +91,10 @@ export function playSound(name: SoundName, delayMs = 0): () => void {
 
   return () => {
     isCancelled = true;
-    if (audio.currentTime < at) source?.stop();
+    if (!source || audio.currentTime >= at) return;
+    source.stop();
+    // Oublié tout de suite : le relancer ne doit pas repousser cet arrêt.
+    playing.delete(source);
   };
 }
 
