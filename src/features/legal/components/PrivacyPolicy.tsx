@@ -1,11 +1,12 @@
 import { INACTIVE_ACCOUNT_YEARS, MINIMUM_AGE } from "@/domain";
+import { MeasureSettings } from "@/features/measure";
 import { EDITOR } from "../lib/editor";
 import { LegalPage } from "./LegalPage";
 
 /** Politique de confidentialité (RGPD). */
 export function PrivacyPolicy() {
   return (
-    <LegalPage title="Confidentialité" updatedOn="26 décembre 2026">
+    <LegalPage title="Confidentialité" updatedOn="29 décembre 2026">
       <section>
         <h2>Qui est responsable de vos données ?</h2>
         <p>
@@ -78,10 +79,25 @@ export function PrivacyPolicy() {
             moment.
           </li>
         </ul>
+        <p>Pas de publicité, pas de revente.</p>
+      </section>
+
+      <section id="mesure">
+        <h2>Cookies et mesure d&apos;audience</h2>
         <p>
-          Pas de publicité, pas de revente, pas de pistage : le seul cookie est
-          celui qui garde votre session ouverte.
+          Deux cookies sont nécessaires et ne demandent pas votre accord : celui
+          qui garde votre session ouverte, et celui qui retient six mois votre
+          choix ci-dessous.
         </p>
+        <p>
+          Avec votre accord seulement, Google Analytics compte les visites du
+          jeu et de rugby-tcg.fr : pages vues, provenance, type d&apos;appareil,
+          pays. Il dépose des cookies (_ga) qui s&apos;effacent au bout de
+          treize mois. Google garde ces données quatorze mois au plus. Elles ne
+          sont liées ni à votre pseudo ni à votre e-mail, et ne servent pas à la
+          publicité. Refuser ne change rien au jeu.
+        </p>
+        <MeasureSettings />
       </section>
 
       <section>
@@ -108,6 +124,11 @@ export function PrivacyPolicy() {
             d&apos;erreur seulement, sans adresse e-mail, adresse IP ni cookie.
           </li>
           <li>
+            Google Ireland Limited : mesure d&apos;audience, avec votre accord
+            seulement. Des données peuvent être traitées aux États-Unis
+            (policies.google.com/privacy/frameworks).
+          </li>
+          <li>
             Le service de notification de votre navigateur (Google, Apple ou
             Mozilla), qui ne reçoit que le contenu des notifications.
           </li>
@@ -115,7 +136,7 @@ export function PrivacyPolicy() {
         <p>
           Les transferts hors de l&apos;Union européenne (Vercel, Sentry) sont
           encadrés par les clauses contractuelles types de la Commission
-          européenne.
+          européenne. Pour Google, voir ci-dessus.
         </p>
       </section>
 

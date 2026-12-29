@@ -1,0 +1,74 @@
+---
+/**
+ * Accord pour la mesure d'audience, commun au jeu et au site
+ * (`src/lib/measure.ts`). Rien n'est chargé avant l'accord ; ne pas répondre
+ * vaut refus. Caché tant que le script n'a pas reconnu le vrai domaine.
+ */
+---
+
+<section class="mesure" aria-label="Mesure d’audience" data-mesure hidden>
+  <p>Pouvons-nous compter votre visite avec Google Analytics ? Sans publicité, et rien ne change si vous refusez. <a href="/mentions-legales/#mesure">En savoir plus</a></p>
+  <div>
+    <button type="button" class="bouton clair" data-choix="denied">Refuser</button>
+    <button type="button" class="bouton clair" data-choix="granted">Accepter</button>
+  </div>
+</section>
+
+<script>
+  import { choiceCookie, isMeasured, readChoice, startMeasure, stopMeasure, trackPage, type MeasureChoice } from "@/lib/measure";
+
+  const bandeau = document.querySelector<HTMLElement>("[data-mesure]")!;
+  const rouvrir = document.querySelector<HTMLElement>("[data-mesure-rouvrir]");
+
+  const compter = () => {
+    startMeasure();
+    trackPage();
+  };
+
+  if (isMeasured(location.hostname)) {
+    const choix = readChoice(document.cookie);
+    bandeau.hidden = choix !== null;
+    if (choix === "granted") compter();
+    if (rouvrir) {
+      rouvrir.hidden = false;
+      rouvrir.addEventListener("click", () => {
+        bandeau.hidden = false;
+        bandeau.querySelector("button")?.focus();
+      });
+    }
+    for (const bouton of bandeau.querySelectorAll<HTMLElement>("[data-choix]"))
+      bouton.addEventListener("click", () => {
+        const nouveau = bouton.dataset["choix"] as MeasureChoice;
+        document.cookie = choiceCookie(nouveau);
+        bandeau.hidden = true;
+        if (nouveau === "granted") compter();
+        else stopMeasure();
+      });
+  }
+</script>
+
+<style>
+  .mesure {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+    display: grid;
+    gap: 1rem;
+    max-width: 34rem;
+    margin-inline: auto;
+    padding: 1.25rem var(--marge) max(1.25rem, env(safe-area-inset-bottom));
+    border-radius: 1.25rem 1.25rem 0 0;
+    background: var(--papier);
+    color: var(--encre);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+  }
+  .mesure[hidden] {
+    display: none;
+  }
+  .mesure div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+</style>

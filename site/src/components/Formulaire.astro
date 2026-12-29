@@ -26,6 +26,7 @@ const { vers, bouton, merci } = Astro.props;
 </form>
 
 <script>
+  import { trackEvent } from "@/lib/measure";
   import { envoyer } from "../lib/envoi";
 
   type Saisie = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
@@ -74,6 +75,8 @@ const { vers, bouton, merci } = Astro.props;
           ? ({ etat: "recu" } as const)
           : await envoyer(formulaire.action, new FormData(formulaire));
       if (resultat.etat === "recu") {
+        // Nom prévu par Google pour un contact laissé ; sans effet sans accord.
+        trackEvent("generate_lead");
         const fin = document.createElement("p");
         fin.className = "merci";
         fin.setAttribute("role", "status");
