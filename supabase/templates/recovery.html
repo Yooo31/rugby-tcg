@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Choisissez un nouveau mot de passe</title>
+  </head>
+  <body style="margin: 0; padding: 0; background: #ebe0bd">
+    <div style="display: none; max-height: 0; overflow: hidden">
+      Votre lien pour changer de mot de passe.
+    </div>
+    <table
+      role="presentation"
+      width="100%"
+      cellpadding="0"
+      cellspacing="0"
+      style="background: #ebe0bd"
+    >
+      <tr>
+        <td align="center" style="padding: 24px 12px">
+          <table
+            role="presentation"
+            width="100%"
+            cellpadding="0"
+            cellspacing="0"
+            style="
+              max-width: 480px;
+              background: #f7f1dc;
+              border-radius: 16px;
+              font-family: Arial, Helvetica, sans-serif;
+              color: #1c2b22;
+            "
+          >
+            <tr>
+              <td
+                align="center"
+                style="
+                  padding: 20px;
+                  background: #153429;
+                  border-radius: 16px 16px 0 0;
+                  color: #eef4f0;
+                  font-size: 22px;
+                  font-weight: bold;
+                  letter-spacing: 1px;
+                "
+              >
+                RUGBY <span style="color: #37d67f">TCG</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 28px 24px 8px">
+                <h1
+                  style="margin: 0 0 12px; font-size: 24px; line-height: 30px"
+                >
+                  Choisissez un nouveau mot de passe
+                </h1>
+                <p style="margin: 0; font-size: 16px; line-height: 24px">
+                  Vous avez demandé à changer le mot de passe de votre compte
+                  Rugby TCG.
+                </p>
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="padding: 20px 24px">
+                <a
+                  href="{{ .RedirectTo }}&amp;token_hash={{ .TokenHash }}&amp;type=recovery"
+                  style="
+                    display: inline-block;
+                    padding: 14px 28px;
+                    background: #37d67f;
+                    border-radius: 12px;
+                    color: #05090d;
+                    font-size: 17px;
+                    font-weight: bold;
+                    text-decoration: none;
+                  "
+                  >Changer mon mot de passe</a
+                >
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 0 24px 28px;
+                  color: #4b5b50;
+                  font-size: 14px;
+                  line-height: 21px;
+                "
+              >
+                <p style="margin: 0 0 12px">
+                  Ce lien ne sert qu'une fois et expire au bout d'une heure.
+                  Vous n'avez rien demandé ? Ignorez cet e-mail : votre mot de
+                  passe ne change pas.
+                </p>
+                <p style="margin: 0">
+                  Le bouton ne marche pas ? Copiez cette adresse dans votre
+                  navigateur :<br />
+                  <a
+                    href="{{ .RedirectTo }}&amp;token_hash={{ .TokenHash }}&amp;type=recovery"
+                    style="color: #2b5849; word-break: break-all"
+                    >{{ .RedirectTo }}&amp;token_hash={{ .TokenHash }}&amp;type=recovery</a
+                  >
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
