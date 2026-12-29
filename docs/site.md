@@ -98,7 +98,7 @@ Projet Vercel **rugby-tcg-site**, à part de celui du jeu : même dépôt, dossi
 
 - `main` met le site en production, les autres branches en ont un aperçu. Pas de secret ni de hook : le site n'a pas de base à migrer, et `main` ne reçoit que du code vérifié par la CI.
 - Rien n'est reconstruit si ni `site/`, ni `src/`, ni le verrou des dépendances n'ont changé (`ignoreCommand`).
-- **Domaine** : l'adresse du site (canoniques, plan, images de partage) suit le domaine de production du projet. Tant que ce n'est pas `rugby-tcg.fr`, les pages demandent à Google de ne pas les indexer (`src/lib/adresse.ts`). Après avoir branché le domaine : « Ouvrir le site aux moteurs », plus bas.
+- **Domaine** : `rugby-tcg.fr`, `www` redirige vers lui (DNS : `docs/exploitation.md`). L'adresse du site (canoniques, plan, images de partage) suit le domaine de production du projet ; si ce n'est pas `rugby-tcg.fr` (aperçus), les pages demandent à Google de ne pas les indexer (`src/lib/adresse.ts`). Un changement de domaine ne vaut qu'après une nouvelle construction : `ignoreCommand` annule un simple _Redeploy_ si le code n'a pas changé.
 - **Revenir en arrière** : Vercel → rugby-tcg-site → Deployments → l'ancien → _Instant Rollback_.
 
 ### Ouvrir le site aux moteurs (#185)
@@ -116,7 +116,7 @@ Une fois `rugby-tcg.fr` branché, dans l'ordre :
 
 Pré-inscription (accueil), partenaires et clubs. Le site n'a pas de serveur : il envoie au jeu, `POST /api/site/pre-inscription` ou `/api/site/demande`, qui valide et enregistre (feature `site-forms`, tables `waitlist` et `site_requests`).
 
-- **Adresse** : `FORMULAIRES` (`site/src/lib/etat.ts`), à passer sur `app.rugby-tcg.fr` avec le domaine. `FORMS_URL` la remplace en local : lancer le jeu avec `PUBLIC_SITE_ORIGINS=http://localhost:4130`, construire le site avec `FORMS_URL=http://localhost:3000/api/site`.
+- **Adresse** : `FORMULAIRES` (`site/src/lib/etat.ts`), sur `app.rugby-tcg.fr`. `FORMS_URL` la remplace en local : lancer le jeu avec `PUBLIC_SITE_ORIGINS=http://localhost:4130`, construire le site avec `FORMS_URL=http://localhost:3000/api/site`.
 - **Origines acceptées** : `features/site-forms/lib/origins.ts`. Un aperçu Vercel du site n'en fait pas partie : ses formulaires répondent « L'envoi n'a pas abouti », ce qui évite de remplir la base de production avec des essais.
 - **Abus** : origine, 20 envois par adresse IP toutes les dix minutes (une empreinte, effacée après une heure), champ piège. Turnstile (#15) si cela ne suffit pas.
 - **Lecture** : `/admin/site` (demandes à traiter, dernières adresses, export CSV, désinscription). Aucune alerte à l'arrivée d'une demande tant que l'envoi d'e-mails (#14) n'est pas branché.
