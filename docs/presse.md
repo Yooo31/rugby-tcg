@@ -43,7 +43,7 @@ Les blasons sont dessinés pour le jeu : aucun n'est un logo officiel. Le préci
 | Un booster                             | `site/public/accueil/boosters.webp` | 440 × 547  |
 | Le classeur                            | `site/public/accueil/classeur.webp` | 440 × 547  |
 | La carte de chaque club (371 fichiers) | `site/public/cartes/<club>.webp`    | 320 × 448  |
-| Icône du jeu                           | `public/icons/icon-512.png`         | 512 × 512  |
+| Logo                                   | `public/icons/icon-512.png`         | 512 × 512  |
 
 L'image de partage porte « Bientôt disponible » : la refaire à l'ouverture. Les captures conviennent au web, pas à l'impression.
 
@@ -61,7 +61,6 @@ Rien n'est inventé en attendant : une ligne vide ne se met pas dans un message.
 - Date de lancement (#117) :
 - Chiffres d'audience, avec leur date (tableau de bord `/admin`) :
 - Comptes officiels (#186) :
-- Logo définitif (#91) :
 - Captures en haute définition pour l'impression :
 
 ## Messages

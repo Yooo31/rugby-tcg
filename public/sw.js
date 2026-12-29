@@ -4,7 +4,7 @@
 //   les garder en cache les laisserait lisibles après déconnexion (RGPD).
 //   Hors-ligne, une page simple invite à se reconnecter.
 // - notifications : affichage et ouverture du jeu au clic.
-const CACHE = "rugby-tcg-v2";
+const CACHE = "rugby-tcg-v3";
 
 self.addEventListener("install", () => self.skipWaiting());
 
@@ -72,7 +72,7 @@ self.addEventListener("push", (event) => {
     self.registration.showNotification(message.title, {
       body: message.body,
       icon: "/icons/icon-192.png",
-      badge: "/icons/icon-192.png",
+      badge: "/icons/badge-96.png",
       data: { url: message.url },
     }),
   );

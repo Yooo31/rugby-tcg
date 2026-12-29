@@ -19,7 +19,7 @@ export const DESCRIPTION_LONGUE =
 /** Profils officiels, adresse complète. Un compte n'entre ici qu'une fois créé, avec la même présentation. */
 const COMPTES_OFFICIELS: readonly string[] = [];
 
-/** L'emblème de l'en-tête, en attendant le logo définitif (#91). */
+/** Le logo, généré par `pnpm icons`. */
 const LOGO = "/favicon.svg";
 
 const ID_ORGANISATION = `${ADRESSE}/#organisation`;

@@ -30,7 +30,7 @@ La même fiche partout, mot pour mot : Google et les IA recoupent le site, les r
 - **Adresse** : https://rugby-tcg.fr
 - **Contact** : contact@yoanmartins.fr
 - **Comptes officiels** : aucun pour l'instant. Un compte créé s'ajoute ici et dans `COMPTES_OFFICIELS`, ce qui remplit `sameAs`.
-- **Logo** : l'emblème de l'en-tête (`favicon.svg`), en attendant #91.
+- **Logo** : `favicon.svg`, une main de trois cartes. Dessiné dans `scripts/generate-icons.mjs` ; `pnpm icons` le régénère partout, jeu et site.
 
 Toujours « Rugby TCG », sans variante ; `verifier` le contrôle, avec l'éditeur déclaré sur l'accueil.
 
