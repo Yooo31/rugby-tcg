@@ -11,6 +11,7 @@ const LEGAL_LINKS = [
   { href: TERMS_OF_USE_PATH, label: "CGU" },
   { href: TERMS_OF_SALE_PATH, label: "CGV" },
   { href: PRIVACY_PATH, label: "Confidentialité" },
+  { href: `${PRIVACY_PATH}#mesure`, label: "Cookies" },
   { href: ODDS_PATH, label: "Probabilités" },
   { href: LEGAL_NOTICE_PATH, label: "Mentions légales" },
 ] as const;

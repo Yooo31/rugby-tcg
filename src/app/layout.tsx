@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Geist } from "next/font/google";
+import { Suspense } from "react";
 import { StatusBand } from "@/components/layout/StatusBand";
 import { ServiceWorkerRegistration } from "@/components/layout/ServiceWorkerRegistration";
+import { MeasureBanner } from "@/features/measure";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -48,6 +50,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body>
         <StatusBand />
+        {/* Lit l'adresse de la page, connue seulement à la requête. En tête : le
+            clavier et les lecteurs d'écran y passent d'abord. */}
+        <Suspense fallback={null}>
+          <MeasureBanner />
+        </Suspense>
         {children}
         <ServiceWorkerRegistration />
       </body>

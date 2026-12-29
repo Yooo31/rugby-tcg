@@ -75,13 +75,13 @@ test("accueil : toucher chaque petite carte la soulève", async ({
 test("accueil : chercher son club montre sa carte", async ({ page }) => {
   await page.goto("/");
   const champ = page.getByLabel("Club, ville ou département");
-  await champ.fill("tournefeuille");
+  await champ.fill("colomiers");
   await expect(page.locator("#club li")).toHaveCount(1);
   await champ.press("Enter");
-  await expect(page.locator("#fiche .nom")).toHaveText("AS Tournefeuille");
+  await expect(page.locator("#fiche .nom")).toHaveText("Colomiers Rugby");
   await expect(page.locator("#fiche img")).toHaveAttribute(
     "src",
-    "/cartes/as-tournefeuille.webp",
+    "/cartes/colomiers-rugby.webp",
   );
 
   await champ.fill("zzz");
@@ -169,7 +169,7 @@ test("pré-inscription : explique une erreur, puis confirme", async ({
 test("demandes : une panne ou un refus garde la saisie", async ({ page }) => {
   await page.goto("/espace-clubs/");
   await page.getByLabel("Votre demande").selectOption("correction");
-  await page.getByLabel("Votre club").fill("AS Tournefeuille");
+  await page.getByLabel("Votre club").fill("Colomiers Rugby");
   await page.getByLabel("Votre nom").fill("Léa Martin");
   await page.getByLabel("Votre fonction au club").fill("Présidente");
   await page.getByLabel("E-mail officiel du club").fill("club@test.fr");
@@ -189,5 +189,5 @@ test("demandes : une panne ou un refus garde la saisie", async ({ page }) => {
   );
   await envoyer.click();
   await expect(page.locator("#message-erreur")).toHaveText("Dites-nous.");
-  await expect(page.getByLabel("Votre club")).toHaveValue("AS Tournefeuille");
+  await expect(page.getByLabel("Votre club")).toHaveValue("Colomiers Rugby");
 });
