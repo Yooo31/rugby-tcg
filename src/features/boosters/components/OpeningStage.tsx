@@ -4,6 +4,7 @@ import * as m from "motion/react-m";
 import type { ReactNode, RefObject } from "react";
 import { PendingLabel } from "@/components/ui/pending-label";
 import { IngotAmount } from "@/components/ui/reward";
+import { SoundButton } from "@/components/ui/sound-toggle";
 import { LOCAL_BOOSTER_PRICES } from "@/domain";
 import type { OpenedBooster, ReadyGame } from "@/features/game";
 import { cn } from "@/lib/utils";
@@ -132,6 +133,9 @@ export function OpeningStage({
             isAppearing
             secondary={openingAction(step.opened !== null, has3D, onSkip)}
           />
+        ) : null}
+        {isOverlayOpen ? (
+          <SoundButton className="absolute top-[max(0.5rem,env(safe-area-inset-top))] right-[max(0.5rem,env(safe-area-inset-right))] z-30" />
         ) : null}
       </BoosterOverlay>
       <p role="status" className="sr-only">

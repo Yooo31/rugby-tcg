@@ -16,6 +16,7 @@ export function AlbumReward({
       <AsyncButton
         onAction={onClaim}
         pendingLabel="Récupération…"
+        doneSound="reward"
         doneMessage={`Récupéré : ${gainText(reward)}`}
         block
       >

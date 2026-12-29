@@ -199,6 +199,7 @@ function TrackCell({
         <AsyncButton
           onAction={onClaim}
           pendingLabel="Un instant…"
+          doneSound="reward"
           doneMessage={`Récupéré : ${gainText(reward)}`}
           className="min-h-11 w-full px-1 text-base"
           aria-label={`Récupérer la récompense ${label.toLowerCase()}`}

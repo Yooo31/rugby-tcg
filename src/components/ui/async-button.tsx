@@ -2,6 +2,7 @@
 
 import { Check } from "lucide-react";
 import { useEffect, useState, type ComponentProps } from "react";
+import { playSound, prepareSounds, type SoundName } from "@/lib/sounds";
 import { Button } from "./button";
 import { PendingLabel } from "./pending-label";
 import { useToast } from "./toast";
@@ -22,6 +23,8 @@ interface AsyncButtonProps extends Omit<
   readonly doneMessage?: string;
   /** Coche affichée un instant sur le bouton, là où le joueur regarde. */
   readonly doneLabel?: string;
+  /** Son joué à la réussite, avec l'annonce. */
+  readonly doneSound?: SoundName;
   /** Libellé affiché si l'action échoue, jusqu'au prochain essai. */
   readonly retryLabel?: string;
 }
@@ -37,6 +40,7 @@ export function AsyncButton({
   pendingLabel = "Un instant…",
   doneMessage,
   doneLabel,
+  doneSound,
   retryLabel = "Réessayer",
   disabled,
   children,
@@ -62,9 +66,11 @@ export function AsyncButton({
   const run = async () => {
     if (isBlocked) return;
     setPhase("pending");
+    if (doneSound) prepareSounds(doneSound);
     try {
       await onAction();
       setPhase("done");
+      if (doneSound) playSound(doneSound);
       if (doneMessage) toast.confirm(doneMessage);
     } catch (error) {
       setPhase("failed");

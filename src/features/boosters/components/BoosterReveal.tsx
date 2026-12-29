@@ -2,7 +2,7 @@
 
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
-import { useRef, useState, type ReactNode } from "react";
+import { Fragment, useRef, useState, type ReactNode } from "react";
 import {
   rarityLabel,
   type Club,
@@ -21,6 +21,7 @@ import { cascadeEnd } from "./BoosterSummary";
 import { PulledCardBadge } from "./PulledCardBadge";
 import { faceShownAt, RevealCard, type RevealedCard } from "./RevealCard";
 import { RevealHalo } from "./RevealHalo";
+import { RevealSound } from "./RevealSound";
 import { SparkBurst } from "./SparkBurst";
 
 /** Lumière du résumé : présente, sans gêner la lecture. */
@@ -133,7 +134,16 @@ export function BoosterReveal({
       </div>
 
       {summary ? (
-        summary(faceUp)
+        <>
+          {/* « Tout révéler » : un seul son, celui de la plus belle carte. */}
+          {faceUp < total ? (
+            <RevealSound
+              pull={bestPull({ cards, special })}
+              delayMs={cascadeEnd(total, faceUp) * 1000}
+            />
+          ) : null}
+          {summary(faceUp)}
+        </>
       ) : (
         <>
           <Progress index={index} total={total} />
@@ -167,12 +177,17 @@ export function BoosterReveal({
           </div>
 
           {turn === "back" ? null : (
-            <SparkBurst
-              key={`sparks-${index}`}
-              pull={current.pull}
-              delayMs={faceShownAt(current.pull, index === 0)}
-              cardRef={cardRef}
-            />
+            <Fragment key={`reveal-${index}`}>
+              <SparkBurst
+                pull={current.pull}
+                delayMs={faceShownAt(current.pull, index === 0)}
+                cardRef={cardRef}
+              />
+              <RevealSound
+                pull={current.pull}
+                delayMs={faceShownAt(current.pull, index === 0)}
+              />
+            </Fragment>
           )}
 
           {/*

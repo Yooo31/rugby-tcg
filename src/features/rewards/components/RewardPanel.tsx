@@ -44,6 +44,7 @@ export function RewardPanel({
             block
             onAction={run}
             pendingLabel="Récupération…"
+            doneSound="reward"
           >
             Tout récupérer
           </AsyncButton>

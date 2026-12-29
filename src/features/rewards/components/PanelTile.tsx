@@ -52,6 +52,7 @@ export function ClaimButton({
         await game.claimReward(source);
       }}
       pendingLabel="Récupération…"
+      doneSound="reward"
       doneMessage={`Récupéré : ${gainText(reward)}`}
       className="px-3"
     >

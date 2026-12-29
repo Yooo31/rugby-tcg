@@ -17,6 +17,7 @@ import { albumClubs, albumReward, type Album, type Club } from "@/domain";
 import { ClubCrest } from "@/features/cards";
 import type { ReadyGame } from "@/features/game";
 import { prefersReducedMotion } from "@/lib/motion";
+import { playSound } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 import { regionElement } from "../lib/region-element";
 import styles from "./Tour.module.css";
@@ -65,6 +66,7 @@ export function Feast({
     place?.focus({ preventScroll: true });
   });
   useEffect(() => () => leave(), []);
+  useEffect(() => playSound("album"), []);
   useEffect(() => {
     if (prefersReducedMotion()) return;
     // Certains navigateurs n'ont pas de vibreur (iPhone, ordinateur).
@@ -128,6 +130,7 @@ export function Feast({
             block
             onAction={claim}
             pendingLabel="Récupération…"
+            doneSound="reward"
             doneMessage={isLast ? gainText(reward) : undefined}
           >
             Prendre <IngotAmount amount={reward.ingots} />
