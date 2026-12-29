@@ -50,7 +50,7 @@ export function RewardPanel({
         ) : null
       }
     >
-      <KeepFocus count={count}>
+      <KeepFocus watched={count}>
         {refusal ? (
           <p role="alert" className="mb-4 text-sm font-semibold text-pretty">
             {refusal}
@@ -62,18 +62,21 @@ export function RewardPanel({
   );
 }
 
-/** Le bouton touché disparaît avec sa récompense : le clavier reste dans le panneau. */
-function KeepFocus({
-  count,
+/**
+ * Le bouton touché disparaît avec sa récompense : le clavier reste dans le
+ * panneau à chaque changement de `watched`.
+ */
+export function KeepFocus({
+  watched,
   children,
 }: {
-  readonly count: number;
+  readonly watched: string | number;
   readonly children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (document.activeElement === document.body) ref.current?.focus();
-  }, [count]);
+  }, [watched]);
   return (
     <div ref={ref} tabIndex={-1} className="outline-none">
       {children}

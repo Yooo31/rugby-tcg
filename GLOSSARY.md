@@ -86,8 +86,8 @@ Un objectif du jour, le même pour tous les joueurs, qui avance aux ouvertures d
 _À éviter_ : quête, défi
 
 **Mission de bienvenue** :
-Un objectif fait une seule fois par compte pour guider un nouveau joueur (ouvrir son premier booster, puis activer les notifications), sans date, et dont la récompense se récupère d'un geste.
-_À éviter_ : tutoriel, quête de départ
+Un objectif fait une seule fois par compte pour guider un nouveau joueur (ouvrir son premier booster, ajouter le jeu à l'écran d'accueil, puis activer les notifications), sans date, et dont la récompense se récupère d'un geste. **Proposée** sur téléphone, elle prend la place d'une mission du jour jusqu'à sa réussite.
+_À éviter_ : tutoriel, quête de départ, mission bloquée
 
 **Série** :
 Le nombre de jours de connexion consécutifs, à l'heure de Paris.

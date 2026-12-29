@@ -1,9 +1,9 @@
 "use client";
 
-import { Bell, Check, Lock, Package } from "lucide-react";
+import { Bell, Check, Lock, Package, Smartphone } from "lucide-react";
 import { RewardLabel } from "@/components/ui/reward";
 import {
-  hasWelcomeToShow,
+  welcomeSection,
   type PendingReward,
   type WelcomeMissionId,
   type WelcomeMissionProgress,
@@ -13,14 +13,16 @@ import { InstallAppCard } from "@/features/install";
 import { NotificationsToggle } from "@/features/notifications";
 import { ClaimButton, PanelTile } from "./PanelTile";
 
-const ICONS = {
+export const WELCOME_ICONS = {
   "first-booster": Package,
+  install: Smartphone,
   notifications: Bell,
 } as const satisfies Record<WelcomeMissionId, unknown>;
 
 /**
  * Missions de bienvenue, en tête du panneau Missions, tant qu'une n'est pas
- * récupérée. La seconde se débloque quand la première est prise.
+ * récupérée. Celle qui prend la place d'une mission du jour est montrée avec
+ * les missions du jour, pas ici.
  */
 export function WelcomeMissions({
   game,
@@ -29,7 +31,8 @@ export function WelcomeMissions({
   readonly game: ReadyGame;
   readonly rewards: readonly PendingReward[];
 }) {
-  if (!hasWelcomeToShow(game.welcomeMissions)) return null;
+  const missions = welcomeSection(game.welcomeMissions);
+  if (missions.length === 0) return null;
   return (
     <section aria-labelledby="welcome-missions-title" className="mb-5">
       <h3
@@ -39,7 +42,7 @@ export function WelcomeMissions({
         Bienvenue
       </h3>
       <ul className="grid gap-2.5">
-        {game.welcomeMissions.map((entry) => (
+        {missions.map((entry) => (
           <WelcomeTile
             key={entry.mission.id}
             game={game}
@@ -75,7 +78,7 @@ function WelcomeTile({
       <RewardLabel reward={mission.reward} className="text-ink text-base" />
     );
   };
-  const icon = isDone ? Check : isUnlocked ? ICONS[mission.id] : Lock;
+  const icon = isDone ? Check : isUnlocked ? WELCOME_ICONS[mission.id] : Lock;
 
   return (
     <PanelTile icon={icon} isDone={isDone} action={renderAction()}>

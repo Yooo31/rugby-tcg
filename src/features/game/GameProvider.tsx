@@ -17,6 +17,7 @@ import type {
   CosmeticId,
   Leaderboard,
   LocalArea,
+  ProposableMissionId,
   PlayerSnapshot,
   RegionId,
   RewardSource,
@@ -49,6 +50,12 @@ interface GameActions {
   readonly openLocalBooster: (area: LocalArea) => Promise<OpenedBooster>;
   readonly buyCosmetic: (cosmeticId: CosmeticId) => Promise<void>;
   readonly equipCosmetic: (cosmeticId: CosmeticId) => Promise<void>;
+  /** Une mission de bienvenue vient d'être proposée sur ce téléphone. */
+  readonly proposeWelcomeMission: (
+    missionId: ProposableMissionId,
+  ) => Promise<void>;
+  /** Le jeu est ouvert depuis l'écran d'accueil. */
+  readonly completeInstallMission: () => Promise<void>;
   readonly setUsername: (username: string) => Promise<void>;
   /** Classement du moment (non partagé : chaque écran le demande au besoin). */
   readonly loadLeaderboard: (region: RegionId | null) => Promise<Leaderboard>;
@@ -192,6 +199,9 @@ export function GameProvider({
         publish(store.claimSeasonTier(tier, track)),
       buyCosmetic: (cosmeticId) => publish(store.buyCosmetic(cosmeticId)),
       equipCosmetic: (cosmeticId) => publish(store.equipCosmetic(cosmeticId)),
+      proposeWelcomeMission: (missionId) =>
+        publish(store.proposeWelcomeMission(missionId)),
+      completeInstallMission: () => publish(store.completeInstallMission()),
       setUsername: (username) => publish(store.setUsername(username)),
       loadLeaderboard: (region) => leaderboard.get(region),
       refresh: () => publish(store.get()),

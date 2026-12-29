@@ -17,6 +17,9 @@ import {
   claimMission,
   claimSeasonTier,
   claimWelcomeMission,
+  completeInstallMission,
+  dailySlotMission,
+  proposeWelcomeMission,
   claimStreak,
   drawBooster,
   drawVipBooster,
@@ -57,6 +60,7 @@ import {
   type EquippedCosmetics,
   type Giveaway,
   type IngotPackId,
+  type MissionContext,
   type MissionLog,
   type OwnedCard,
   type PlayerSnapshot,
@@ -141,6 +145,12 @@ export const EMPTY_PLAYER_RECORD: PlayerRecord = {
  */
 const welcomeFacts = (record: PlayerRecord) => ({
   hasOpenedBooster: record.collection.length > 0,
+});
+
+/** Ce qui change les missions du jour de ce joueur à cet instant. */
+const missionContext = (record: PlayerRecord, at: Date): MissionContext => ({
+  isVip: isVipAt(record, at),
+  isSlotTaken: dailySlotMission(record.welcomeMissions) !== null,
 });
 
 /** Le joueur est-il VIP à cet instant ? */
@@ -294,7 +304,7 @@ export function createPlayerRepository({
     ),
     missions: missionProgress(
       missionLogFor(record.missions, toDayKey(at)),
-      isVipAt(record, at),
+      missionContext(record, at),
     ),
     welcomeMissions: welcomeProgress(
       record.welcomeMissions,
@@ -367,7 +377,7 @@ export function createPlayerRepository({
         missionLogFor(record.missions, toDayKey(openedAt)),
         pulled,
         clubsById,
-        isVipAt(record, openedAt),
+        missionContext(record, openedAt),
       );
       // Tirée après les clubs, en plus d'eux : le booster garde ses cartes.
       const specialId = rollSpecialCard(rng);
@@ -481,7 +491,7 @@ export function createPlayerRepository({
         const { log, reward } = claimMission(
           missionLogFor(record.missions, toDayKey(at)),
           missionId,
-          isVipAt(record, at),
+          missionContext(record, at),
         );
         return {
           ...record,
@@ -509,6 +519,22 @@ export function createPlayerRepository({
           wallet: grantReward(record.wallet, reward),
         };
       }),
+
+    proposeWelcomeMission: (missionId) =>
+      update((record) => ({
+        ...record,
+        welcomeMissions: proposeWelcomeMission(
+          record.welcomeMissions,
+          welcomeFacts(record),
+          missionId,
+        ),
+      })),
+
+    completeInstallMission: () =>
+      update((record) => ({
+        ...record,
+        welcomeMissions: completeInstallMission(record.welcomeMissions),
+      })),
 
     claimSeasonTier: (tier, track) =>
       update((record, { at, season: currentSeason }) => {

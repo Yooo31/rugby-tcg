@@ -43,7 +43,8 @@ function unique(page, quoi, texte) {
 
 /** L'accueil dit qui publie le jeu : sans ce lien, Google ne rattache pas le jeu à ses comptes. */
 function verifierEditeur(donnees) {
-  const deType = (type) => donnees.filter((d) => d["@type"] === type);
+  const deType = (type) =>
+    donnees.filter((d) => [d["@type"]].flat().includes(type));
   const [organisation, ...autres] = deType("Organization");
   if (!organisation || autres.length > 0)
     return defauts.push(`${ACCUEIL} : il faut une Organization, et une seule`);

@@ -2,6 +2,7 @@ interface Entry {
   readonly email: string;
   readonly consentVersion: string;
   readonly createdAt: Date;
+  readonly source: string | null;
 }
 
 /**
@@ -10,8 +11,8 @@ interface Entry {
  */
 export function waitlistCsv(entries: readonly Entry[]): string {
   const rows = entries.map(
-    ({ email, consentVersion, createdAt }) =>
-      `${email},${createdAt.toISOString()},${consentVersion}`,
+    ({ email, consentVersion, createdAt, source }) =>
+      `${email},${createdAt.toISOString()},${consentVersion},${source ?? ""}`,
   );
-  return ["email,accord_le,texte_accepte", ...rows, ""].join("\r\n");
+  return ["email,accord_le,texte_accepte,provenance", ...rows, ""].join("\r\n");
 }

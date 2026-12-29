@@ -12,6 +12,8 @@ interface PaperSheetProps {
   readonly onClose: () => void;
   /** Action principale, toujours visible sous le contenu qui défile. */
   readonly footer?: ReactNode;
+  /** Le panneau s'ouvre sans geste du joueur (voir `useModalDialog`). */
+  readonly opensItself?: boolean;
   readonly children: ReactNode;
 }
 
@@ -25,9 +27,10 @@ export function PaperSheet({
   isOpen,
   onClose,
   footer,
+  opensItself,
   children,
 }: PaperSheetProps) {
-  const dialogProps = useModalDialog(isOpen, onClose);
+  const dialogProps = useModalDialog(isOpen, onClose, opensItself);
   const titleId = useId();
 
   return (

@@ -1,4 +1,8 @@
-import { NOTIFICATIONS_REWARD, RewardNotClaimableError } from "@/domain";
+import {
+  INSTALL_REWARD,
+  NOTIFICATIONS_REWARD,
+  RewardNotClaimableError,
+} from "@/domain";
 import { createSeededRng } from "@/lib/rng";
 import { createAuthUser, createTestPrisma, seedClubs } from "@/test/db";
 import { CATALOG_ALBUMS, CLUB_CATALOG } from "../catalog";
@@ -74,6 +78,35 @@ describe("missions de bienvenue en base", () => {
     });
     await subscribe(playerId);
     expect(await statuses(repository)).toEqual([
+      ["notifications", "claimable"],
+    ]);
+  });
+
+  it("garde une mission proposée, qui prend la place d'une mission du jour", async () => {
+    const { playerId, repository } = await newPlayer();
+    // Avant le premier booster, rien n'est proposé.
+    expect(
+      (await repository.proposeWelcomeMission("install")).missions,
+    ).toHaveLength(2);
+    await repository.openBooster();
+    await repository.claimWelcomeMission("first-booster");
+    await repository.proposeWelcomeMission("install");
+    expect((await repository.get()).missions).toHaveLength(1);
+
+    const installed = await repository.completeInstallMission();
+    expect(installed.missions).toHaveLength(2);
+    const before = installed.ingots;
+    const claimed = await repository.claimWelcomeMission("install");
+    expect(claimed.ingots).toBe(before + INSTALL_REWARD.ingots);
+
+    // L'abonnement réussit une mission seulement proposée.
+    await repository.proposeWelcomeMission("notifications");
+    expect((await repository.get()).missions).toHaveLength(1);
+    await subscribe(playerId);
+    expect((await repository.get()).missions).toHaveLength(2);
+    expect(await statuses(repository)).toEqual([
+      ["first-booster", "claimed"],
+      ["install", "claimed"],
       ["notifications", "claimable"],
     ]);
   });
