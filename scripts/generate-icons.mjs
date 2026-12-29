@@ -33,12 +33,19 @@ const legendary = `<path d="M34 70.5h20" stroke="${GOLD}" stroke-width="3.2"/><p
 
 /**
  * Le logo : une main de trois cartes, rare, épique et légendaire. `scale` réduit
- * le motif pour la zone de sécurité des icônes « maskable ».
+ * le motif des icônes « maskable » : la carte du milieu tient dans la zone sûre,
+ * les deux autres peuvent être rognées par un masque rond.
  */
 function logoSvg(size, { scale = 1, rounded = true } = {}) {
   const radius = rounded ? 22 : 0;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 100 100"><clipPath id="icone"><rect width="100" height="100" rx="${radius}"/></clipPath><g clip-path="url(#icone)"><rect width="100" height="100" fill="${FIELD}"/><g transform="translate(50 50) scale(${scale}) translate(-50 -50)">${card(-21, RARE)}${card(21, EPIC)}${card(0, GOLD, legendary)}</g></g></svg>\n`;
 }
+
+/**
+ * Pastille des notifications d'Android, qui n'en garde que la transparence : le
+ * ballon seul, en blanc, coutures et bouts percés.
+ */
+const BADGE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="28 24 44 44"><mask id="perce"><rect x="28" y="24" width="44" height="44" fill="#fff"/><g transform="rotate(-32 50 46)" fill="none" stroke="#000" stroke-width="2.4"><path d="M31.5 46q18.5-8.3 37 0M31.5 46q18.5 12 37 0M39.3 32q3.7 14 0 28M60.7 32q-3.7 14 0 28"/></g></mask><g mask="url(#perce)"><path d="${BALL}" transform="rotate(-32 50 46)" fill="#fff"/></g></svg>`;
 
 const ICONS = [
   { file: "icon-192.png", size: 192 },
@@ -53,6 +60,10 @@ for (const { file, size, ...options } of ICONS) {
     .png()
     .toFile(`public/icons/${file}`);
 }
+await sharp(Buffer.from(BADGE), { density: 300 })
+  .resize(96, 96)
+  .png()
+  .toFile("public/icons/badge-96.png");
 await writeFile("src/app/icon.svg", logoSvg(64));
 // Le site public a le même logo, en-tête et données structurées comprises.
 await writeFile("site/public/favicon.svg", logoSvg(512));
