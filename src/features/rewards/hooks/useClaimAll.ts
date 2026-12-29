@@ -5,6 +5,7 @@ import { gainText } from "@/components/ui/reward";
 import { useToast } from "@/components/ui/toast";
 import { pendingRewards, type PendingReward } from "@/domain";
 import { gameErrorMessage, type ReadyGame } from "@/features/game";
+import { playSound, prepareSounds } from "@/lib/sounds";
 import { claimAll } from "../lib/claim-all";
 
 /** « Tout récupérer » : enchaîne les récompenses, annonce le total, explique un refus. */
@@ -18,6 +19,7 @@ export function useClaimAll(
 
   const run = async () => {
     setRefusal(null);
+    prepareSounds("reward");
     const result = await claimAll(
       pendingRewards(game, game).filter(concerns),
       async ({ source }) =>
@@ -25,6 +27,7 @@ export function useClaimAll(
     );
     const gain =
       result.claimed > 0 ? `Récupéré : ${gainText(result.total)}` : null;
+    if (gain) playSound("reward");
     if (result.refusal === null) {
       if (gain) toast.confirm(gain);
       return;

@@ -1,7 +1,13 @@
 import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { playSound } from "@/lib/sounds";
 import { AsyncButton } from "./async-button";
 import { ToastProvider } from "./toast";
+
+vi.mock("@/lib/sounds", () => ({
+  playSound: vi.fn(),
+  prepareSounds: vi.fn(),
+}));
 
 function renderButton(onAction: () => Promise<void>) {
   render(
@@ -9,6 +15,7 @@ function renderButton(onAction: () => Promise<void>) {
       <AsyncButton
         onAction={onAction}
         pendingLabel="Paiement…"
+        doneSound="reward"
         doneMessage="Paiement validé : +1 booster"
         aria-label="Acheter un booster"
       >
@@ -19,6 +26,8 @@ function renderButton(onAction: () => Promise<void>) {
 }
 
 describe("AsyncButton", () => {
+  beforeEach(() => vi.clearAllMocks());
+
   it("dit que le paiement est en cours, puis qu'il est validé", async () => {
     let settle = () => {};
     renderButton(() => new Promise<void>((resolve) => (settle = resolve)));
@@ -33,7 +42,9 @@ describe("AsyncButton", () => {
     expect(pending).toHaveAttribute("aria-busy", "true");
     expect(screen.getByRole("status")).toBeEmptyDOMElement();
 
+    expect(playSound).not.toHaveBeenCalled();
     await act(async () => settle());
+    expect(playSound).toHaveBeenCalledExactlyOnceWith("reward");
     expect(screen.getByRole("status")).toHaveTextContent(
       "Paiement validé : +1 booster",
     );
@@ -49,5 +60,6 @@ describe("AsyncButton", () => {
       "Pas assez de lingots.",
     );
     expect(screen.getByText("Réessayer")).toBeInTheDocument();
+    expect(playSound).not.toHaveBeenCalled();
   });
 });

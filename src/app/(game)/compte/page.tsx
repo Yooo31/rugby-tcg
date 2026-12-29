@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ScreenHeader } from "@/components/layout/ScreenHeader";
 import { PaperSection } from "@/components/ui/paper-section";
+import { SoundToggle } from "@/components/ui/sound-toggle";
 import { RowLink } from "@/components/ui/row-link";
 import { CATALOG_SEASON } from "@/data";
 import { AdminLink } from "@/features/admin/server";
@@ -51,6 +52,10 @@ export default function AccountPage() {
 
       <PaperSection title="Notifications">
         <NotificationsToggle />
+      </PaperSection>
+
+      <PaperSection title="Son">
+        <SoundToggle />
       </PaperSection>
 
       <PaperSection title="Parrainage">

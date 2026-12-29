@@ -4,12 +4,13 @@ import * as m from "motion/react-m";
 import type { ReactNode, RefObject } from "react";
 import { PendingLabel } from "@/components/ui/pending-label";
 import { IngotAmount } from "@/components/ui/reward";
+import { SoundButton } from "@/components/ui/sound-toggle";
 import { LOCAL_BOOSTER_PRICES } from "@/domain";
 import type { OpenedBooster, ReadyGame } from "@/features/game";
 import { cn } from "@/lib/utils";
 import { SHAKE_DURATION_MS } from "../hooks/useOpeningShow";
 import { canPlay3D } from "../hooks/usePackScene";
-import { bestPull, bestPullLabel } from "../lib/best-pull";
+import { bestPull, bestPullLabel, OPENING_SOUNDS } from "../lib/best-pull";
 import {
   boostersLeft,
   canOpen,
@@ -131,6 +132,12 @@ export function OpeningStage({
           <OverlayActions
             isAppearing
             secondary={openingAction(step.opened !== null, has3D, onSkip)}
+          />
+        ) : null}
+        {isOverlayOpen ? (
+          <SoundButton
+            upcoming={OPENING_SOUNDS}
+            className="absolute top-[max(0.5rem,env(safe-area-inset-top))] right-[max(0.5rem,env(safe-area-inset-right))] z-30"
           />
         ) : null}
       </BoosterOverlay>
