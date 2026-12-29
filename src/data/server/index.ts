@@ -9,7 +9,6 @@ import { postgresPlayerRepository } from "./player-repository";
 export { SeasonOverlapError, type AdminSeason } from "./admin";
 export { PromotionTooCloseError } from "./promotions";
 export type { CreditOutcome } from "./purchases";
-export type { CampaignKind } from "./site-emails";
 import { createPrismaLeaderboard } from "./leaderboard";
 import { createPostgresRateLimiter } from "./rate-limit";
 import {

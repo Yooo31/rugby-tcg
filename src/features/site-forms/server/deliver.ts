@@ -1,10 +1,6 @@
 import "server-only";
 import { CLUB_CATALOG } from "@/data/catalog";
-import {
-  createServerRateLimiter,
-  siteEmailData,
-  type CampaignKind,
-} from "@/data/server";
+import { createServerRateLimiter, siteEmailData } from "@/data/server";
 import { createMailer, type Mailer } from "@/features/emails/server";
 import { EDITOR } from "@/features/legal/server";
 import { parseAdminEmails } from "@/lib/admins";
@@ -85,7 +81,7 @@ async function alertAdmins(service: Mailer): Promise<void> {
 }
 
 /** L'e-mail d'une campagne tel que le recevra le porteur de `token`. */
-export function campaignMessage(campaign: Campaign, token: string) {
+function campaignMessage(campaign: Campaign, token: string) {
   const { leave, oneClick } = emailLinks(gameUrl(), token);
   return {
     content: campaignEmail(campaign, {
@@ -148,28 +144,46 @@ async function deliverCampaigns(service: Mailer): Promise<void> {
   await siteEmailData.removeBlocked(await service.blockedSince(since));
 
   const limit = Math.min(BATCH, await siteEmailData.budget());
-  if (limit === 0) return;
-  let refusals: { kind: CampaignKind; email: string }[] = [];
-  for (const { kind, email, token } of await siteEmailData.nextRecipients(
-    limit,
-  )) {
-    // Réservé avant l'envoi : mieux vaut un e-mail manqué que reçu deux fois.
-    if (!(await siteEmailData.claimSend(kind, email))) continue;
-    const outcome = await service.send({
-      to: email,
-      ...campaignMessage(kind, token),
-    });
-    if (outcome === "failed") {
-      await siteEmailData.settleSend(kind, email, null);
-      return;
-    }
-    if (outcome === "unknown") return;
-    await siteEmailData.settleSend(kind, email, outcome);
-    refusals = outcome === "refused" ? [...refusals, { kind, email }] : [];
+  if (limit > 0) await deliverBatch(service, limit);
+}
+
+async function deliverBatch(service: Mailer, limit: number): Promise<void> {
+  const refusals: Recipient[] = [];
+  for (const recipient of await siteEmailData.nextRecipients(limit)) {
+    const outcome = await deliverTo(service, recipient);
+    // Panne ou silence du service : inutile d'insister, la suite attendra.
+    if (outcome === "failed" || outcome === "unknown") return;
+    if (outcome === "sent") refusals.length = 0;
+    if (outcome === "refused") refusals.push(recipient);
     if (refusals.length === MAX_REFUSALS_IN_A_ROW) {
-      for (const refused of refusals)
-        await siteEmailData.settleSend(refused.kind, refused.email, null);
+      for (const { kind, email } of refusals)
+        await siteEmailData.settleSend(kind, email, null);
       return;
     }
   }
+}
+
+type Recipient = Awaited<
+  ReturnType<typeof siteEmailData.nextRecipients>
+>[number];
+
+/** Écrit à une personne, une seule fois. `null` : un autre passage s'en charge. */
+async function deliverTo(
+  service: Mailer,
+  { kind, email, token }: Recipient,
+): Promise<Awaited<ReturnType<Mailer["send"]>> | null> {
+  // Réservé avant l'envoi : mieux vaut un e-mail manqué que reçu deux fois.
+  if (!(await siteEmailData.claimSend(kind, email))) return null;
+  const outcome = await service.send({
+    to: email,
+    ...campaignMessage(kind, token),
+  });
+  // Sans réponse, l'envoi reste réservé : il est peut-être parti.
+  if (outcome !== "unknown")
+    await siteEmailData.settleSend(
+      kind,
+      email,
+      outcome === "failed" ? null : outcome,
+    );
+  return outcome;
 }

@@ -1,6 +1,1 @@
-export {
-  createMailer,
-  type Email,
-  type Mailer,
-  type SendOutcome,
-} from "./mailer";
+export { createMailer, type Mailer } from "./mailer";

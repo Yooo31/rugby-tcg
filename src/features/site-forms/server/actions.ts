@@ -3,7 +3,7 @@
 import { siteEmailData } from "@/data/server";
 import { parseToken } from "./unsubscribe";
 
-export type WaitlistLinkState = "idle" | "done" | "invalid";
+type WaitlistLinkState = "idle" | "done" | "invalid";
 
 /** Le jeton, connu du seul destinataire de l'e-mail, tient lieu d'identité. */
 export async function confirmWaitlistAction(

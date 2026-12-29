@@ -28,7 +28,7 @@ const PURPOSES = {
     button: "Me désinscrire",
     pending: "Désinscription…",
     doneTitle: "Vous êtes désinscrit",
-    done: "Votre adresse est effacée. Le jeu vous reste ouvert quand vous voulez.",
+    done: "Votre adresse est effacée. Vous pourrez vous réinscrire quand vous voulez.",
     invalid:
       "Ce lien est incomplet. Ouvrez-le de nouveau depuis l’e-mail, ou répondez-y : nous vous retirerons.",
   },

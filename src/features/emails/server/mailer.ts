@@ -2,7 +2,7 @@ import "server-only";
 import { reportProblem } from "@/lib/sentry/report";
 import { emailHtml, emailText, type EmailContent } from "../lib/template";
 
-export interface Email {
+interface Email {
   readonly to: string;
   readonly content: EmailContent;
   /** Adresse qui reçoit la réponse ; à défaut, celle de l'éditeur. */
@@ -16,7 +16,7 @@ export interface Email {
  * - `failed` : rien n'est parti (clé, quota, panne), à réessayer plus tard ;
  * - `unknown` : pas de réponse, l'e-mail est peut-être parti.
  */
-export type SendOutcome = "sent" | "refused" | "failed" | "unknown";
+type SendOutcome = "sent" | "refused" | "failed" | "unknown";
 
 /** Service d'envoi. Remplacé par une doublure dans les tests. */
 export interface Mailer {
