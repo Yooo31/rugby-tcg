@@ -2,17 +2,20 @@
 
 import { Check, Target } from "lucide-react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { RewardLabel } from "@/components/ui/reward";
 import {
   VIP_MISSION_COUNT,
   type MissionProgress,
   type PendingReward,
+  type WelcomeMissionProgress,
 } from "@/domain";
 import type { ReadyGame } from "@/features/game";
 import { ClaimButton, PanelTile } from "./PanelTile";
 import { RewardPanel, type PanelProps } from "./RewardPanel";
-import { WelcomeMissions } from "./WelcomeMissions";
+import { WELCOME_ICONS, WelcomeMissions } from "./WelcomeMissions";
+import { useOpenWelcomePrompt } from "./WelcomePrompt";
 
 /** Ce que ce panneau récupère : missions du jour et de bienvenue. */
 export const isMissionReward = ({ source }: PendingReward) =>
@@ -21,10 +24,13 @@ export const isMissionReward = ({ source }: PendingReward) =>
 /** Missions du jour : avancement, récompense, et de quoi les prendre. */
 export function MissionsPanel(props: PanelProps) {
   const { game, rewards } = props;
+  // Proposée sur téléphone, elle est la première mission du jour.
+  const slot = game.welcomeMissions.find((entry) => entry.takesDailySlot);
   return (
     <RewardPanel {...props} title="Missions du jour" concerns={isMissionReward}>
       <WelcomeMissions game={game} rewards={rewards} />
       <ul className="grid gap-2.5" aria-label="Missions du jour">
+        {slot ? <SlotTile entry={slot} /> : null}
         {game.missions.map((entry) => (
           <MissionTile
             key={entry.mission.id}
@@ -55,6 +61,37 @@ export function MissionsPanel(props: PanelProps) {
         )}
       </p>
     </RewardPanel>
+  );
+}
+
+/** Mission à faire une fois, à la place d'une mission du jour. */
+function SlotTile({
+  entry: { mission },
+}: {
+  readonly entry: WelcomeMissionProgress;
+}) {
+  const openPrompt = useOpenWelcomePrompt();
+  return (
+    <PanelTile
+      icon={WELCOME_ICONS[mission.id]}
+      action={
+        <Button
+          variant="secondary"
+          onClick={() => openPrompt(mission.id)}
+          className="px-3"
+        >
+          <span className="sr-only">{mission.title} : </span>
+          <RewardLabel
+            reward={mission.reward}
+            className="flex-col gap-0 text-base leading-tight"
+          />
+        </Button>
+      }
+    >
+      <p className="font-display text-lg leading-tight font-bold">
+        {mission.title}
+      </p>
+    </PanelTile>
   );
 }
 

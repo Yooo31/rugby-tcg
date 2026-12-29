@@ -152,8 +152,9 @@ model MissionLog {
 }
 
 /// Mission de bienvenue d'un joueur (`domain/welcome-mission.ts`), une ligne
-/// par mission notée : `waived` (inscrit avant leur arrivée), `completed`
-/// (notifications activées) ou `claimed`. Aucune ligne : mission à faire.
+/// par mission notée : `waived` (inscrit avant leur arrivée), `proposed`
+/// (proposée sur téléphone, prend la place d'une mission du jour), `completed`
+/// (réussie) ou `claimed`. Aucune ligne : mission à faire.
 model WelcomeMission {
   playerId  String   @map("player_id") @db.Uuid
   missionId String   @map("mission_id")

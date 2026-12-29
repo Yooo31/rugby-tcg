@@ -47,7 +47,9 @@ export async function saveSubscription(
     }),
     prisma.$executeRaw`INSERT INTO welcome_missions (player_id, mission_id, status)
       VALUES (${playerId}::uuid, ${NOTIFICATIONS_MISSION_ID}, 'completed')
-      ON CONFLICT (player_id, mission_id) DO NOTHING`,
+      ON CONFLICT (player_id, mission_id) DO UPDATE
+        SET status = 'completed', updated_at = now()
+        WHERE welcome_missions.status = 'proposed'`,
   ]);
 }
 

@@ -76,19 +76,21 @@ raretés, chaque échange fait dès que possible) :
 
 ## 2 bis. Missions de bienvenue
 
-Deux missions, une seule fois par compte (#127) : ouvrir son premier booster
-(**1 booster**), puis activer les notifications (**100 lingots + 1 booster**).
-Constantes `FIRST_BOOSTER_REWARD` et `NOTIFICATIONS_REWARD`
+Trois missions, une seule fois par compte (#127, #212) : ouvrir son premier
+booster (**1 booster**), ajouter le jeu à l'écran d'accueil (**100 lingots**),
+puis activer les notifications (**100 lingots + 1 booster**). Constantes
+`FIRST_BOOSTER_REWARD`, `INSTALL_REWARD` et `NOTIFICATIONS_REWARD`
 (`domain/welcome-mission.ts`).
 
 | Mission                | Récompense      | En boosters (100 lingots = 1) |
 | ---------------------- | --------------- | ----------------------------- |
 | Premier booster        | 1 booster       | 1                             |
+| Écran d'accueil        | 100 lingots     | 1                             |
 | Notifications activées | 100 lingots + 1 | 2                             |
-| **Total, une fois**    |                 | **3, soit ~15 cartes**        |
+| **Total, une fois**    |                 | **4, soit ~20 cartes**        |
 
-- **Poids négligeable** à l'échelle de la collection : 3 boosters, c'est moins
-  d'une journée de boosters gratuits (~4) et moins de 1 % des ~2 400 cartes
+- **Poids négligeable** à l'échelle de la collection : 4 boosters, c'est
+  une journée de boosters gratuits (~4) et moins de 1 % des ~2 400 cartes
   d'une collection complète. Rien à rééquilibrer ailleurs.
 - **Le premier jour compte** : un nouveau joueur vide sa réserve (3 boosters)
   en une visite. La première mission lui en rend un tout de suite, sans
@@ -102,7 +104,15 @@ Constantes `FIRST_BOOSTER_REWARD` et `NOTIFICATIONS_REWARD`
   serveur à l'enregistrement d'un abonnement ; se désabonner puis se
   réabonner ne rapporte rien de plus. Multiplier les comptes ne sert à rien :
   rien ne passe d'un compte à l'autre (pas d'échange de cartes).
-- **Joueurs déjà inscrits** : seulement la mission des notifications, s'ils ne
+- **Une place de mission du jour** : proposées sur téléphone, l'écran d'accueil
+  puis les notifications prennent chacune la place d'une mission commune tant
+  qu'elles ne sont pas faites (30 à 50 lingots par jour en moins). C'est ce
+  qui pousse à installer le jeu ; les missions VIP, payées, ne sont jamais
+  touchées. Point de vigilance pour les notifications : leur refus doit rester
+  libre (#132).
+- **L'installation est crue sur parole** : le serveur ne peut pas la vérifier.
+  Tricher rapporte 100 lingots, une seule fois.
+- **Joueurs déjà inscrits** : l'écran d'accueil, et la mission des notifications, s'ils ne
   les ont pas déjà activées (100 lingots + 1 booster, une fois) : une
   incitation à les activer, pas un rattrapage.
 

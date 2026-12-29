@@ -137,6 +137,31 @@ function missionsOf(day: string, isVip: boolean): Mission[] {
     : dailyMissions(day);
 }
 
+/**
+ * Ce qui change les missions du jour d'un joueur : le pass VIP en ajoute, une
+ * mission de bienvenue proposée prend la place d'une mission commune.
+ */
+export interface MissionContext {
+  readonly isVip?: boolean;
+  readonly isSlotTaken?: boolean;
+}
+
+/**
+ * Missions du jour que voit le joueur. La place prise est celle de la première
+ * mission commune qui n'est pas finie : ce qui est réussi n'est jamais retiré.
+ */
+function visibleMissions(
+  log: MissionLog,
+  { isVip = false, isSlotTaken = false }: MissionContext,
+): Mission[] {
+  const missions = missionsOf(log.day, isVip);
+  if (!isSlotTaken) return missions;
+  const hidden = dailyMissions(log.day).find(
+    (mission) => missionStatus(mission, log) === "locked",
+  );
+  return missions.filter(({ id }) => id !== hidden?.id);
+}
+
 /** De combien une ouverture de booster fait avancer une mission. */
 export function missionGain(
   metric: MissionMetric,
@@ -183,10 +208,10 @@ export function recordOpening(
   log: MissionLog,
   cards: readonly PulledCard[],
   clubsById: ReadonlyMap<string, Club>,
-  isVip = false,
+  context: MissionContext = {},
 ): MissionLog {
   const progress = { ...log.progress };
-  for (const mission of missionsOf(log.day, isVip)) {
+  for (const mission of visibleMissions(log, context)) {
     const current = progress[mission.id] ?? 0;
     const gain = missionGain(mission.metric, cards, clubsById);
     progress[mission.id] = Math.min(mission.goal, current + gain);
@@ -205,10 +230,12 @@ export interface MissionProgress {
 
 export function missionProgress(
   log: MissionLog,
-  isVip = false,
+  context: MissionContext = {},
 ): MissionProgress[] {
-  const vipIds = new Set(isVip ? vipMissions(log.day).map(({ id }) => id) : []);
-  return missionsOf(log.day, isVip).map((mission) => {
+  const vipIds = new Set(
+    context.isVip ? vipMissions(log.day).map(({ id }) => id) : [],
+  );
+  return visibleMissions(log, context).map((mission) => {
     const progress = log.progress[mission.id] ?? 0;
     return {
       mission,
@@ -235,9 +262,9 @@ interface MissionClaim {
 export function claimMission(
   log: MissionLog,
   missionId: string,
-  isVip = false,
+  context: MissionContext = {},
 ): MissionClaim {
-  const entry = missionProgress(log, isVip).find(
+  const entry = missionProgress(log, context).find(
     ({ mission }) => mission.id === missionId,
   );
   if (entry?.status !== "claimable") throw new RewardNotClaimableError();

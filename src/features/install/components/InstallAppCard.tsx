@@ -1,12 +1,13 @@
 "use client";
 
-import { Share, SquarePlus, Smartphone } from "lucide-react";
+import { Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useInstallMode } from "../hooks/useInstallMode";
+import { InstallSteps } from "./InstallSteps";
 
 /** Propose d'installer le jeu sur l'écran d'accueil, en mode application. */
 export function InstallAppCard() {
-  const { mode, install } = useInstallMode();
+  const { mode, guide, install } = useInstallMode();
 
   if (mode === null || mode === "installed" || mode === "unavailable")
     return null;
@@ -32,24 +33,9 @@ export function InstallAppCard() {
         <Button onClick={() => void install()} className="sm:self-start">
           Installer
         </Button>
-      ) : (
-        <ol className="text-ink-muted flex flex-col gap-2 text-sm">
-          <li className="flex items-center gap-2">
-            <span className="text-ink font-bold">1.</span>
-            Dans Safari, touchez
-            <Share aria-label="Partager" className="text-ink size-5 shrink-0" />
-          </li>
-          <li className="flex items-center gap-2">
-            <span className="text-ink font-bold">2.</span>
-            Choisissez « Sur l&apos;écran d&apos;accueil »
-            <SquarePlus aria-hidden className="text-ink size-5 shrink-0" />
-          </li>
-          <li className="flex items-center gap-2">
-            <span className="text-ink font-bold">3.</span>
-            Ouvrez Rugby TCG depuis son icône.
-          </li>
-        </ol>
-      )}
+      ) : guide ? (
+        <InstallSteps guide={guide} />
+      ) : null}
     </section>
   );
 }

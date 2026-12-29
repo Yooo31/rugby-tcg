@@ -30,6 +30,23 @@ export function pushSupport(): PushSupport {
   return hasApi ? "supported" : "unsupported";
 }
 
+/** Clé publique du serveur d'envoi ; vide si ce déploiement n'en a pas. */
+export const PUBLIC_KEY = process.env["NEXT_PUBLIC_VAPID_PUBLIC_KEY"] ?? "";
+
+/** Les notifications peuvent-elles s'activer ici et maintenant ? */
+export function canEnablePush(): boolean {
+  return PUBLIC_KEY !== "" && pushSupport() === "supported";
+}
+
+/** Où réautoriser les notifications, une fois refusées sur cet appareil. */
+export function deniedHelp(userAgent: string): string {
+  if (/iPhone|iPad|iPod/.test(userAgent))
+    return "Vous les avez refusées. Pour les autoriser : Réglages de l'iPhone, Notifications, Rugby TCG, puis « Autoriser les notifications ».";
+  if (/Android/.test(userAgent))
+    return "Vous les avez refusées. Pour les autoriser : gardez le doigt sur l'icône Rugby TCG, touchez « Infos sur l'appli », puis Notifications.";
+  return "Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur pour les activer.";
+}
+
 export async function currentSubscription(): Promise<PushSubscription | null> {
   const registration = await navigator.serviceWorker.ready;
   return registration.pushManager.getSubscription();

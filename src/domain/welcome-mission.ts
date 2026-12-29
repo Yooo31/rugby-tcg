@@ -6,11 +6,15 @@ import {
 } from "./reward";
 
 /**
- * Missions de bienvenue : deux objectifs qui guident un nouveau joueur, une
+ * Missions de bienvenue : des objectifs qui guident un nouveau joueur, une
  * seule fois par compte et sans date, à la différence des missions du jour.
- * Elles se suivent : la seconde se débloque quand la première est récupérée.
+ * Elles se suivent : premier booster, écran d'accueil, notifications.
  */
-const WELCOME_MISSION_IDS = ["first-booster", "notifications"] as const;
+const WELCOME_MISSION_IDS = [
+  "first-booster",
+  "install",
+  "notifications",
+] as const;
 
 export const welcomeMissionIdSchema = z.enum(WELCOME_MISSION_IDS);
 
@@ -18,6 +22,9 @@ export type WelcomeMissionId = z.infer<typeof welcomeMissionIdSchema>;
 
 /** Récompense de la première mission : de quoi enchaîner sur un second booster. */
 export const FIRST_BOOSTER_REWARD: Reward = { ingots: 0, boosters: 1 };
+
+/** Récompense du jeu ajouté à l'écran d'accueil : le prix d'un booster. */
+export const INSTALL_REWARD: Reward = { ingots: 100, boosters: 0 };
 
 /**
  * Récompense des notifications, plus forte : c'est le geste qui fait revenir
@@ -39,6 +46,11 @@ const WELCOME_MISSIONS: readonly WelcomeMission[] = [
     reward: FIRST_BOOSTER_REWARD,
   },
   {
+    id: "install",
+    title: "Ajouter le jeu à l'écran d'accueil",
+    reward: INSTALL_REWARD,
+  },
+  {
     id: "notifications",
     title: "Activer les notifications",
     reward: NOTIFICATIONS_REWARD,
@@ -48,11 +60,18 @@ const WELCOME_MISSIONS: readonly WelcomeMission[] = [
 /**
  * Ce qui est noté pour une mission de bienvenue :
  * - `waived` : elle ne s'applique pas à ce joueur (inscrit avant son arrivée) ;
- * - `completed` : réussie, pas encore récupérée (notifications activées) ;
+ * - `proposed` : proposée sur un téléphone capable de la faire. Elle prend la
+ *   place d'une mission du jour jusqu'à sa réussite ;
+ * - `completed` : réussie, pas encore récupérée ;
  * - `claimed` : récompense récupérée.
  * Rien de noté : la mission est à faire.
  */
-export const welcomeMarkSchema = z.enum(["waived", "completed", "claimed"]);
+export const welcomeMarkSchema = z.enum([
+  "waived",
+  "proposed",
+  "completed",
+  "claimed",
+]);
 
 export type WelcomeMark = z.infer<typeof welcomeMarkSchema>;
 
@@ -76,39 +95,79 @@ interface WelcomeFacts {
 export interface WelcomeMissionProgress {
   readonly mission: WelcomeMission;
   readonly status: RewardStatus;
-  /** Faux tant que la mission précédente n'est pas récupérée. */
+  /** Faux tant qu'une mission d'avant reste à faire. */
   readonly isUnlocked: boolean;
+  /** Elle prend en ce moment la place d'une mission du jour. */
+  readonly takesDailySlot: boolean;
 }
+
+/**
+ * Missions proposées par popin sur téléphone, dans l'ordre. Retirer
+ * « notifications » d'ici suffit pour qu'elles ne prennent plus de place.
+ */
+const PROPOSABLE_MISSION_IDS = ["install", "notifications"] as const;
+
+export const proposableMissionIdSchema = z.enum(PROPOSABLE_MISSION_IDS);
+
+export type ProposableMissionId = z.infer<typeof proposableMissionIdSchema>;
+
+/** La mission qui prend la place d'une mission du jour : une seule à la fois. */
+export function dailySlotMission(log: WelcomeLog): ProposableMissionId | null {
+  return PROPOSABLE_MISSION_IDS.find((id) => log[id] === "proposed") ?? null;
+}
+
+const isSettled = (mark: WelcomeMark | undefined) =>
+  mark === "completed" || mark === "claimed";
 
 function isDone(
   mission: WelcomeMission,
   log: WelcomeLog,
   facts: WelcomeFacts,
 ): boolean {
-  const mark = log[mission.id];
-  if (mark === "completed" || mark === "claimed") return true;
+  if (isSettled(log[mission.id])) return true;
   return mission.id === "first-booster" && facts.hasOpenedBooster;
 }
 
 /**
+ * Les notifications attendent le premier booster récupéré, et l'écran
+ * d'accueil s'il a été proposé : sur iPhone, elles ne marchent qu'une fois le
+ * jeu installé. Déjà activées, elles ne sont plus retenues par l'installation.
+ */
+function isUnlocked(id: WelcomeMissionId, log: WelcomeLog): boolean {
+  if (id !== "notifications") return true;
+  if (isSettled(log.install) || log.notifications === "proposed") return true;
+  const first = log["first-booster"];
+  if (first !== "claimed" && first !== "waived") return false;
+  return log.install !== "proposed" || isSettled(log.notifications);
+}
+
+/**
  * Les missions de bienvenue du joueur, sans celles qui ne s'appliquent pas à
- * lui. Une mission se récupère quand elle est réussie et débloquée.
+ * lui : l'écran d'accueil n'apparaît qu'une fois proposé sur un téléphone.
+ * Une mission se récupère quand elle est réussie et débloquée.
  */
 export function welcomeProgress(
   log: WelcomeLog,
   facts: WelcomeFacts,
 ): WelcomeMissionProgress[] {
-  const missions = WELCOME_MISSIONS.filter(({ id }) => log[id] !== "waived");
-  return missions.map((mission, index) => {
-    const previous = missions[index - 1];
-    const isUnlocked = !previous || log[previous.id] === "claimed";
+  const missions = WELCOME_MISSIONS.filter(({ id }) =>
+    id === "install" && !log.install ? false : log[id] !== "waived",
+  );
+  const slot = dailySlotMission(log);
+  return missions.map((mission) => {
+    const unlocked = isUnlocked(mission.id, log);
     const status: RewardStatus =
       log[mission.id] === "claimed"
         ? "claimed"
-        : isUnlocked && isDone(mission, log, facts)
+        : unlocked && isDone(mission, log, facts)
           ? "claimable"
           : "locked";
-    return { mission, status, isUnlocked };
+    return {
+      mission,
+      status,
+      isUnlocked: unlocked,
+      takesDailySlot: mission.id === slot,
+    };
   });
 }
 
@@ -117,6 +176,28 @@ export function hasWelcomeToShow(
   progress: readonly WelcomeMissionProgress[],
 ): boolean {
   return progress.some(({ status }) => status !== "claimed");
+}
+
+/**
+ * Note qu'une mission vient d'être proposée au joueur, sur un appareil capable
+ * de la faire : elle prend alors la place d'une mission du jour. Sans effet si
+ * elle est déjà notée, avant le premier booster, ou si ce n'est pas son tour.
+ */
+export function proposeWelcomeMission(
+  log: WelcomeLog,
+  facts: WelcomeFacts,
+  missionId: ProposableMissionId,
+): WelcomeLog {
+  if (log[missionId] || !facts.hasOpenedBooster) return log;
+  if (missionId === "notifications" && !isSettled(log.install)) return log;
+  return { ...log, [missionId]: "proposed" };
+}
+
+/** Le jeu vient de s'ouvrir depuis l'écran d'accueil : mission réussie. */
+export function completeInstallMission(log: WelcomeLog): WelcomeLog {
+  return !log.install || log.install === "proposed"
+    ? { ...log, install: "completed" }
+    : log;
 }
 
 interface WelcomeClaim {

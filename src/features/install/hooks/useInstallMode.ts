@@ -1,7 +1,12 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { installMode, type InstallMode } from "../lib/install";
+import {
+  installGuide,
+  installMode,
+  type InstallGuide,
+  type InstallMode,
+} from "../lib/install";
 
 /** Invite d'installation de Chrome (absente des types du DOM). */
 interface BeforeInstallPromptEvent extends Event {
@@ -53,12 +58,22 @@ function subscribe(listener: () => void) {
 const getVersion = () => version;
 const getServerVersion = () => -1;
 
+/** Le jeu est-il ouvert depuis son icône ? Safari a longtemps eu son propre signal. */
+const isOpenedFromIcon = () =>
+  (window.matchMedia?.("(display-mode: standalone)").matches ?? false) ||
+  (navigator as Navigator & { readonly standalone?: boolean }).standalone ===
+    true;
+
 /**
  * Comment proposer l'installation sur cet appareil ; `null` tant que la page
  * n'est pas affichée dans le navigateur (rendu serveur).
  */
 export function useInstallMode(): {
   readonly mode: InstallMode | null;
+  /** Marche à suivre du téléphone ; `null` sur un ordinateur. */
+  readonly guide: InstallGuide | null;
+  /** Ouvert depuis l'icône, et pas seulement installé à l'instant. */
+  readonly isStandalone: boolean;
   readonly install: () => Promise<void>;
 } {
   useSyncExternalStore(subscribe, getVersion, getServerVersion);
@@ -68,13 +83,12 @@ export function useInstallMode(): {
     () => false,
   );
 
+  const isStandalone = isClient && isOpenedFromIcon();
   const mode = isClient
     ? installMode({
         userAgent: navigator.userAgent,
         maxTouchPoints: navigator.maxTouchPoints,
-        isStandalone:
-          wasInstalled ||
-          (window.matchMedia?.("(display-mode: standalone)").matches ?? false),
+        isStandalone: wasInstalled || isStandalone,
         hasPrompt: deferredPrompt !== null,
       })
     : null;
@@ -94,5 +108,7 @@ export function useInstallMode(): {
     }
   };
 
-  return { mode, install };
+  const guide = isClient ? installGuide(navigator) : null;
+
+  return { mode, guide, isStandalone, install };
 }
