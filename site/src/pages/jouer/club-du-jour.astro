@@ -37,7 +37,7 @@ const donnees = [{ "@type": "VideoGame", name: "Le club du jour", url: `${ADRESS
 <script>
   import type { Club } from "../../lib/club";
   import { clubDuJour, comparer, ESSAIS, ESSAIS_AVANT_BLASON, indiceDuJour, numeroDuJour, textePartage, type Indices } from "../../lib/club-du-jour";
-  import { chargerClubs, garder, lire, partager } from "../../lib/navigateur";
+  import { adresseAPartager, chargerClubs, garder, lire, partager } from "../../lib/navigateur";
   import { chercher } from "../../lib/recherche";
 
   const CLE = "club-du-jour";
@@ -108,7 +108,7 @@ const donnees = [{ "@type": "VideoGame", name: "Le club du jour", url: `${ADRESS
       retour.setAttribute("role", "status");
       const bouton = element("button", "Partager mon résultat", "bouton") as HTMLButtonElement;
       bouton.type = "button";
-      bouton.onclick = async () => (retour.textContent = await partager(textePartage(numero, tous, location.href.split("#")[0]!)));
+      bouton.onclick = async () => (retour.textContent = await partager(textePartage(numero, tous, adresseAPartager())));
       const lien = element("a", `Les clubs de la région ${cible.region}`) as HTMLAnchorElement;
       lien.href = `/clubs/region/${cible.regionSlug}/#${cible.id}`;
       const suite = element("a", "Découvrir le jeu de cartes") as HTMLAnchorElement;

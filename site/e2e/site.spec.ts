@@ -145,7 +145,11 @@ test("pré-inscription : explique une erreur, puis confirme", async ({
       headers: { "Access-Control-Allow-Origin": "*" },
     });
   });
-  await page.goto("/");
+  // Arrivé par un lien partagé, le visiteur passe par une autre page : sa
+  // provenance le suit dans l'adresse.
+  await page.goto("/questions/?utm_source=TikTok");
+  await page.getByRole("link", { name: "Rugby TCG" }).first().click();
+  await expect(page).toHaveURL("/?via=tiktok");
   const bouton = page
     .locator("#sortie")
     .getByRole("button", { name: "Me prévenir" });
@@ -159,6 +163,7 @@ test("pré-inscription : explique une erreur, puis confirme", async ({
   await bouton.click();
   await expect(page.getByText("C’est noté")).toBeFocused();
   expect(envoye).toContain("email=lea%40test.fr&consent=on");
+  expect(envoye).toContain("source=tiktok");
 });
 
 test("demandes : une panne ou un refus garde la saisie", async ({ page }) => {

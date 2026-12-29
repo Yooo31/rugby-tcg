@@ -40,6 +40,13 @@ describe("aiguillage des requêtes", () => {
     expect(response.headers.get("Cache-Control")).toContain("no-store");
   });
 
+  it("garde la provenance d'un lien partagé vers le jeu", async () => {
+    signedIn(false);
+    const response = await updateSession(request("/?utm_source=TikTok&x=1"));
+    const url = new URL(response.headers.get("location")!);
+    expect(url.pathname + url.search).toBe("/connexion?via=tiktok");
+  });
+
   it("envoie un visiteur à la connexion, en retenant la page demandée", async () => {
     signedIn(false);
     const response = await updateSession(request("/albums?tri=nom"));

@@ -124,6 +124,7 @@ Lire d'abord les règles du lieu sur la promotion, et demander aux modérateurs 
 
 ## Règles d'envoi
 
+- **Le lien porte sa provenance** : `https://rugby-tcg.fr/?utm_source=club-tournefeuille`, pour savoir ce qui amène du monde (`/admin/site`).
 - **Un message à la fois**, écrit pour son destinataire. Pas d'envoi en masse, une seule relance au plus.
 - **Pas de faux avis**, ni de compte qui cache qu'on est l'auteur.
 - **Tout partenariat est signalé**, dans le jeu comme dans la publication : argent, cadeau ou avantage offert.

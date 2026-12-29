@@ -74,6 +74,7 @@ describe("parseForm", () => {
         email: "a@b.fr",
         password: "motdepasse",
         acceptsTerms: "on",
+        source: null,
       },
     });
   });

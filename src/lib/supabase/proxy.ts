@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { SOURCE_PARAM, sourceOf } from "../source";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "./env";
 import {
   HOME_PATH,
@@ -69,7 +70,10 @@ function redirect(
 ): NextResponse {
   const url = request.nextUrl.clone();
   url.pathname = pathname;
+  const source = sourceOf(url.searchParams);
   url.search = "";
+  // Un lien partagé vers le jeu : l'inscription doit savoir d'où il vient.
+  if (source) url.searchParams.set(SOURCE_PARAM, source);
   if (returnTo && returnTo !== HOME_PATH)
     url.searchParams.set("next", returnTo);
 

@@ -59,7 +59,7 @@ export default defineConfig({
         "src/data/{catalog,mock,player}/**/*.ts": GATED,
         "src/data/repositories.ts": GATED,
         "src/data/server/{rows,notification-state,web-push}.ts": GATED,
-        "src/lib/{dates,duration,rng,utils,rate-limit,security-headers,money,new-version,sounds}.ts":
+        "src/lib/{dates,duration,rng,utils,rate-limit,source,security-headers,money,new-version,sounds}.ts":
           GATED,
         "src/lib/sentry/**/*.ts": GATED,
         "src/lib/supabase/routes.ts": GATED,

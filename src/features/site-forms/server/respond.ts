@@ -50,7 +50,8 @@ const FORMS = {
   "pre-inscription": async (values: unknown) => {
     const form = waitlistFormSchema.safeParse(values);
     if (!form.success) return form.error;
-    await siteData.joinWaitlist(form.data.email, CONSENT_VERSION);
+    const { email, source } = form.data;
+    await siteData.joinWaitlist(email, CONSENT_VERSION, source);
     return null;
   },
   demande: async (values: unknown) => {

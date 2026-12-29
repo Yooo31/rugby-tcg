@@ -74,7 +74,14 @@ describe("création du joueur", () => {
 
     // Un joueur déjà inscrit ne peut pas se faire parrainer après coup.
     const late = await createAuthUser(prisma);
-    await ensurePlayer(late);
+    await ensurePlayer(late, { source: "TikTok" });
+    await ensurePlayer(late, { source: "instagram" });
+    expect(
+      await prisma.player.findUnique({
+        where: { id: late },
+        select: { source: true },
+      }),
+    ).toEqual({ source: "tiktok" });
     await ensurePlayer(late, { referralCode: code });
     expect((await playerRow(late)).referredBy).toBeNull();
     expect((await referralData.summary(referrer)).referred).toBe(1);
