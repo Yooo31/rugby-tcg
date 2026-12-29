@@ -42,6 +42,9 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent {
     delete request.cookies;
     delete request.headers;
     delete request.data;
+    // L'adresse peut porter le jeton d'un lien reçu par e-mail.
+    delete request.query_string;
+    if (request.url) request.url = request.url.replace(/[?#].*$/, "");
     scrubbed.request = request;
   }
   return scrubbed;

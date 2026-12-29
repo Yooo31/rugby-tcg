@@ -18,7 +18,7 @@ import Formulaire from "./Formulaire.astro";
         <>
           <h2>{dateDeSortie ? `Sortie le ${dateDeSortie}` : "Soyez là à la sortie"}</h2>
           <p>{dateDeSortie ? "Vous recevrez le lien du jeu ce jour-là." : "Nous vous écrivons dès que la date est fixée."}</p>
-          <Formulaire vers="pre-inscription" bouton="Me prévenir de la sortie" merci="C’est noté. Vous recevrez un e-mail pour la date et la sortie du jeu.">
+          <Formulaire vers="pre-inscription" bouton="Me prévenir de la sortie" merci="Regardez votre boîte mail : un clic dans notre e-mail confirme votre inscription. Rien reçu ? Vérifiez les spams. Déjà confirmé ? Vous n’avez rien à faire.">
             <Champ nom="email" libelle="Votre e-mail" type="email" vide="Indiquez votre adresse e-mail." />
             <div>
               <label class="accord">
@@ -27,7 +27,7 @@ import Formulaire from "./Formulaire.astro";
               </label>
               <p class="erreur" id="consent-erreur" />
             </div>
-            <p class="discret">Pour vous désinscrire, un message suffit. <a href="/mentions-legales/#confidentialite">Vos données</a></p>
+            <p class="discret">Désinscription en un clic. <a href="/mentions-legales/#confidentialite">Vos données</a></p>
           </Formulaire>
         </>
       )

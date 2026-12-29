@@ -6,7 +6,7 @@ import { LegalPage } from "./LegalPage";
 /** Politique de confidentialité (RGPD). */
 export function PrivacyPolicy() {
   return (
-    <LegalPage title="Confidentialité" updatedOn="29 décembre 2026">
+    <LegalPage title="Confidentialité" updatedOn="30 décembre 2026">
       <section>
         <h2>Qui est responsable de vos données ?</h2>
         <p>
@@ -128,6 +128,11 @@ export function PrivacyPolicy() {
             Sentry (Functional Software Inc.) : signalement des erreurs
             techniques, pour les corriger. Page concernée et message
             d&apos;erreur seulement, sans adresse e-mail, adresse IP ni cookie.
+          </li>
+          <li>
+            Brevo (Sendinblue SAS, France) : envoi des e-mails de compte et de
+            ceux que vous avez demandés. Brevo reçoit votre adresse e-mail et le
+            contenu du message.
           </li>
           <li>
             Google Ireland Limited : mesure d&apos;audience, avec votre accord

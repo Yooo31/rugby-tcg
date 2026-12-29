@@ -161,7 +161,7 @@ test("pré-inscription : explique une erreur, puis confirme", async ({
   await page.getByLabel("Votre e-mail").fill("lea@test.fr");
   await page.getByLabel(/^J’ai 15 ans/).check();
   await bouton.click();
-  await expect(page.getByText("C’est noté")).toBeFocused();
+  await expect(page.getByText("Regardez votre boîte mail")).toBeFocused();
   expect(envoye).toContain("email=lea%40test.fr&consent=on");
   expect(envoye).toContain("source=tiktok");
 });

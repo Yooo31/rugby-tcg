@@ -1,6 +1,16 @@
 import "server-only";
 import { adminData } from "@/data/server";
-import { CLUB_TOPICS, type ClubTopic } from "@/features/site-forms";
+import { emailText } from "@/features/emails";
+import {
+  CAMPAIGNS,
+  canLaunch,
+  CLUB_TOPICS,
+  type Campaign,
+  type ClubTopic,
+} from "@/features/site-forms";
+import { campaignPreview } from "@/features/site-forms/server";
+import { LAUNCH_AT } from "@/lib/launch";
+import { CampaignForms } from "../components/CampaignForms";
 import { WaitlistRemovalForm } from "../components/WaitlistRemovalForm";
 import { formatDateTime } from "../lib/format";
 import { waitlistCsv } from "../lib/waitlist-csv";
@@ -9,6 +19,7 @@ import { requireAdmin } from "./guard";
 import { Section, Stat } from "./ui";
 
 type Overview = Awaited<ReturnType<typeof adminData.siteOverview>>;
+type Campaigns = Awaited<ReturnType<typeof adminData.campaignOverview>>;
 
 const BUTTON =
   "border-line-strong rounded-control min-h-11 border px-4 text-sm font-medium";
@@ -18,13 +29,15 @@ export async function AdminSitePage() {
   await requireAdmin();
   const { waitlist, latest, pending, requests, sources } =
     await adminData.siteOverview();
+  const { confirmed, launched } = await adminData.campaignOverview();
   const shown = requests.filter(({ handledAt }) => handledAt === null).length;
 
   return (
     <div className="flex flex-col gap-6">
       <Section title="Reçu depuis le site">
         <dl className="grid grid-cols-2 gap-3">
-          <Stat label="Pré-inscrits" value={waitlist} />
+          <Stat label="Pré-inscrits confirmés" value={confirmed} />
+          <Stat label="À confirmer" value={waitlist - confirmed} />
           <Stat label="Demandes à traiter" value={pending} />
         </dl>
       </Section>
@@ -74,6 +87,22 @@ export async function AdminSitePage() {
         )}
       </Section>
 
+      <Section title="E-mails aux pré-inscrits">
+        <p className="text-chalk-muted text-sm">
+          Seules les adresses confirmées les reçoivent, une fois chacune. 200
+          par jour au plus, confirmations comprises : au-delà, la suite part le
+          lendemain.
+        </p>
+        {(Object.keys(CAMPAIGNS) as Campaign[]).map((campaign) => (
+          <CampaignRow
+            key={campaign}
+            campaign={campaign}
+            confirmed={confirmed}
+            launch={launched.find(({ kind }) => kind === campaign)}
+          />
+        ))}
+      </Section>
+
       <Section title="Pré-inscrits">
         {latest.length === 0 ? (
           <p className="text-chalk-muted text-sm">
@@ -85,11 +114,12 @@ export async function AdminSitePage() {
               Les dernières adresses. Le fichier les donne toutes.
             </p>
             <ul className="flex flex-col gap-1 text-sm">
-              {latest.map(({ email, createdAt }) => (
+              {latest.map(({ email, createdAt, confirmedAt }) => (
                 <li key={email} className="flex flex-wrap gap-x-3">
                   <span className="break-all">{email}</span>
                   <span className="text-chalk-muted">
                     {formatDateTime(createdAt)}
+                    {confirmedAt ? "" : " · à confirmer"}
                   </span>
                 </li>
               ))}
@@ -107,6 +137,46 @@ export async function AdminSitePage() {
         <WaitlistRemovalForm />
       </Section>
     </div>
+  );
+}
+
+/** Un e-mail promis aux pré-inscrits : à relire et lancer, ou son avancement. */
+function CampaignRow({
+  campaign,
+  confirmed,
+  launch,
+}: {
+  readonly campaign: Campaign;
+  readonly confirmed: number;
+  readonly launch: Campaigns["launched"][number] | undefined;
+}) {
+  const content = campaignPreview(campaign);
+  return (
+    <article className="border-line flex flex-col gap-3 border-t pt-3">
+      <h3 className="font-medium">{CAMPAIGNS[campaign].label}</h3>
+      {launch ? (
+        <p className="text-sm">
+          Lancé le {formatDateTime(launch.launchedAt)}. {launch.sent} envoyés,{" "}
+          {launch.remaining} à venir, {launch.refused} refusés,{" "}
+          {launch.unanswered} sans réponse du service.
+        </p>
+      ) : null}
+      <details className="text-sm">
+        <summary className="min-h-11 cursor-pointer py-3">
+          Objet : {content.subject}
+        </summary>
+        <p className="text-chalk-muted break-words whitespace-pre-line">
+          {emailText(content)}
+        </p>
+      </details>
+      <CampaignForms
+        campaign={campaign}
+        recipients={confirmed}
+        canLaunch={
+          !launch && canLaunch(campaign, new Date(), new Date(LAUNCH_AT))
+        }
+      />
+    </article>
   );
 }
 

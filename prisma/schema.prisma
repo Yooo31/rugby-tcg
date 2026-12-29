@@ -408,9 +408,39 @@ model WaitlistEntry {
   /// Provenance (`src/lib/source.ts`). Nulle : inconnue.
   source         String?
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz
+  /// Secret des liens « confirmer » et « se désinscrire ».
+  token              String    @unique @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  confirmationSentAt DateTime? @map("confirmation_sent_at") @db.Timestamptz
+  /// Nul : l'adresse n'a pas prouvé qu'elle voulait nos e-mails.
+  confirmedAt        DateTime? @map("confirmed_at") @db.Timestamptz
+  sends              CampaignSend[]
 
   @@index([createdAt])
   @@map("waitlist")
+}
+
+/// E-mail lancé vers les pré-inscrits (#182) : « date » ou « release ».
+model Campaign {
+  kind       String         @id
+  launchedAt DateTime       @map("launched_at") @db.Timestamptz
+  sends      CampaignSend[]
+
+  @@map("campaigns")
+}
+
+/// Une ligne par destinataire, posée avant l'envoi : jamais deux fois le même e-mail.
+model CampaignSend {
+  kind     String
+  email    String
+  /// « sending » (sans réponse du service si elle reste), « sent » ou « refused ».
+  status   String        @default("sending")
+  sentAt   DateTime      @map("sent_at") @db.Timestamptz
+  campaign Campaign      @relation(fields: [kind], references: [kind], onDelete: Cascade)
+  entry    WaitlistEntry @relation(fields: [email], references: [email], onDelete: Cascade)
+
+  @@id([kind, email])
+  @@index([sentAt])
+  @@map("campaign_sends")
 }
 
 /// Demande envoyée depuis le site public par un partenaire ou un club (#118, #119).
@@ -427,6 +457,8 @@ model SiteRequest {
   email        String
   message      String
   handledAt    DateTime? @map("handled_at") @db.Timestamptz
+  /// Signalée par e-mail à l'administrateur (#181).
+  alertedAt    DateTime? @map("alerted_at") @db.Timestamptz
   createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz
 
   @@index([createdAt])
