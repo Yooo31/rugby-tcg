@@ -1,5 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { lancement, SORTIE } from "../src/lib/lancement";
+
+/** Même calcul qu'à la construction : ces tests restent justes le jour de la sortie. */
+const ouvert =
+  lancement(process.env["LAUNCH_AT"] ?? SORTIE, new Date()).etat === "ouvert";
 
 const PAGES = [
   "/",
@@ -115,9 +120,22 @@ test("quiz : dix blasons mènent à un score", async ({ page }) => {
   );
 });
 
+test("jeu ouvert : l'accueil y mène, sans pré-inscription", async ({
+  page,
+}) => {
+  test.skip(!ouvert, "Le jeu n'est pas encore ouvert.");
+  await page.goto("/");
+  await expect(page.locator("#sortie form")).toHaveCount(0);
+  for (const lien of await page
+    .getByRole("link", { name: "Ouvrir un booster" })
+    .all())
+    await expect(lien).toHaveAttribute("href", /^https:\/\/app\.rugby-tcg\.fr/);
+});
+
 test("pré-inscription : explique une erreur, puis confirme", async ({
   page,
 }) => {
+  test.skip(ouvert, "Le jeu est ouvert.");
   let envoye = "";
   // Le jeu est remplacé : sa route a ses propres tests.
   await page.route("**/api/site/pre-inscription", (route) => {

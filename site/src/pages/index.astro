@@ -6,8 +6,8 @@ import VotreClub from "../components/VotreClub.astro";
 import Page from "../layouts/Page.astro";
 import { ADRESSE } from "../lib/adresse";
 import { CLUBS } from "../lib/catalogue";
-import { ADRESSE_DU_JEU, LANCEMENT } from "../lib/etat";
-import { jourIso } from "../lib/lancement";
+import { LANCEMENT } from "../lib/etat";
+import { jourIso, SORTIE } from "../lib/lancement";
 import { annonceDeSortie } from "../lib/questions";
 import { DESCRIPTION_LONGUE, NOM, organisation, PUBLIE_PAR } from "../lib/identite";
 
@@ -30,8 +30,8 @@ const donnees = [
     applicationCategory: "GameApplication",
     operatingSystem: "Tous, dans le navigateur",
     gamePlatform: "Navigateur web",
-    ...(LANCEMENT.etat === "annonce" && { datePublished: jourIso(LANCEMENT.date) }),
-    offers: { "@type": "Offer", price: 0, priceCurrency: "EUR", url: LANCEMENT.etat === "ouvert" ? ADRESSE_DU_JEU : `${ADRESSE}/` },
+    datePublished: jourIso(new Date(SORTIE)),
+    offers: { "@type": "Offer", price: 0, priceCurrency: "EUR", url: `${ADRESSE}/`, ...(LANCEMENT.etat === "ouvert" ? { availability: "https://schema.org/InStock" } : { availability: "https://schema.org/PreOrder", availabilityStarts: jourIso(new Date(SORTIE)) }) },
     inLanguage: "fr",
     publisher: PUBLIE_PAR,
   },

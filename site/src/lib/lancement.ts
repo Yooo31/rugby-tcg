@@ -1,7 +1,9 @@
 /**
- * Date de sortie du jeu, écrite dans `etat.ts` et lue à la construction du site.
+ * Date de sortie du jeu, écrite ici et lue à la construction du site.
  * La variable `LAUNCH_AT` (date ISO avec fuseau) la remplace ; vide : pas de date.
  */
+export const SORTIE = "2027-02-01T00:00:00+01:00";
+
 export type Lancement =
   | { readonly etat: "sans-date" }
   | { readonly etat: "annonce"; readonly date: Date }

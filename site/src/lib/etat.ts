@@ -1,7 +1,6 @@
-import { jourDeSortie, lancement } from "./lancement";
+import { jourDeSortie, lancement, SORTIE } from "./lancement";
 
 /** État du site à la construction : date de sortie, adresse du jeu, formulaires. */
-const SORTIE = "2027-02-01T00:00:00+01:00";
 export const LANCEMENT = lancement(
   process.env["LAUNCH_AT"] ?? SORTIE,
   new Date(),
