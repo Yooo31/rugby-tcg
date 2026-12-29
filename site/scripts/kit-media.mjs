@@ -110,7 +110,7 @@ const PAGES = `
   <h2>Parlons-en</h2>
   <p style="margin-top: 36px; width: 680px; font-size: 29px">Je m’appelle Yoan Martins, je suis développeur en Haute-Garonne et je crée Rugby TCG seul. Dites‑moi ce que vous avez en tête.</p>
   <p style="margin-top: 40px; font: 800 44px/1.25 Barlow; color: #ffe9a3"><a href="mailto:contact@yoanmartins.fr" style="text-decoration: none">contact@yoanmartins.fr</a></p>
-  <p class="doux" style="margin-top: 44px; width: 680px">Le jeu n’est pas encore ouvert au public. Les chiffres d’audience seront donnés sur demande après son ouverture.</p>
+  <p class="doux" style="margin-top: 44px; width: 680px">Le jeu sort le 1er février 2027. Les chiffres d’audience seront donnés sur demande après son ouverture.</p>
   <img class="carte" src="${LOGO}" alt="" style="width: 330px; left: 868px; top: 170px">
   <p class="pied"><span>Jeu indépendant, sans lien avec la FFR, la LNR ni les clubs cités.</span><span>5</span></p>
 </section>`;

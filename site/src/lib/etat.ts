@@ -1,7 +1,10 @@
-import { lancement } from "./lancement";
+import { jourDeSortie, lancement, SORTIE } from "./lancement";
 
 /** État du site à la construction : date de sortie, adresse du jeu, formulaires. */
-export const LANCEMENT = lancement(process.env["LAUNCH_AT"], new Date());
+export const LANCEMENT = lancement(
+  process.env["LAUNCH_AT"] ?? SORTIE,
+  new Date(),
+);
 export const ADRESSE_DU_JEU = "https://app.rugby-tcg.fr";
 /**
  * Route du jeu qui enregistre les formulaires ; `FORMS_URL` la remplace en
@@ -13,9 +16,4 @@ export const FORMULAIRES =
 export const DEMO = process.env["DEMO"] === "1";
 
 export const dateDeSortie =
-  LANCEMENT.etat === "annonce"
-    ? new Intl.DateTimeFormat("fr-FR", {
-        dateStyle: "long",
-        timeZone: "Europe/Paris",
-      }).format(LANCEMENT.date)
-    : null;
+  LANCEMENT.etat === "annonce" ? jourDeSortie(LANCEMENT.date) : null;

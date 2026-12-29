@@ -2,6 +2,8 @@
 
 Jeu de cartes à collectionner sur les clubs de rugby français, du Top 14 à la Fédérale 3. Application web installable (PWA), pensée pour le mobile.
 
+**Site : [rugby-tcg.fr](https://rugby-tcg.fr)**, sortie du jeu le 1er février 2027.
+
 ```bash
 pnpm install
 pnpm dev      # http://localhost:3000

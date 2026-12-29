@@ -111,7 +111,7 @@ const donnees = [{ "@type": "VideoGame", name: "Le club du jour", url: `${ADRESS
       bouton.onclick = async () => (retour.textContent = await partager(textePartage(numero, tous, location.href.split("#")[0]!)));
       const lien = element("a", `Les clubs de la région ${cible.region}`) as HTMLAnchorElement;
       lien.href = `/clubs/region/${cible.regionSlug}/#${cible.id}`;
-      const suite = element("a", "Me prévenir de la sortie du jeu de cartes") as HTMLAnchorElement;
+      const suite = element("a", "Découvrir le jeu de cartes") as HTMLAnchorElement;
       suite.href = "/#sortie";
       const nom = element("h2", cible.nom);
       nom.tabIndex = -1;
