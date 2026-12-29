@@ -9,6 +9,7 @@ import {
   VIP_MISSION_COUNT,
   type MissionProgress,
   type PendingReward,
+  type WelcomeMissionId,
   type WelcomeMissionProgress,
 } from "@/domain";
 import type { ReadyGame } from "@/features/game";
@@ -64,6 +65,13 @@ export function MissionsPanel(props: PanelProps) {
   );
 }
 
+/** Le bouton ouvre la popin : il dit quoi faire, pas une récompense à prendre. */
+const SLOT_ACTIONS: Readonly<Record<WelcomeMissionId, string>> = {
+  "first-booster": "Ouvrir",
+  install: "Ajouter",
+  notifications: "Activer",
+};
+
 /** Mission à faire une fois, à la place d'une mission du jour. */
 function SlotTile({
   entry: { mission },
@@ -81,16 +89,14 @@ function SlotTile({
           className="px-3"
         >
           <span className="sr-only">{mission.title} : </span>
-          <RewardLabel
-            reward={mission.reward}
-            className="flex-col gap-0 text-base leading-tight"
-          />
+          {SLOT_ACTIONS[mission.id]}
         </Button>
       }
     >
       <p className="font-display text-lg leading-tight font-bold">
         {mission.title}
       </p>
+      <RewardLabel reward={mission.reward} className="text-ink text-base" />
     </PanelTile>
   );
 }

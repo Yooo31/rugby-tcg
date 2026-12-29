@@ -40,6 +40,9 @@ export async function saveSubscription(
   target: PushTarget,
 ): Promise<void> {
   await prisma.$transaction([
+    // Comme toute action du joueur : une mission proposée au même instant par un
+    // autre appareil ne doit pas effacer la réussite notée ici.
+    prisma.$queryRaw`SELECT id FROM players WHERE id = ${playerId}::uuid FOR UPDATE`,
     prisma.pushSubscription.upsert({
       where: { endpoint: target.endpoint },
       create: { playerId, ...target },

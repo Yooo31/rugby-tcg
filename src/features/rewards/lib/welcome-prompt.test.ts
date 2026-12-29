@@ -31,21 +31,15 @@ const prompted = (log: WelcomeLog, device: PromptDevice, hasOpened = true) =>
 describe("welcomeSignal", () => {
   it("propose l'écran d'accueil dans le navigateur, après le premier booster", () => {
     expect(welcomeSignal(player({}, false), BROWSER)).toBeNull();
-    expect(welcomeSignal(player({}), BROWSER)).toEqual({
-      type: "propose",
-      missionId: "install",
-    });
+    expect(welcomeSignal(player({}), BROWSER)).toBe("install");
     expect(welcomeSignal(player({ install: "proposed" }), BROWSER)).toBeNull();
   });
 
   it("signale le jeu ouvert depuis son icône, puis propose les notifications", () => {
     for (const log of [{}, { install: "proposed" }] as const)
-      expect(welcomeSignal(player(log), APP)).toEqual({ type: "installed" });
+      expect(welcomeSignal(player(log), APP)).toBe("installed");
     const installed: WelcomeLog = { install: "completed" };
-    expect(welcomeSignal(player(installed), APP)).toEqual({
-      type: "propose",
-      missionId: "notifications",
-    });
+    expect(welcomeSignal(player(installed), APP)).toBe("notifications");
     expect(
       welcomeSignal(player(installed), { ...APP, canNotify: false }),
     ).toBeNull();

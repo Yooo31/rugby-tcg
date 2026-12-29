@@ -1,4 +1,4 @@
-import { installGuide, installMode, isIosDevice } from "./install";
+import { installGuide, installMode } from "./install";
 
 const IPHONE =
   "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15";
@@ -14,17 +14,6 @@ const context = {
 };
 
 describe("installation de l'application", () => {
-  it("reconnaît iPhone et iPad, même déguisé en Mac", () => {
-    expect(isIosDevice({ userAgent: IPHONE, maxTouchPoints: 5 })).toBe(true);
-    expect(isIosDevice({ userAgent: IPAD_AS_MAC, maxTouchPoints: 5 })).toBe(
-      true,
-    );
-    expect(isIosDevice({ userAgent: IPAD_AS_MAC, maxTouchPoints: 0 })).toBe(
-      false,
-    );
-    expect(isIosDevice({ userAgent: ANDROID, maxTouchPoints: 5 })).toBe(false);
-  });
-
   it("propose l'invite, la marche à suivre sur iPhone, ou rien", () => {
     expect(
       installMode({ ...context, isStandalone: true, hasPrompt: true }),

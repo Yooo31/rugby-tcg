@@ -17,8 +17,10 @@ type PromptState = Pick<PlayerSnapshot, "welcomeMissions" | "collection">;
 
 /** Ce que le jeu doit dire au serveur en arrivant sur cet appareil. */
 type WelcomeSignal =
-  | { readonly type: "installed" }
-  | { readonly type: "propose"; readonly missionId: ProposableMissionId };
+  /** Le jeu est ouvert depuis son icône. */
+  | "installed"
+  /** La mission à proposer. */
+  | ProposableMissionId;
 
 const find = (player: PromptState, id: ProposableMissionId) =>
   player.welcomeMissions.find(({ mission }) => mission.id === id);
@@ -36,14 +38,12 @@ export function welcomeSignal(
 ): WelcomeSignal | null {
   if (!isPhone) return null;
   const install = find(player, "install");
-  if (isStandalone && (!install || isToDo(install)))
-    return { type: "installed" };
+  if (isStandalone && (!install || isToDo(install))) return "installed";
   if (player.collection.length === 0) return null;
-  if (!isStandalone)
-    return install ? null : { type: "propose", missionId: "install" };
+  if (!isStandalone) return install ? null : "install";
   const notifications = find(player, "notifications");
   return canNotify && isToDo(notifications) && !notifications?.takesDailySlot
-    ? { type: "propose", missionId: "notifications" }
+    ? "notifications"
     : null;
 }
 

@@ -89,11 +89,13 @@ describe("notifications côté navigateur", () => {
 
 describe("deniedHelp", () => {
   it("explique où réautoriser les notifications, selon l'appareil", () => {
-    expect(deniedHelp(IPHONE)).toMatch(/Réglages de l'iPhone/);
-    expect(deniedHelp("Mozilla/5.0 (Linux; Android 15; Pixel 7)")).toMatch(
-      /doigt sur l'icône/,
-    );
-    expect(deniedHelp("Mozilla/5.0 (Windows NT 10.0)")).toMatch(
+    const android = "Mozilla/5.0 (Linux; Android 15; Pixel 7)";
+    const help = (userAgent: string, isInstalled: boolean) =>
+      deniedHelp({ userAgent, maxTouchPoints: 5 }, isInstalled);
+    expect(help(IPHONE, true)).toMatch(/Réglages de l'appareil/);
+    expect(help(android, true)).toMatch(/doigt sur l'icône/);
+    expect(help(android, false)).toMatch(/réglages du navigateur/);
+    expect(help("Mozilla/5.0 (Windows NT 10.0)", true)).toMatch(
       /réglages du navigateur/,
     );
   });

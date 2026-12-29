@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { PendingLabel } from "@/components/ui/pending-label";
 import { useToast } from "@/components/ui/toast";
+import { isOpenedFromIcon } from "@/lib/device";
 import {
   currentSubscription,
   deniedHelp,
@@ -144,7 +145,7 @@ export function NotificationsToggle({
   if (state.status === "denied")
     return (
       <p className="text-ink-muted text-sm text-pretty">
-        {deniedHelp(navigator.userAgent)}
+        {deniedHelp(navigator, isOpenedFromIcon())}
       </p>
     );
 

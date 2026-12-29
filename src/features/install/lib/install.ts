@@ -5,6 +5,8 @@
  * recevoir les notifications.
  */
 
+import { isAndroidDevice, isIosDevice, type Device } from "@/lib/device";
+
 export type InstallMode =
   /** Déjà ouvert en mode application : rien à proposer. */
   | "installed"
@@ -15,20 +17,9 @@ export type InstallMode =
   /** Navigateur de bureau sans invite. */
   | "unavailable";
 
-interface InstallContext {
-  readonly userAgent: string;
-  /** `navigator.maxTouchPoints` : un iPad récent se présente comme un Mac. */
-  readonly maxTouchPoints: number;
+interface InstallContext extends Device {
   readonly isStandalone: boolean;
   readonly hasPrompt: boolean;
-}
-
-export function isIosDevice({
-  userAgent,
-  maxTouchPoints,
-}: Pick<InstallContext, "userAgent" | "maxTouchPoints">): boolean {
-  if (/iPhone|iPad|iPod/.test(userAgent)) return true;
-  return /Macintosh/.test(userAgent) && maxTouchPoints > 1;
 }
 
 /** Marche à suivre, selon le navigateur du téléphone. */
@@ -46,12 +37,10 @@ const IN_APP_BROWSER =
   /Instagram|FBAN|FBAV|FB_IAB|BytedanceWebview|musical_ly|TikTok|Snapchat|LinkedInApp|; wv\)/i;
 
 /** La marche à suivre sur cet appareil ; `null` sur un ordinateur. */
-export function installGuide(
-  device: Pick<InstallContext, "userAgent" | "maxTouchPoints">,
-): InstallGuide | null {
+export function installGuide(device: Device): InstallGuide | null {
   const { userAgent } = device;
   const isIos = isIosDevice(device);
-  if (!isIos && !/Android/.test(userAgent)) return null;
+  if (!isIos && !isAndroidDevice(device)) return null;
   if (IN_APP_BROWSER.test(userAgent)) return "in-app";
   if (isIos)
     return /CriOS|FxiOS|EdgiOS|OPiOS/.test(userAgent)

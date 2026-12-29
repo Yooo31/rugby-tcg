@@ -129,9 +129,10 @@ function isDone(
 }
 
 /**
- * Les notifications attendent le premier booster récupéré, et l'écran
- * d'accueil s'il a été proposé : sur iPhone, elles ne marchent qu'une fois le
- * jeu installé. Déjà activées, elles ne sont plus retenues par l'installation.
+ * Les notifications attendent le premier booster récupéré, sauf si le jeu est
+ * déjà installé, et l'écran d'accueil s'il a été proposé : sur iPhone, elles ne
+ * marchent qu'une fois le jeu installé. Déjà activées, elles ne sont plus
+ * retenues par l'installation.
  */
 function isUnlocked(id: WelcomeMissionId, log: WelcomeLog): boolean {
   if (id !== "notifications") return true;

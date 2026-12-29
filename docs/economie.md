@@ -94,8 +94,8 @@ puis activer les notifications (**100 lingots + 1 booster**). Constantes
   d'une collection complète. Rien à rééquilibrer ailleurs.
 - **Le premier jour compte** : un nouveau joueur vide sa réserve (3 boosters)
   en une visite. La première mission lui en rend un tout de suite, sans
-  attendre 4 heures, et la seconde deux de plus : de quoi doubler sa première
-  séance.
+  attendre 4 heures, l'écran d'accueil un autre et les notifications deux : de
+  quoi doubler sa première séance.
 - **Les notifications valent plus** parce qu'elles font revenir le joueur
   (boosters regagnés, rappel du soir, série) : c'est le levier de rétention le
   moins cher. 100 lingots, c'est le prix d'un booster échangé, ou deux des
@@ -108,13 +108,14 @@ puis activer les notifications (**100 lingots + 1 booster**). Constantes
   puis les notifications prennent chacune la place d'une mission commune tant
   qu'elles ne sont pas faites (30 à 50 lingots par jour en moins). C'est ce
   qui pousse à installer le jeu ; les missions VIP, payées, ne sont jamais
-  touchées. Point de vigilance pour les notifications : leur refus doit rester
-  libre (#132).
+  touchées. Les notifications le font aussi quand le joueur les refuse :
+  décision du porteur du projet (#212), prise en sachant qu'elle pèse sur la
+  liberté du consentement (#132). Retirer `notifications` de
+  `PROPOSABLE_MISSION_IDS` suffit pour revenir en arrière.
 - **L'installation est crue sur parole** : le serveur ne peut pas la vérifier.
   Tricher rapporte 100 lingots, une seule fois.
-- **Joueurs déjà inscrits** : l'écran d'accueil, et la mission des notifications, s'ils ne
-  les ont pas déjà activées (100 lingots + 1 booster, une fois) : une
-  incitation à les activer, pas un rattrapage.
+- **Joueurs déjà inscrits** : ils ont l'écran d'accueil, et les notifications
+  s'ils ne les ont pas encore activées. Une incitation, pas un rattrapage.
 
 ## 3. Ce qu'on vend
 

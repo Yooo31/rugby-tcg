@@ -3,6 +3,13 @@
  * notifications ne marchent que si le jeu est installé sur l'écran d'accueil.
  */
 
+import {
+  isAndroidDevice,
+  isIosDevice,
+  isOpenedFromIcon,
+  type Device,
+} from "@/lib/device";
+
 /** Clé publique VAPID (base64 url) → octets attendus par `pushManager.subscribe`. */
 export function base64UrlToBytes(value: string): Uint8Array<ArrayBuffer> {
   const padding = "=".repeat((4 - (value.length % 4)) % 4);
@@ -23,10 +30,7 @@ export function pushSupport(): PushSupport {
     "serviceWorker" in navigator &&
     "PushManager" in window &&
     "Notification" in window;
-  const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent);
-  const isInstalled =
-    window.matchMedia?.("(display-mode: standalone)").matches ?? false;
-  if (isIos && !isInstalled) return "install-first";
+  if (isIosDevice(navigator) && !isOpenedFromIcon()) return "install-first";
   return hasApi ? "supported" : "unsupported";
 }
 
@@ -39,11 +43,11 @@ export function canEnablePush(): boolean {
 }
 
 /** Où réautoriser les notifications, une fois refusées sur cet appareil. */
-export function deniedHelp(userAgent: string): string {
-  if (/iPhone|iPad|iPod/.test(userAgent))
-    return "Vous les avez refusées. Pour les autoriser : Réglages de l'iPhone, Notifications, Rugby TCG, puis « Autoriser les notifications ».";
-  if (/Android/.test(userAgent))
-    return "Vous les avez refusées. Pour les autoriser : gardez le doigt sur l'icône Rugby TCG, touchez « Infos sur l'appli », puis Notifications.";
+export function deniedHelp(device: Device, isInstalled: boolean): string {
+  if (isIosDevice(device))
+    return "Vous avez refusé les notifications. Pour les autoriser : Réglages de l'appareil, Notifications, Rugby TCG, puis « Autoriser les notifications ».";
+  if (isAndroidDevice(device) && isInstalled)
+    return "Vous avez refusé les notifications. Pour les autoriser : gardez le doigt sur l'icône Rugby TCG, touchez « Infos sur l'appli », puis Notifications.";
   return "Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur pour les activer.";
 }
 

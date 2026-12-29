@@ -4,12 +4,13 @@ vi.hoisted(() => {
 });
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { createInMemoryRepositories } from "@/data";
 import { INSTALL_REWARD, type WelcomeLog } from "@/domain";
 import { ToastProvider } from "@/components/ui/toast";
-import { GameGate, GameProvider } from "@/features/game";
+import { GameGate, GameProvider, type ReadyGame } from "@/features/game";
 import { createSeededRng } from "@/lib/rng";
-import { PanelButtons } from "./PanelButtons";
+import { PanelButtons, type GamePanel } from "./PanelButtons";
 import { WelcomePromptProvider } from "./WelcomePrompt";
 
 let pathname = "/";
@@ -33,20 +34,34 @@ afterEach(() => {
   pathname = "/";
 });
 
+function Panels({ game, isOpen }: { game: ReadyGame; isOpen: boolean }) {
+  const [open, setOpen] = useState<GamePanel | null>(
+    isOpen ? "missions" : null,
+  );
+  return <PanelButtons game={game} open={open} onOpenChange={setOpen} />;
+}
+
+const openMissions = async (user: ReturnType<typeof userEvent.setup>) => {
+  await user.click(screen.getByRole("button", { name: /^Missions/ }));
+  return screen.getByRole("list", { name: "Missions du jour" });
+};
+
 async function enter({
   openings = 1,
   welcomeMissions = { "first-booster": "claimed" },
   isBusy = false,
-  hasPanel = false,
+  panel = null,
+  repositories = createInMemoryRepositories(createSeededRng(3), {
+    welcomeMissions,
+  }),
 }: {
   openings?: number;
   welcomeMissions?: WelcomeLog;
   isBusy?: boolean;
-  hasPanel?: boolean;
+  /** Panneau Missions, fermé d'abord (il s'ouvre au clic) ou déjà ouvert. */
+  panel?: "fermé" | "ouvert" | null;
+  repositories?: ReturnType<typeof createInMemoryRepositories>;
 } = {}) {
-  const repositories = createInMemoryRepositories(createSeededRng(3), {
-    welcomeMissions,
-  });
   await repositories.player.setUsername("Testeur");
   for (let index = 0; index < openings; index += 1)
     await repositories.player.openBooster();
@@ -58,12 +73,8 @@ async function enter({
             {(game) => (
               <>
                 <p>Prêt</p>
-                {hasPanel ? (
-                  <PanelButtons
-                    game={game}
-                    open="missions"
-                    onOpenChange={() => undefined}
-                  />
+                {panel ? (
+                  <Panels game={game} isOpen={panel === "ouvert"} />
                 ) : null}
               </>
             )}
@@ -102,14 +113,14 @@ describe("popin de l'écran d'accueil", () => {
   it("se ferme pour cette visite, et se rouvre depuis la mission 1", async () => {
     const user = userEvent.setup();
     setDevice(ANDROID);
-    await enter({ hasPanel: true });
+    await enter({ panel: "fermé" });
     const prompt = await screen.findByRole("dialog", { name: INSTALL });
     await user.click(within(prompt).getByRole("button", { name: "Plus tard" }));
     expect(
       screen.queryByRole("dialog", { name: INSTALL }),
     ).not.toBeInTheDocument();
 
-    const missions = screen.getByRole("list", { name: "Missions du jour" });
+    const missions = await openMissions(user);
     const [slot, ...others] = within(missions).getAllByRole("listitem");
     expect(slot).toHaveTextContent(INSTALL);
     expect(others).toHaveLength(1);
@@ -136,6 +147,61 @@ describe("popin de l'écran d'accueil", () => {
     ).toBeInTheDocument();
   });
 
+  it("revient aussi dans le même onglet, après une longue absence", async () => {
+    const user = userEvent.setup();
+    setDevice(ANDROID);
+    await enter();
+    await user.click(await screen.findByRole("button", { name: "Plus tard" }));
+    const visibility = vi.spyOn(document, "visibilityState", "get");
+    const clock = vi.spyOn(Date, "now");
+    const change = (state: DocumentVisibilityState, now: number) =>
+      act(async () => {
+        visibility.mockReturnValue(state);
+        clock.mockReturnValue(now);
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+    const isShown = () =>
+      screen.queryByRole("dialog", { name: INSTALL }) !== null;
+    const minute = 60_000;
+    await change("hidden", 0);
+    await change("visible", minute);
+    expect(isShown()).toBe(false);
+    await change("hidden", 2 * minute);
+    await change("visible", 60 * minute);
+    expect(isShown()).toBe(true);
+  });
+
+  it("attend qu'une fenêtre ouverte par le joueur soit fermée", async () => {
+    setDevice(ANDROID);
+    await enter({ panel: "ouvert" });
+    await act(async () => undefined);
+    expect(
+      screen.queryByRole("dialog", { name: INSTALL }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("renvoie au retour du réseau un signal qui n'est pas parti", async () => {
+    setDevice(ANDROID);
+    const repositories = createInMemoryRepositories(createSeededRng(3), {
+      welcomeMissions: { "first-booster": "claimed" },
+    });
+    vi.spyOn(
+      repositories.player,
+      "proposeWelcomeMission",
+    ).mockRejectedValueOnce(new Error("réseau"));
+    await enter({ repositories });
+    await act(async () => undefined);
+    expect(
+      screen.queryByRole("dialog", { name: INSTALL }),
+    ).not.toBeInTheDocument();
+    act(() => {
+      window.dispatchEvent(new Event("online"));
+    });
+    expect(
+      await screen.findByRole("dialog", { name: INSTALL }),
+    ).toBeInTheDocument();
+  });
+
   it("installe d'un bouton quand le navigateur le permet", async () => {
     const user = userEvent.setup();
     setDevice(ANDROID);
@@ -154,6 +220,10 @@ describe("popin de l'écran d'accueil", () => {
       screen.getByRole("button", { name: "Ajouter maintenant" }),
     );
     expect(prompt).toHaveBeenCalledOnce();
+    // Android installe : ni bouton, ni marche à suivre à la main.
+    expect(screen.getByRole("dialog", { name: INSTALL })).toHaveTextContent(
+      /arrive sur votre écran d'accueil/,
+    );
   });
 
   it.each([
@@ -181,8 +251,8 @@ describe("popin de l'écran d'accueil", () => {
   it("dit d'aller sur son téléphone quand on l'ouvre depuis un ordinateur", async () => {
     const user = userEvent.setup();
     setDevice("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0");
-    await enter({ hasPanel: true, welcomeMissions: { install: "proposed" } });
-    const missions = screen.getByRole("list", { name: "Missions du jour" });
+    await enter({ panel: "fermé", welcomeMissions: { install: "proposed" } });
+    const missions = await openMissions(user);
     await user.click(within(missions).getAllByRole("button")[0]);
     expect(screen.getByRole("dialog", { name: INSTALL })).toHaveTextContent(
       /sur votre téléphone/,

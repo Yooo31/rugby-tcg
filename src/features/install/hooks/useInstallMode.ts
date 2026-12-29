@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { isOpenedFromIcon } from "@/lib/device";
 import {
   installGuide,
   installMode,
@@ -39,6 +40,8 @@ export function listenForInstallPrompt(): void {
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
     deferredPrompt = event as BeforeInstallPromptEvent;
+    // Le navigateur ne propose que ce qui n'est pas, ou plus, installé.
+    wasInstalled = false;
     notify();
   });
   window.addEventListener("appinstalled", () => {
@@ -57,12 +60,6 @@ function subscribe(listener: () => void) {
 
 const getVersion = () => version;
 const getServerVersion = () => -1;
-
-/** Le jeu est-il ouvert depuis son icône ? Safari a longtemps eu son propre signal. */
-const isOpenedFromIcon = () =>
-  (window.matchMedia?.("(display-mode: standalone)").matches ?? false) ||
-  (navigator as Navigator & { readonly standalone?: boolean }).standalone ===
-    true;
 
 /**
  * Comment proposer l'installation sur cet appareil ; `null` tant que la page
@@ -98,7 +95,9 @@ export function useInstallMode(): {
     if (!pending) return;
     try {
       await pending.prompt();
-      await pending.userChoice;
+      const { outcome } = await pending.userChoice;
+      // Android installe pendant quelques secondes, avant `appinstalled`.
+      if (outcome === "accepted") wasInstalled = true;
     } catch {
       // Invite refusée par le navigateur : le joueur pourra installer par le menu.
     } finally {

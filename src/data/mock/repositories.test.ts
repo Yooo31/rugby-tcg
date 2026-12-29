@@ -20,6 +20,7 @@ import {
   isPlayableDivision,
   RewardNotClaimableError,
   FIRST_BOOSTER_REWARD,
+  INSTALL_REWARD,
   NOTIFICATIONS_REWARD,
 } from "@/domain";
 import { createSeededRng } from "@/lib/rng";
@@ -174,6 +175,33 @@ describe("missions de bienvenue", () => {
     await expect(
       player.claimWelcomeMission("first-booster"),
     ).rejects.toBeInstanceOf(RewardNotClaimableError);
+  });
+});
+
+describe("missions proposées sur téléphone", () => {
+  it("prennent la place d'une mission du jour, qui n'avance plus, puis la rendent", async () => {
+    const { player } = setup();
+    await player.openBooster();
+    const before = (await player.get()).missions;
+
+    const proposed = await player.proposeWelcomeMission("install");
+    expect(proposed.missions).toHaveLength(before.length - 1);
+    const replaced = before.find(
+      ({ mission }) =>
+        !proposed.missions.some((entry) => entry.mission.id === mission.id),
+    )!;
+    await player.openBooster();
+
+    const installed = await player.completeInstallMission();
+    expect(installed.missions).toHaveLength(before.length);
+    expect(
+      installed.missions.find(
+        ({ mission }) => mission.id === replaced.mission.id,
+      )?.progress,
+    ).toBe(replaced.progress);
+
+    const claimed = await player.claimWelcomeMission("install");
+    expect(claimed.ingots).toBe(installed.ingots + INSTALL_REWARD.ingots);
   });
 });
 
