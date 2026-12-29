@@ -40,17 +40,6 @@ export function rarestLast<T extends { readonly rarity: Rarity }>(
   return cards.toSorted((a, b) => rarityRank(a.rarity) - rarityRank(b.rarity));
 }
 
-/** Tous les sons d'une ouverture : chargés dès le premier toucher. */
-export const OPENING_SOUNDS: readonly SoundName[] = [
-  "tear",
-  "card",
-  "rare",
-  "epic",
-  "legendary",
-  "special",
-  "album",
-];
-
 interface PullEffect {
   /** Token de couleur de la lumière (`globals.css`). */
   readonly colorToken: string;
@@ -120,3 +109,11 @@ export const PULL_EFFECTS: Readonly<Record<BestPull, PullEffect>> = {
     isCharged: true,
   },
 };
+
+/** Sons d'une ouverture, et de l'album qu'elle peut compléter. */
+export const OPENING_SOUNDS: readonly SoundName[] = [
+  "tear",
+  "card",
+  ...Object.values(PULL_EFFECTS).flatMap(({ sound }) => sound ?? []),
+  "album",
+];

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { prefersReducedMotion } from "@/lib/motion";
 import { playSound } from "@/lib/sounds";
 import { PULL_EFFECTS, type BestPull } from "../lib/best-pull";
 
@@ -23,11 +24,10 @@ export function RevealSound({
   const [cue] = useState({ sound: PULL_EFFECTS[pull].sound, delayMs });
 
   useEffect(() => {
-    const cancelCard = playSound(
-      "card",
-      Math.max(0, cue.delayMs - CARD_SNAP_MS),
-    );
-    const cancelRarity = cue.sound ? playSound(cue.sound, cue.delayMs) : null;
+    // Animations réduites : la face est déjà là, le son aussi.
+    const at = prefersReducedMotion() ? 0 : cue.delayMs;
+    const cancelCard = playSound("card", Math.max(0, at - CARD_SNAP_MS));
+    const cancelRarity = cue.sound ? playSound(cue.sound, at) : null;
     return () => {
       cancelCard();
       cancelRarity?.();

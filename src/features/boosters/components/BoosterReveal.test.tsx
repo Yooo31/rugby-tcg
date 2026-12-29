@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { playSound } from "@/lib/sounds";
 import { makeClub } from "@/test/fixtures";
 import { BoosterReveal } from "./BoosterReveal";
 
@@ -8,6 +9,8 @@ const clubsById = new Map([[club.id, club]]);
 const cards = [
   { clubId: "pau", rarity: "rare", isNewClub: true, isNewCard: true },
 ] as const;
+
+vi.mock("@/lib/sounds", () => ({ playSound: vi.fn(() => () => {}) }));
 
 type User = ReturnType<typeof userEvent.setup>;
 
@@ -21,6 +24,22 @@ const seeCaption = (text: string | RegExp) =>
   screen.findByText(text, { selector: "p" }, { timeout: 4000 });
 
 describe("BoosterReveal", () => {
+  it("fait sonner la plus belle carte seulement, quand on révèle tout", () => {
+    const common = { ...cards[0], rarity: "common" } as const;
+    render(
+      <BoosterReveal
+        cards={[common, ...cards]}
+        clubsById={clubsById}
+        onDone={vi.fn()}
+        summary={() => null}
+      />,
+    );
+    expect(vi.mocked(playSound).mock.calls.map(([name]) => name)).toEqual([
+      "card",
+      "rare",
+    ]);
+  });
+
   it("révèle la carte spéciale en dernier, après les clubs", async () => {
     const user = userEvent.setup();
     const onDone = vi.fn();

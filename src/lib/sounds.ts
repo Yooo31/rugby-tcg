@@ -29,7 +29,8 @@ interface AudioSessionNavigator {
 
 let context: AudioContext | null = null;
 const buffers = new Map<SoundName, Promise<AudioBuffer | null>>();
-const playing = new Set<AudioBufferSourceNode>();
+/** Sons en cours ou programmés ; un même son ne se superpose pas à lui-même. */
+const playing = new Map<AudioBufferSourceNode, SoundName>();
 
 export function isMuted(): boolean {
   return readDeviceValue(MUTED_KEY) === MUTED;
@@ -37,7 +38,7 @@ export function isMuted(): boolean {
 
 export function setMuted(muted: boolean): void {
   writeDeviceValue(MUTED_KEY, muted ? MUTED : "");
-  if (muted) playing.forEach((source) => source.stop());
+  if (muted) [...playing.keys()].forEach((source) => source.stop());
 }
 
 export const subscribeMuted = subscribeDeviceValues;
@@ -51,8 +52,7 @@ export function prepareSounds(...names: readonly SoundName[]): void {
   if (isMuted()) return;
   try {
     context ??= createContext();
-    if (context?.state !== "running")
-      void context?.resume().catch(() => undefined);
+    wake();
     names.forEach((name) => void load(name));
   } catch {
     context = null;
@@ -66,6 +66,8 @@ export function prepareSounds(...names: readonly SoundName[]): void {
 export function playSound(name: SoundName, delayMs = 0): () => void {
   const audio = context;
   if (!audio || isMuted()) return () => {};
+  // Après un appel ou une mise en veille : le toucher suivant réveille le son.
+  wake();
   const at = audio.currentTime + delayMs / 1000;
   let source: AudioBufferSourceNode | null = null;
   let isCancelled = false;
@@ -75,12 +77,15 @@ export function playSound(name: SoundName, delayMs = 0): () => void {
     if (!buffer || isCancelled || isTooLate || isMuted()) return;
     // Téléphone verrouillé, appel en cours : rien ne s'accumule pour plus tard.
     if (audio.state !== "running") return;
+    const startsAt = Math.max(at, audio.currentTime);
+    for (const [other, playingName] of playing)
+      if (playingName === name) other.stop(startsAt);
     const started = audio.createBufferSource();
     started.buffer = buffer;
     started.connect(audio.destination);
     started.onended = () => playing.delete(started);
-    playing.add(started);
-    started.start(Math.max(at, audio.currentTime));
+    playing.set(started, name);
+    started.start(startsAt);
     source = started;
   });
 
@@ -88,6 +93,11 @@ export function playSound(name: SoundName, delayMs = 0): () => void {
     isCancelled = true;
     if (audio.currentTime < at) source?.stop();
   };
+}
+
+function wake(): void {
+  if (context && context.state !== "running")
+    void context.resume().catch(() => undefined);
 }
 
 function createContext(): AudioContext | null {

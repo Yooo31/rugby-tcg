@@ -94,6 +94,32 @@ describe("sons du jeu", () => {
     unsubscribe();
   });
 
+  it("se réveille au son suivant après un appel ou une mise en veille", async () => {
+    const sounds = await freshSounds();
+    sounds.prepareSounds("card");
+    FakeContext.last.state = "interrupted";
+    sounds.playSound("card");
+    expect(FakeContext.last.resume).toHaveBeenCalledOnce();
+    await flush();
+    FakeContext.last.state = "running";
+    sounds.playSound("card");
+    await flush();
+    expect(FakeContext.last.sources).toHaveLength(1);
+  });
+
+  it("ne superpose pas un son à lui-même", async () => {
+    const sounds = await freshSounds();
+    sounds.prepareSounds("album", "reward");
+    sounds.playSound("album");
+    sounds.playSound("reward");
+    await flush();
+    sounds.playSound("album");
+    await flush();
+    const [album, reward] = FakeContext.last.sources;
+    expect(album?.stop).toHaveBeenCalledWith(10);
+    expect(reward?.stop).not.toHaveBeenCalled();
+  });
+
   it("annule un son qui n'a pas commencé, laisse finir les autres", async () => {
     const sounds = await freshSounds();
     sounds.prepareSounds("epic");

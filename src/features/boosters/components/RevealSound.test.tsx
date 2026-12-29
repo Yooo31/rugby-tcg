@@ -22,6 +22,16 @@ describe("RevealSound", () => {
     expect(vi.mocked(playSound).mock.calls).toEqual([["card", 0]]);
   });
 
+  it("n'attend pas une animation que le joueur a réduite", () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    render(<RevealSound pull="epic" delayMs={900} />);
+    expect(vi.mocked(playSound).mock.calls).toEqual([
+      ["card", 0],
+      ["epic", 0],
+    ]);
+    vi.unstubAllGlobals();
+  });
+
   it("se tait si l'on passe la carte avant de la voir", () => {
     render(<RevealSound pull="rare" delayMs={500} />).unmount();
     expect(cancel).toHaveBeenCalledTimes(2);

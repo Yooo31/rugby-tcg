@@ -8,17 +8,18 @@ import {
   prepareSounds,
   setMuted,
   subscribeMuted,
+  type SoundName,
 } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 import { Button } from "./button";
 
-function useSoundSetting() {
+function useSoundSetting(upcoming: readonly SoundName[] = []) {
   const muted = useSyncExternalStore(subscribeMuted, isMuted, () => false);
   const toggle = () => {
     setMuted(!muted);
     if (!muted) return;
     // On entend tout de suite que le son est revenu, et à quel volume.
-    prepareSounds("card");
+    prepareSounds("card", ...upcoming);
     playSound("card");
   };
   return { muted, toggle, Icon: muted ? VolumeX : Volume2 };
@@ -35,9 +36,16 @@ export function SoundToggle() {
   );
 }
 
-/** Le même réglage, à portée de doigt pendant l'ouverture d'un booster. */
-export function SoundButton({ className }: { readonly className?: string }) {
-  const { muted, toggle, Icon } = useSoundSetting();
+/** Le même réglage, à portée de doigt quand le son compte (ouverture, fête). */
+export function SoundButton({
+  upcoming,
+  className,
+}: {
+  /** Sons de la suite, à charger si le joueur remet le son. */
+  readonly upcoming?: readonly SoundName[];
+  readonly className?: string;
+}) {
+  const { muted, toggle, Icon } = useSoundSetting(upcoming);
   return (
     <button
       type="button"

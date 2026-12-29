@@ -10,7 +10,7 @@ import type { OpenedBooster, ReadyGame } from "@/features/game";
 import { cn } from "@/lib/utils";
 import { SHAKE_DURATION_MS } from "../hooks/useOpeningShow";
 import { canPlay3D } from "../hooks/usePackScene";
-import { bestPull, bestPullLabel } from "../lib/best-pull";
+import { bestPull, bestPullLabel, OPENING_SOUNDS } from "../lib/best-pull";
 import {
   boostersLeft,
   canOpen,
@@ -135,7 +135,10 @@ export function OpeningStage({
           />
         ) : null}
         {isOverlayOpen ? (
-          <SoundButton className="absolute top-[max(0.5rem,env(safe-area-inset-top))] right-[max(0.5rem,env(safe-area-inset-right))] z-30" />
+          <SoundButton
+            upcoming={OPENING_SOUNDS}
+            className="absolute top-[max(0.5rem,env(safe-area-inset-top))] right-[max(0.5rem,env(safe-area-inset-right))] z-30"
+          />
         ) : null}
       </BoosterOverlay>
       <p role="status" className="sr-only">
