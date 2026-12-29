@@ -3,7 +3,7 @@ import { cleanSource, sourceOf, withSource } from "./source";
 describe("provenance", () => {
   it("ne garde qu'un nom court et simple", () => {
     expect(cleanSource(" TikTok ")).toBe("tiktok");
-    expect(cleanSource("as-tournefeuille")).toBe("as-tournefeuille");
+    expect(cleanSource("colomiers-rugby")).toBe("colomiers-rugby");
     for (const value of ["", "a b", "<script>", "é", "x".repeat(41), null, 3])
       expect(cleanSource(value)).toBeNull();
   });

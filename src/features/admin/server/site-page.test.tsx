@@ -24,7 +24,7 @@ const entry = {
 const request = {
   id: "00000000-0000-4000-8000-000000000001",
   kind: "club",
-  organisation: "AS Tournefeuille",
+  organisation: "Colomiers Rugby",
   name: "Léa",
   role: "Présidente",
   topic: "logo",
