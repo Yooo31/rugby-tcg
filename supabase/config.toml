@@ -247,6 +247,16 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
+# Modèles des e-mails de compte. En production, ils se collent dans Supabase
+# (Authentication → Emails) : ce fichier ne règle que Supabase en local.
+[auth.email.template.confirmation]
+subject = "Confirmez votre adresse pour Rugby TCG"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Votre nouveau mot de passe Rugby TCG"
+content_path = "./supabase/templates/recovery.html"
+
 # Uncomment to customize email template
 # [auth.email.template.invite]
 # subject = "You have been invited"

@@ -15,3 +15,5 @@ prisma/migrations
 .claude/skills/supabase-postgres-best-practices
 skills-lock.json
 src/data/catalog/clubs.wikipedia.json
+# Modèles d'e-mails : Prettier coupe les balises {{ … }} de Supabase.
+supabase/templates
