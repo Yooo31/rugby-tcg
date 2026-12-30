@@ -191,3 +191,19 @@ test("demandes : une panne ou un refus garde la saisie", async ({ page }) => {
   await expect(page.locator("#message-erreur")).toHaveText("Dites-nous.");
   await expect(page.getByLabel("Votre club")).toHaveValue("Colomiers Rugby");
 });
+
+test("chaque icône déclarée existe, et /favicon.ico aussi", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+  const icons = await page
+    .locator('link[rel="icon"], link[rel="apple-touch-icon"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
+  expect(icons).toContain("/favicon.ico");
+  for (const icon of icons) {
+    const response = await request.get(icon);
+    expect(response.status(), icon).toBe(200);
+    expect(response.headers()["content-type"], icon).toMatch(/^image\//);
+  }
+});
