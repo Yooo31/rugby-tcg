@@ -161,7 +161,7 @@ test("pré-inscription : explique une erreur, puis confirme", async ({
   await page.getByLabel("Votre e-mail").fill("lea@test.fr");
   await page.getByLabel(/^J’ai 15 ans/).check();
   await bouton.click();
-  await expect(page.getByText("C’est noté")).toBeFocused();
+  await expect(page.getByText("Regardez votre boîte mail")).toBeFocused();
   expect(envoye).toContain("email=lea%40test.fr&consent=on");
   expect(envoye).toContain("source=tiktok");
 });
@@ -190,4 +190,20 @@ test("demandes : une panne ou un refus garde la saisie", async ({ page }) => {
   await envoyer.click();
   await expect(page.locator("#message-erreur")).toHaveText("Dites-nous.");
   await expect(page.getByLabel("Votre club")).toHaveValue("Colomiers Rugby");
+});
+
+test("chaque icône déclarée existe, et /favicon.ico aussi", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+  const icons = await page
+    .locator('link[rel="icon"], link[rel="apple-touch-icon"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
+  expect(icons).toContain("/favicon.ico");
+  for (const icon of icons) {
+    const response = await request.get(icon);
+    expect(response.status(), icon).toBe(200);
+    expect(response.headers()["content-type"], icon).toMatch(/^image\//);
+  }
 });

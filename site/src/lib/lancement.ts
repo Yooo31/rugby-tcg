@@ -1,8 +1,10 @@
+import { LAUNCH_AT, launchDayLabel } from "@/lib/launch";
+
 /**
- * Date de sortie du jeu, écrite ici et lue à la construction du site.
+ * Date de sortie du jeu, lue à la construction du site.
  * La variable `LAUNCH_AT` (date ISO avec fuseau) la remplace ; vide : pas de date.
  */
-export const SORTIE = "2027-02-01T00:00:00+01:00";
+export const SORTIE = LAUNCH_AT;
 
 export type Lancement =
   | { readonly etat: "sans-date" }
@@ -18,13 +20,7 @@ export function lancement(launchAt: string | undefined, now: Date): Lancement {
 }
 
 /** « 1er février 2027 », à l'heure de Paris. */
-export const jourDeSortie = (date: Date): string =>
-  new Intl.DateTimeFormat("fr-FR", {
-    dateStyle: "long",
-    timeZone: "Europe/Paris",
-  })
-    .format(date)
-    .replace(/^1 /, "1er ");
+export const jourDeSortie = launchDayLabel;
 
 /** « 2027-02-01 », le jour à Paris : en temps universel, minuit tomberait la veille. */
 export const jourIso = (date: Date): string =>

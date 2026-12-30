@@ -1,5 +1,6 @@
 import "server-only";
 import { createHmac } from "node:crypto";
+import { after } from "next/server";
 import type { z } from "zod";
 import { createServerRateLimiter, siteData } from "@/data/server";
 import { isSiteOrigin } from "../lib/origins";
@@ -11,6 +12,7 @@ import {
   waitlistFormSchema,
 } from "../lib/schemas";
 import { visitorNetwork } from "../lib/visitor";
+import { sendConfirmation, sendRequestEmails } from "./deliver";
 
 /** Large pour un message de 2 000 caractères accentués, dérisoire pour un abus. */
 const MAX_BODY_LENGTH = 20_000;
@@ -45,19 +47,25 @@ function fieldErrors(error: z.ZodError): Record<string, string> {
   return errors;
 }
 
-/** Chaque formulaire : valider, puis enregistrer. */
+/**
+ * Chaque formulaire : valider, enregistrer, puis écrire. Les e-mails partent
+ * après la réponse : une panne d'envoi n'annule rien, et le temps de réponse
+ * ne dit pas si une adresse était déjà inscrite.
+ */
 const FORMS = {
   "pre-inscription": async (values: unknown) => {
     const form = waitlistFormSchema.safeParse(values);
     if (!form.success) return form.error;
     const { email, source } = form.data;
     await siteData.joinWaitlist(email, CONSENT_VERSION, source);
+    after(() => sendConfirmation(email));
     return null;
   },
   demande: async (values: unknown) => {
     const form = requestFormSchema.safeParse(values);
     if (!form.success) return form.error;
     await siteData.saveRequest(form.data);
+    after(() => sendRequestEmails(form.data.email));
     return null;
   },
 } as const;

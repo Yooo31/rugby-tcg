@@ -7,8 +7,11 @@ import {
   deleteSiteRequestAction,
   endPromotionAction,
   handleSiteRequestAction,
+  launchCampaignAction,
+  trialCampaignAction,
   leaveWaitlistAction,
 } from "./actions";
+import { sendCampaignTrial } from "@/features/site-forms/server";
 import { requireAdmin } from "./guard";
 
 vi.mock("server-only", () => ({}));
@@ -16,6 +19,9 @@ vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 vi.mock("@sentry/nextjs", () => ({}));
 vi.mock("./guard", () => ({
   requireAdmin: vi.fn(async () => ({ email: "admin@rugby-tcg.test" })),
+}));
+vi.mock("@/features/site-forms/server", () => ({
+  sendCampaignTrial: vi.fn(async () => true),
 }));
 vi.mock("@/data/server", () => ({
   adminData: {
@@ -25,6 +31,7 @@ vi.mock("@/data/server", () => ({
     setSiteRequestHandled: vi.fn(async () => undefined),
     deleteSiteRequest: vi.fn(async () => undefined),
     leaveWaitlist: vi.fn(async () => true),
+    launchCampaign: vi.fn(async () => true),
   },
   PromotionTooCloseError: class PromotionTooCloseError extends Error {},
 }));
@@ -165,5 +172,65 @@ describe("demandes et pré-inscrits du site", () => {
     expect((await leaveWaitlistAction({}, values)).success).toBeDefined();
     vi.mocked(adminData.leaveWaitlist).mockResolvedValueOnce(false);
     expect((await leaveWaitlistAction({}, values)).error).toBeDefined();
+  });
+});
+
+describe("e-mails aux pré-inscrits", () => {
+  const launch = (fields: Record<string, string>) =>
+    launchCampaignAction({}, form(fields));
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubEnv("BREVO_API_KEY", "clé");
+    vi.setSystemTime(new Date("2027-01-31T22:59:00Z"));
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.useRealTimers();
+  });
+
+  it("vérifie les droits avant tout", async () => {
+    for (const run of [
+      () => launch({ campaign: "date", confirmed: "on" }),
+      () => trialCampaignAction({}, form({ campaign: "date" })),
+    ]) {
+      vi.mocked(requireAdmin).mockRejectedValueOnce(new Error("introuvable"));
+      await expect(run()).rejects.toThrow("introuvable");
+    }
+    expect(adminData.launchCampaign).not.toHaveBeenCalled();
+    expect(sendCampaignTrial).not.toHaveBeenCalled();
+  });
+
+  it("n'annonce jamais la sortie avant le jour dit", async () => {
+    const release = { campaign: "release", confirmed: "on" };
+    expect((await launch(release)).error).toMatch(/pas encore sorti/);
+    vi.setSystemTime(new Date("2027-01-31T23:00:00Z"));
+    expect((await launch(release)).success).toBeDefined();
+    expect((await launch({ campaign: "date", confirmed: "on" })).error).toMatch(
+      /déjà sorti/,
+    );
+    expect(vi.mocked(adminData.launchCampaign).mock.calls).toEqual([
+      ["release"],
+    ]);
+  });
+
+  it("refuse sans confirmation, sans clé, deux fois ou un e-mail inconnu", async () => {
+    expect((await launch({ campaign: "date" })).error).toMatch(/Cochez/);
+    expect((await launch({ campaign: "pub" })).error).toBeDefined();
+    vi.mocked(adminData.launchCampaign).mockResolvedValueOnce(false);
+    expect((await launch({ campaign: "date", confirmed: "on" })).error).toMatch(
+      /déjà lancé/,
+    );
+    vi.stubEnv("BREVO_API_KEY", "");
+    expect((await launch({ campaign: "date", confirmed: "on" })).error).toMatch(
+      /BREVO_API_KEY/,
+    );
+  });
+
+  it("envoie l'essai à l'administrateur connecté, et dit s'il échoue", async () => {
+    const trial = () => trialCampaignAction({}, form({ campaign: "date" }));
+    expect((await trial()).success).toBeDefined();
+    vi.mocked(sendCampaignTrial).mockResolvedValueOnce(false);
+    expect((await trial()).error).toBeDefined();
+    expect((await trialCampaignAction({}, form({}))).error).toBeDefined();
   });
 });

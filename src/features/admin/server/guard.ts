@@ -1,7 +1,7 @@
 import "server-only";
 import { notFound } from "next/navigation";
 import { getAuthUser } from "@/features/auth/server";
-import { isAdminEmail, parseAdminEmails } from "../lib/admins";
+import { isAdminEmail, parseAdminEmails } from "@/lib/admins";
 
 interface Admin {
   readonly email: string;
