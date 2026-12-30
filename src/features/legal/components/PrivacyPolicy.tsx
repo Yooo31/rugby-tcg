@@ -132,7 +132,8 @@ export function PrivacyPolicy() {
           <li>
             Brevo (Sendinblue SAS, France) : envoi des e-mails de compte et de
             ceux que vous avez demandés. Brevo reçoit votre adresse e-mail et le
-            contenu du message.
+            contenu du message. Il compte les ouvertures et les clics sans les
+            relier à vous.
           </li>
           <li>
             Google Ireland Limited : mesure d&apos;audience, avec votre accord
