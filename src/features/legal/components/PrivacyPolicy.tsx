@@ -146,9 +146,9 @@ export function PrivacyPolicy() {
           </li>
         </ul>
         <p>
-          Les transferts hors de l&apos;Union européenne (Vercel, Sentry) sont
-          encadrés par les clauses contractuelles types de la Commission
-          européenne. Pour Google, voir ci-dessus.
+          Les transferts hors de l&apos;Union européenne (Vercel, Sentry,
+          GitHub) sont encadrés par les clauses contractuelles types de la
+          Commission européenne. Pour Google, voir ci-dessus.
         </p>
       </section>
 
@@ -159,6 +159,12 @@ export function PrivacyPolicy() {
           supprimez, tout est effacé immédiatement. Un compte sans aucune
           activité pendant {INACTIVE_ACCOUNT_YEARS} ans est supprimé, avec tout
           son contenu.
+        </p>
+        <p>
+          La base est copiée chaque nuit, pour la rétablir après une panne. Ces
+          copies sont chiffrées, gardées chez GitHub (États-Unis) et effacées au
+          bout de vingt-huit jours au plus : des données supprimées y restent
+          jusque-là, sans servir à autre chose.
         </p>
         <p>
           Seules les pièces comptables de vos achats (montant, date, référence)
