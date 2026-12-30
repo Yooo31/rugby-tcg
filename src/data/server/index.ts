@@ -141,6 +141,9 @@ export const adminData = {
   grantVip: (playerId: string, adminEmail: string) =>
     admin.grantVip(prisma, playerId, adminEmail, new Date()),
   siteOverview: () => siteForms.siteOverview(prisma),
+  campaignOverview: () => siteEmails.campaignOverview(prisma),
+  launchCampaign: (kind: siteEmails.CampaignKind) =>
+    siteEmails.launchCampaign(prisma, kind, new Date()),
   listWaitlist: () => siteForms.listWaitlist(prisma),
   leaveWaitlist: (email: string) => siteForms.leaveWaitlist(prisma, email),
   setSiteRequestHandled: (id: string, isHandled: boolean) =>
@@ -220,6 +223,39 @@ export const siteData = {
   purge: () => siteForms.purgeSiteForms(prisma, new Date()),
 };
 import * as siteForms from "./site-forms";
+
+/** E-mails du site public : ce qui reste à envoyer, et ce qui l'a été. */
+export const siteEmailData = {
+  unsentConfirmations: (limit: number) =>
+    siteEmails.unsentConfirmations(prisma, limit),
+  claimConfirmation: (email: string) =>
+    siteEmails.claimConfirmation(prisma, email, new Date()),
+  releaseConfirmation: (email: string, wasSent: boolean) =>
+    siteEmails.releaseConfirmation(prisma, email, wasSent),
+  /** `token` vient du lien reçu par e-mail : lui seul prouve l'accès à la boîte. */
+  confirm: (token: string) =>
+    siteEmails.confirmWaitlist(prisma, token, new Date()),
+  leave: (token: string) => siteEmails.leaveWaitlistByToken(prisma, token),
+  budget: () => siteEmails.waitlistEmailBudget(prisma, new Date()),
+  claimRequestAlerts: () => siteEmails.claimRequestAlerts(prisma, new Date()),
+  releaseRequestAlerts: (ids: readonly string[]) =>
+    siteEmails.releaseRequestAlerts(prisma, ids),
+  canAcknowledge: (email: string) =>
+    siteEmails.canAcknowledge(prisma, email, new Date()),
+  nextRecipients: (limit: number) =>
+    siteEmails.nextRecipients(prisma, limit, new Date()),
+  claimSend: (kind: siteEmails.CampaignKind, email: string) =>
+    siteEmails.claimSend(prisma, kind, email, new Date()),
+  settleSend: (
+    kind: siteEmails.CampaignKind,
+    email: string,
+    status: "sent" | "refused" | null,
+  ) => siteEmails.settleSend(prisma, kind, email, status),
+  firstLaunch: () => siteEmails.firstLaunch(prisma),
+  removeBlocked: (emails: readonly string[]) =>
+    siteEmails.removeBlocked(prisma, emails),
+};
+import * as siteEmails from "./site-emails";
 
 /** Le joueur possède-t-il ce club dans cette rareté ? (partage d'une carte) */
 export async function ownsCard(

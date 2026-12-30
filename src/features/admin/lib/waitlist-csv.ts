@@ -3,6 +3,8 @@ interface Entry {
   readonly consentVersion: string;
   readonly createdAt: Date;
   readonly source: string | null;
+  /** Nulle : adresse jamais confirmée, à ne pas utiliser. */
+  readonly confirmedAt: Date | null;
 }
 
 /**
@@ -11,8 +13,12 @@ interface Entry {
  */
 export function waitlistCsv(entries: readonly Entry[]): string {
   const rows = entries.map(
-    ({ email, consentVersion, createdAt, source }) =>
-      `${email},${createdAt.toISOString()},${consentVersion},${source ?? ""}`,
+    ({ email, consentVersion, createdAt, source, confirmedAt }) =>
+      `${email},${createdAt.toISOString()},${consentVersion},${source ?? ""},${confirmedAt?.toISOString() ?? ""}`,
   );
-  return ["email,accord_le,texte_accepte,provenance", ...rows, ""].join("\r\n");
+  return [
+    "email,accord_le,texte_accepte,provenance,confirmee_le",
+    ...rows,
+    "",
+  ].join("\r\n");
 }

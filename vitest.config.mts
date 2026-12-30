@@ -59,7 +59,7 @@ export default defineConfig({
         "src/data/{catalog,mock,player}/**/*.ts": GATED,
         "src/data/repositories.ts": GATED,
         "src/data/server/{rows,notification-state,web-push}.ts": GATED,
-        "src/lib/{dates,duration,rng,utils,rate-limit,measure,source,security-headers,money,new-version,sounds}.ts":
+        "src/lib/{dates,duration,rng,utils,rate-limit,measure,source,security-headers,launch,admins,money,new-version,sounds}.ts":
           GATED,
         "src/lib/sentry/**/*.ts": GATED,
         "src/lib/supabase/routes.ts": GATED,
@@ -75,7 +75,9 @@ export default defineConfig({
         "src/features/game/server/actions.ts": GATED,
         "src/features/payments/server/*.ts": GATED,
         // Seule route ouverte aux visiteurs sans compte.
-        "src/features/site-forms/server/respond.ts": GATED,
+        "src/features/site-forms/server/*.ts": GATED,
+        // Seul endroit d'où part un e-mail du jeu.
+        "src/features/emails/server/mailer.ts": GATED,
       },
     },
   },

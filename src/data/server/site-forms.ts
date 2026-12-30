@@ -3,6 +3,8 @@ import type { PrismaClient } from "@/generated/prisma/client";
 
 /** Durée de conservation annoncée sur le site (mentions légales). */
 const RETENTION_MONTHS = 12;
+/** Une adresse jamais confirmée n'est gardée que ce délai après l'envoi du lien. */
+const UNCONFIRMED_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 /** Empreintes des visiteurs, pour la limite de débit : inutiles passé ce délai. */
 const VISITOR_KEY_RETENTION_MS = 60 * 60 * 1000;
 /** Demandes affichées au plus dans l'admin : à traiter, puis déjà traitées. */
@@ -24,8 +26,9 @@ interface NewSiteRequest {
 }
 
 /**
- * Inscrit une adresse ; si elle l'est déjà, son accord est renouvelé et sa
- * première provenance gardée.
+ * Inscrit une adresse, à confirmer. Pas encore confirmée, son accord est
+ * renouvelé et sa première provenance gardée ; déjà confirmée, rien ne change :
+ * n'importe qui peut écrire l'adresse d'un autre dans le formulaire.
  */
 export async function joinWaitlist(
   prisma: PrismaClient,
@@ -34,11 +37,15 @@ export async function joinWaitlist(
   source: string | null = null,
 ): Promise<void> {
   const consent = { consentVersion, createdAt: new Date() };
-  await prisma.waitlistEntry.upsert({
-    where: { email },
-    create: { email, source, ...consent },
-    update: consent,
+  const { count } = await prisma.waitlistEntry.updateMany({
+    where: { email, confirmedAt: null },
+    data: consent,
   });
+  if (count === 0)
+    await prisma.waitlistEntry.createMany({
+      data: [{ email, source, ...consent }],
+      skipDuplicates: true,
+    });
 }
 
 export async function saveRequest(
@@ -156,6 +163,18 @@ export async function purgeSiteForms(
   limit.setUTCMonth(limit.getUTCMonth() - RETENTION_MONTHS);
   const where = { createdAt: { lt: limit } };
   const waitlist = await prisma.waitlistEntry.deleteMany({ where });
+  const unconfirmedLimit = new Date(now.getTime() - UNCONFIRMED_RETENTION_MS);
+  const unconfirmed = await prisma.waitlistEntry.deleteMany({
+    where: {
+      confirmedAt: null,
+      // Jamais essayé (clé absente, quota) : la personne n'a pas pu répondre.
+      confirmationCount: { gt: 0 },
+      OR: [
+        { confirmationSentAt: { lt: unconfirmedLimit } },
+        { confirmationSentAt: null, createdAt: { lt: unconfirmedLimit } },
+      ],
+    },
+  });
   const requests = await prisma.siteRequest.deleteMany({ where });
   await prisma.rateLimit.deleteMany({
     where: {
@@ -163,5 +182,5 @@ export async function purgeSiteForms(
       windowStart: { lt: new Date(now.getTime() - VISITOR_KEY_RETENTION_MS) },
     },
   });
-  return waitlist.count + requests.count;
+  return waitlist.count + unconfirmed.count + requests.count;
 }

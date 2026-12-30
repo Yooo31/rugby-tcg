@@ -1,5 +1,5 @@
 import { formatDateTime, formatDay, formatPercent } from "./format";
-import { isAdminEmail, parseAdminEmails } from "./admins";
+import { isAdminEmail, parseAdminEmails } from "@/lib/admins";
 import {
   adjustmentFormSchema,
   fieldErrors,

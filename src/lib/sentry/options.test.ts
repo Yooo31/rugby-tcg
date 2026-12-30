@@ -27,7 +27,8 @@ describe("réglages Sentry", () => {
       type: undefined,
       user: { id: "joueur-1", email: "a@b.fr", ip_address: "1.2.3.4" },
       request: {
-        url: "https://rugby-tcg.fr/boosters",
+        url: "https://rugby-tcg.fr/boosters?jeton=secret",
+        query_string: "jeton=secret",
         cookies: { session: "secret" },
         headers: { Authorization: "Bearer x" },
         data: { password: "x" },
@@ -42,6 +43,25 @@ describe("réglages Sentry", () => {
     expect(scrubbed.request).not.toHaveProperty("cookies");
     expect(scrubbed.request).not.toHaveProperty("headers");
     expect(scrubbed.request).not.toHaveProperty("data");
+    expect(JSON.stringify(scrubbed.request)).not.toContain("secret");
+  });
+
+  it("retire le jeton d'un lien d'e-mail partout où une adresse apparaît", () => {
+    const scrubbed = scrubEvent({
+      type: undefined,
+      contexts: {
+        nextjs: { request_path: "/pre-inscription/confirmer?token=secret" },
+      },
+      breadcrumbs: [
+        { data: { from: "/", to: "/x?token=secret", status: 200 } },
+        { message: "clic" },
+      ],
+    } as ErrorEvent);
+    expect(JSON.stringify(scrubbed)).not.toContain("secret");
+    expect(scrubbed.breadcrumbs?.[0]?.data).toMatchObject({ status: 200 });
+    expect(scrubbed.contexts?.["nextjs"]).toEqual({
+      request_path: "/pre-inscription/confirmer",
+    });
   });
 
   it("interdit toujours la déduction de l'adresse IP, même sans utilisateur", () => {
