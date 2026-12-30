@@ -32,6 +32,8 @@ const SCENARIOS = [
   "album-complet",
   /** Assez de doublons pour un recyclage. */
   "doublons",
+  /** Un booster déjà ouvert : l'écran d'accueil est proposé sur téléphone. */
+  "a-installer",
 ] as const;
 
 export const scenarioSchema = z.enum(SCENARIOS);
@@ -86,7 +88,12 @@ const PREPARATIONS: Record<
   Scenario,
   (record: PlayerRecord, context: ScenarioContext) => PlayerRecord
 > = {
-  neuf: (record) => ({ ...record, username: SIMULATED_USERNAME }),
+  neuf: (record) => ({
+    ...record,
+    username: SIMULATED_USERNAME,
+    // Sans quoi la popin couvrirait l'écran que chaque parcours vient tester.
+    welcomeMissions: { install: "waived" },
+  }),
   vip: (record, { now }) => ({
     ...record,
     vipMemberships: [
@@ -124,6 +131,10 @@ const PREPARATIONS: Record<
     withClubs(record, preparedAlbumClubs(context).slice(1), context.now),
   "album-complet": (record, context) =>
     withClubs(record, preparedAlbumClubs(context), context.now),
+  "a-installer": (record, context) => ({
+    ...withClubs(record, preparedAlbumClubs(context).slice(0, 1), context.now),
+    welcomeMissions: { "first-booster": "claimed" },
+  }),
   doublons: (record, context) => {
     const [club] = preparedAlbumClubs(context);
     const others = record.collection.filter(

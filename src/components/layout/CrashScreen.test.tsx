@@ -44,6 +44,17 @@ describe("CrashScreen", () => {
     expect(reload).toHaveBeenCalled();
   });
 
+  it("page d'avant une mise en production : rechargée, rien de signalé", () => {
+    onLine.mockReturnValue(true);
+    window.sessionStorage.clear();
+    const outdated = Object.assign(new Error("inconnue"), {
+      name: "UnrecognizedActionError",
+    });
+    render(<CrashScreen error={outdated} reset={vi.fn()} />);
+    expect(reload).toHaveBeenCalledOnce();
+    expect(Sentry.captureException).not.toHaveBeenCalled();
+  });
+
   it("hors ligne, Réessayer recharge la page", async () => {
     onLine.mockReturnValue(false);
     render(<CrashScreen error={error} reset={vi.fn()} />);

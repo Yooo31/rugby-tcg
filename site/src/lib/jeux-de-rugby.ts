@@ -33,7 +33,7 @@ export const JEUX_DE_RUGBY: readonly JeuDeRugby[] = [
         consulteLe: "2026-11-26",
       },
     ],
-    essaye: false,
+    essaye: true,
   },
   {
     nom: "La Grande Mêlée",
@@ -51,7 +51,7 @@ export const JEUX_DE_RUGBY: readonly JeuDeRugby[] = [
         consulteLe: "2026-11-08",
       },
     ],
-    essaye: false,
+    essaye: true,
   },
   {
     nom: "MINI Rugby",
@@ -71,7 +71,7 @@ export const JEUX_DE_RUGBY: readonly JeuDeRugby[] = [
         consulteLe: "2026-12-27",
       },
     ],
-    essaye: false,
+    essaye: true,
   },
   {
     nom: "Rugby Manager",
@@ -90,7 +90,7 @@ export const JEUX_DE_RUGBY: readonly JeuDeRugby[] = [
         consulteLe: "2026-11-17",
       },
     ],
-    essaye: false,
+    essaye: true,
   },
   {
     nom: "Rugby Nations 26",
@@ -110,7 +110,7 @@ export const JEUX_DE_RUGBY: readonly JeuDeRugby[] = [
         consulteLe: "2026-11-17",
       },
     ],
-    essaye: false,
+    essaye: true,
   },
 ];
 

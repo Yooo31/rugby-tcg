@@ -43,7 +43,9 @@ export function isPublicPath(pathname: string): boolean {
     pathname.startsWith("/api/cron/") ||
     pathname.startsWith("/api/stripe/") ||
     // Formulaires du site public : des visiteurs sans compte.
-    pathname.startsWith("/api/site/")
+    pathname.startsWith("/api/site/") ||
+    // Liens des e-mails aux pré-inscrits.
+    pathname.startsWith("/pre-inscription/")
   );
 }
 

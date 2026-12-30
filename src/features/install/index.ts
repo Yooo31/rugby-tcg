@@ -1,2 +1,3 @@
 export { InstallAppCard } from "./components/InstallAppCard";
-export { listenForInstallPrompt } from "./hooks/useInstallMode";
+export { InstallSteps } from "./components/InstallSteps";
+export { listenForInstallPrompt, useInstallMode } from "./hooks/useInstallMode";

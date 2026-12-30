@@ -8,6 +8,9 @@ import {
   PromotionTooCloseError,
   SeasonOverlapError,
 } from "@/data/server";
+import { canLaunch, parseCampaign } from "@/features/site-forms";
+import { sendCampaignTrial } from "@/features/site-forms/server";
+import { LAUNCH_AT } from "@/lib/launch";
 import { NegativeBalanceError, PROMOTION_GAP_DAYS } from "@/domain";
 import {
   adjustmentFormSchema,
@@ -215,4 +218,44 @@ export async function leaveWaitlistAction(
     return { error: "Cette adresse n’est pas inscrite." };
   refresh();
   return { success: "Adresse retirée." };
+}
+
+/** S'envoie l'e-mail à soi-même, pour le relire dans une vraie messagerie. */
+export async function trialCampaignAction(
+  _previous: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  const admin = await requireAdmin();
+  const campaign = parseCampaign(formData.get("campaign"));
+  if (!campaign) return { error: "E-mail inconnu." };
+  return (await sendCampaignTrial(campaign, admin.email))
+    ? { success: `Essai envoyé à ${admin.email}.` }
+    : { error: "L’essai n’est pas parti. Vérifiez la clé BREVO_API_KEY." };
+}
+
+/** Lance l'envoi à tous les pré-inscrits confirmés : la tâche planifiée s'en charge. */
+export async function launchCampaignAction(
+  _previous: AdminFormState,
+  formData: FormData,
+): Promise<AdminFormState> {
+  await requireAdmin();
+  const campaign = parseCampaign(formData.get("campaign"));
+  if (!campaign) return { error: "E-mail inconnu." };
+  if (formData.get("confirmed") !== "on")
+    return { error: "Cochez la case pour confirmer l’envoi." };
+  if (!process.env["BREVO_API_KEY"])
+    return { error: "La clé BREVO_API_KEY manque : rien ne partirait." };
+  if (!canLaunch(campaign, new Date(), new Date(LAUNCH_AT)))
+    return {
+      error:
+        campaign === "release"
+          ? "Le jeu n’est pas encore sorti."
+          : "Le jeu est déjà sorti.",
+    };
+  if (!(await adminData.launchCampaign(campaign)))
+    return { error: "Cet e-mail est déjà lancé." };
+  refresh();
+  return {
+    success: "C’est lancé. Les premiers partent d’ici un quart d’heure.",
+  };
 }

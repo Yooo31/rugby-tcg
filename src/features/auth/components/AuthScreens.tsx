@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { SOURCE_PARAM, sourceOf } from "@/lib/source";
 import { useId, type ReactNode } from "react";
 import { TextField } from "@/components/ui/text-field";
 import {
@@ -52,6 +53,7 @@ const passwordHint = `${MIN_PASSWORD_LENGTH} caractères au minimum.`;
 export function SignInScreen() {
   const searchParams = useSearchParams();
   const hasInvalidLink = searchParams.get("lien") === "invalide";
+  const source = sourceOf(new URLSearchParams(searchParams));
   const wasDeleted = searchParams.get("compte") === "supprime";
 
   return (
@@ -61,7 +63,14 @@ export function SignInScreen() {
       footer={
         <>
           Pas encore de compte ?{" "}
-          <Link href={SIGN_UP_PATH} className={linkClass}>
+          <Link
+            href={
+              source
+                ? `${SIGN_UP_PATH}?${SOURCE_PARAM}=${source}`
+                : SIGN_UP_PATH
+            }
+            className={linkClass}
+          >
             Créer un compte
           </Link>
         </>
@@ -128,6 +137,7 @@ export function SignUpScreen() {
   // Lien de parrainage : /inscription?parrain=CODE
   const searchParams = useSearchParams();
   const sponsorCode = searchParams.get("parrain") ?? "";
+  const source = sourceOf(new URLSearchParams(searchParams)) ?? "";
   return (
     <AuthCard
       title="Créer un compte"
@@ -144,6 +154,7 @@ export function SignUpScreen() {
       <AuthForm action={signUp} submitLabel="Créer mon compte">
         {(state) => (
           <>
+            <input type="hidden" name="source" value={source} />
             <TextField
               label="Pseudo"
               name="username"

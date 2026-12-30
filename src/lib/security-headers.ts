@@ -20,12 +20,17 @@ export function securityContextFrom(
   };
 }
 
+/** Script de Google Analytics, puis adresses où il envoie les mesures. */
+const TAG_HOST = "https://www.googletagmanager.com";
+const ANALYTICS_HOSTS =
+  "https://*.google-analytics.com https://*.analytics.google.com";
+
 /**
  * Politique de sécurité du contenu, sans nonce : un nonce rendrait chaque page
  * dynamique et ferait perdre le pré-rendu. Les scripts en ligne restent donc
  * permis (Next en injecte lui-même), mais rien ne se charge depuis un autre
- * site, la page ne peut pas être affichée dans un cadre, et les formulaires
- * ne partent que vers le site lui-même. Le navigateur ne parle qu'au site :
+ * site que Google Analytics (`lib/measure.ts`, avec accord du joueur), la page ne peut pas être affichée dans un cadre, et les formulaires
+ * ne partent que vers le site lui-même. Le reste ne parle qu'au site :
  * Supabase n'est appelé que par le serveur.
  */
 export function contentSecurityPolicy({
@@ -34,11 +39,11 @@ export function contentSecurityPolicy({
 }: SecurityContext): string {
   return [
     "default-src 'self'",
-    `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'unsafe-inline' ${TAG_HOST}${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' blob: data:",
+    `img-src 'self' blob: data: ${TAG_HOST} ${ANALYTICS_HOSTS}`,
     "font-src 'self'",
-    "connect-src 'self'",
+    `connect-src 'self' ${TAG_HOST} ${ANALYTICS_HOSTS}`,
     "worker-src 'self'",
     "manifest-src 'self'",
     "object-src 'none'",

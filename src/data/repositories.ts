@@ -10,6 +10,7 @@ import type {
   PulledSpecialCard,
   RegionId,
   SeasonTrack,
+  ProposableMissionId,
   WelcomeMissionId,
 } from "@/domain";
 
@@ -62,6 +63,19 @@ export interface PlayerRepository {
    * débloquée, déjà prise ou ne s'applique pas au joueur.
    */
   claimWelcomeMission(missionId: WelcomeMissionId): Promise<PlayerSnapshot>;
+  /**
+   * Note qu'une mission de bienvenue vient d'être proposée sur un appareil
+   * capable de la faire : elle prend la place d'une mission du jour jusqu'à sa
+   * réussite. Sans effet, et jamais de refus, si ce n'est pas son tour.
+   */
+  proposeWelcomeMission(
+    missionId: ProposableMissionId,
+  ): Promise<PlayerSnapshot>;
+  /**
+   * Le jeu est ouvert depuis l'écran d'accueil. Seul le navigateur le sait :
+   * le serveur le croit, pour une récompense donnée une fois par compte.
+   */
+  completeInstallMission(): Promise<PlayerSnapshot>;
   /** Rejette avec `RewardNotClaimableError` si l'album n'est pas terminé ou déjà récompensé. */
   claimAlbumReward(albumId: string): Promise<PlayerSnapshot>;
   /** Rejette avec `RewardNotClaimableError` si le palier n'est pas atteint, ouvert ou déjà pris. */

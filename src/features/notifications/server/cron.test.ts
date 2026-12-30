@@ -1,8 +1,12 @@
 import { notificationsCronResponse } from "./cron";
 import { siteData } from "@/data/server";
+import { deliverSiteEmails } from "@/features/site-forms/server";
 import { monitorCron } from "@/lib/sentry/monitor";
 
 vi.mock("server-only", () => ({}));
+vi.mock("@/features/site-forms/server", () => ({
+  deliverSiteEmails: vi.fn(async () => undefined),
+}));
 vi.mock("@/lib/sentry/monitor", () => ({
   NOTIFICATIONS_MONITOR: { slug: "notifications", config: {} },
   monitorCron: vi.fn((_monitor: unknown, run: () => Promise<Response>) =>
@@ -49,5 +53,6 @@ describe("tâche planifiée des notifications", () => {
     });
     expect(monitorCron).toHaveBeenCalledOnce();
     expect(siteData.purge).toHaveBeenCalledOnce();
+    expect(deliverSiteEmails).toHaveBeenCalledOnce();
   });
 });

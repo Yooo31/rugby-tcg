@@ -54,7 +54,7 @@ describe("nombre de missions", () => {
     expect(dailyMissions(day)).toHaveLength(2);
     expect(missionProgress({ day, progress: {}, claimed: [] })).toHaveLength(2);
     expect(
-      missionProgress({ day, progress: {}, claimed: [] }, true),
+      missionProgress({ day, progress: {}, claimed: [] }, { isVip: true }),
     ).toHaveLength(4);
   });
 });
@@ -76,14 +76,56 @@ describe("vipMissions", () => {
     const log = { day, progress: { [mission.id]: mission.goal }, claimed: [] };
     expect(missionProgress(log).some(({ isVip }) => isVip)).toBe(false);
     expect(
-      missionProgress(log, true).find(
+      missionProgress(log, { isVip: true }).find(
         (entry) => entry.mission.id === mission.id,
       ),
     ).toMatchObject({ isVip: true, status: "claimable" });
     expect(() => claimMission(log, mission.id)).toThrow(
       RewardNotClaimableError,
     );
-    expect(claimMission(log, mission.id, true).reward).toEqual(mission.reward);
+    expect(claimMission(log, mission.id, { isVip: true }).reward).toEqual(
+      mission.reward,
+    );
+  });
+});
+
+describe("place prise par une mission de bienvenue", () => {
+  const [, second] = dailyMissions(day);
+  const taken = { isSlotTaken: true };
+  const ids = (log: MissionLog, context = {}) =>
+    missionProgress(log, context).map(({ mission }) => mission.id);
+  const empty = { day, progress: {}, claimed: [] };
+
+  it("retire la première mission commune, jamais une mission VIP", () => {
+    expect(ids(empty, taken)).toEqual([second.id]);
+    expect(ids(empty, { ...taken, isVip: true })).toEqual([
+      second.id,
+      ...vipMissions(day).map(({ id }) => id),
+    ]);
+  });
+
+  it("ne retire jamais une mission déjà réussie", () => {
+    expect(ids(logWith(first.goal), taken)).toEqual([first.id]);
+    expect(ids(logWith(first.goal, [first.id]), taken)).toEqual([first.id]);
+    const allDone = {
+      ...empty,
+      progress: { [first.id]: first.goal, [second.id]: second.goal },
+    };
+    expect(ids(allDone, taken)).toEqual([first.id, second.id]);
+  });
+
+  it("n'avance pas pendant ce temps, puis reprend où elle en était", () => {
+    const cards = [
+      pulled("toulouse", { isNewClub: true, rarity: "legendary" }),
+    ];
+    let log: MissionLog = empty;
+    for (let opened = 0; opened < 5; opened += 1)
+      log = recordOpening(log, cards, clubsById, taken);
+    expect(log.progress[first.id]).toBeUndefined();
+    expect(() => claimMission(log, first.id, taken)).toThrow(
+      RewardNotClaimableError,
+    );
+    expect(ids(log)).toEqual([first.id, second.id]);
   });
 });
 

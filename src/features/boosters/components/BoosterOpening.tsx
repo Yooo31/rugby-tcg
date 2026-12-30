@@ -15,6 +15,7 @@ import { useToast } from "@/components/ui/toast";
 import type { PulledCard } from "@/domain";
 import { CardCosmeticsProvider } from "@/features/cards";
 import { useGame, type OpenedBooster } from "@/features/game";
+import { WelcomePromptProvider } from "@/features/rewards";
 import { prepareSounds } from "@/lib/sounds";
 import { useOpeningShow } from "../hooks/useOpeningShow";
 import { usePackScene, type PackStand } from "../hooks/usePackScene";
@@ -163,7 +164,9 @@ export function BoosterOpeningProvider({
   return (
     <OpeningContext value={{ open, lend, cover, standing, isOpening }}>
       <StoredCardsProvider isOpening={session !== null}>
-        {children}
+        <WelcomePromptProvider isBusy={session !== null}>
+          {children}
+        </WelcomePromptProvider>
       </StoredCardsProvider>
       {player ? (
         <CardCosmeticsProvider equipped={player.cosmetics.equipped}>

@@ -106,9 +106,13 @@ test("changer de compte sans recharger la page ne montre que le second", async (
     page.getByRole("link", { name: "Boutique : 0 lingots" }),
   ).toBeVisible();
   await openAccount(page);
-  // Next.js garde l'écran Mon club, caché : on ne regarde que ce qui se voit.
+  // Next.js garde l'écran Mon club, caché, et annonce le titre de la page aux
+  // lecteurs d'écran : on ne regarde que le pseudo qui se voit.
   await expect(
-    page.getByText(second.username).filter({ visible: true }),
+    page
+      .getByText(second.username)
+      .and(page.locator(":not(#__next-route-announcer__)"))
+      .filter({ visible: true }),
   ).toBeVisible();
   await expect(page.getByText(first.username)).toHaveCount(0);
 });

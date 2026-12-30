@@ -3,6 +3,13 @@
  * notifications ne marchent que si le jeu est installé sur l'écran d'accueil.
  */
 
+import {
+  isAndroidDevice,
+  isIosDevice,
+  isOpenedFromIcon,
+  type Device,
+} from "@/lib/device";
+
 /** Clé publique VAPID (base64 url) → octets attendus par `pushManager.subscribe`. */
 export function base64UrlToBytes(value: string): Uint8Array<ArrayBuffer> {
   const padding = "=".repeat((4 - (value.length % 4)) % 4);
@@ -23,11 +30,25 @@ export function pushSupport(): PushSupport {
     "serviceWorker" in navigator &&
     "PushManager" in window &&
     "Notification" in window;
-  const isIos = /iPhone|iPad|iPod/.test(navigator.userAgent);
-  const isInstalled =
-    window.matchMedia?.("(display-mode: standalone)").matches ?? false;
-  if (isIos && !isInstalled) return "install-first";
+  if (isIosDevice(navigator) && !isOpenedFromIcon()) return "install-first";
   return hasApi ? "supported" : "unsupported";
+}
+
+/** Clé publique du serveur d'envoi ; vide si ce déploiement n'en a pas. */
+export const PUBLIC_KEY = process.env["NEXT_PUBLIC_VAPID_PUBLIC_KEY"] ?? "";
+
+/** Les notifications peuvent-elles s'activer ici et maintenant ? */
+export function canEnablePush(): boolean {
+  return PUBLIC_KEY !== "" && pushSupport() === "supported";
+}
+
+/** Où réautoriser les notifications, une fois refusées sur cet appareil. */
+export function deniedHelp(device: Device, isInstalled: boolean): string {
+  if (isIosDevice(device))
+    return "Vous avez refusé les notifications. Pour les autoriser : Réglages de l'appareil, Notifications, Rugby TCG, puis « Autoriser les notifications ».";
+  if (isAndroidDevice(device) && isInstalled)
+    return "Vous avez refusé les notifications. Pour les autoriser : gardez le doigt sur l'icône Rugby TCG, touchez « Infos sur l'appli », puis Notifications.";
+  return "Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur pour les activer.";
 }
 
 export async function currentSubscription(): Promise<PushSubscription | null> {

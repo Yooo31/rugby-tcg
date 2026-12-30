@@ -41,6 +41,10 @@ describe("en-têtes de sécurité", () => {
     )?.value;
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("default-src 'self'");
+    // Seule exception : Google Analytics, chargé avec l'accord du joueur.
+    expect(
+      csp?.match(/https:\/\/[^ ;]+/g)?.every((host) => /google/.test(host)),
+    ).toBe(true);
     expect(headers).toContainEqual({ key: "X-Frame-Options", value: "DENY" });
   });
 });

@@ -96,7 +96,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
         consulteLe: "2026-10-29",
       },
     ],
-    essaye: false,
+    essaye: true,
   },
   {
     nom: "Panini Rugby Top 14",
@@ -127,7 +127,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
         consulteLe: "2026-12-28",
       },
     ],
-    essaye: false,
+    essaye: true,
   },
   {
     nom: "Sorare",
@@ -172,7 +172,7 @@ export const ALTERNATIVES: readonly Alternative[] = [
         consulteLe: "2026-12-28",
       },
     ],
-    essaye: false,
+    essaye: true,
   },
 ];
 

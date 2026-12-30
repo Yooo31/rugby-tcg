@@ -1,5 +1,10 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { lancement, SORTIE } from "../src/lib/lancement";
+
+/** Même calcul qu'à la construction : ces tests restent justes le jour de la sortie. */
+const ouvert =
+  lancement(process.env["LAUNCH_AT"] ?? SORTIE, new Date()).etat === "ouvert";
 
 const PAGES = [
   "/",
@@ -70,13 +75,13 @@ test("accueil : toucher chaque petite carte la soulève", async ({
 test("accueil : chercher son club montre sa carte", async ({ page }) => {
   await page.goto("/");
   const champ = page.getByLabel("Club, ville ou département");
-  await champ.fill("tournefeuille");
+  await champ.fill("colomiers");
   await expect(page.locator("#club li")).toHaveCount(1);
   await champ.press("Enter");
-  await expect(page.locator("#fiche .nom")).toHaveText("AS Tournefeuille");
+  await expect(page.locator("#fiche .nom")).toHaveText("Colomiers Rugby");
   await expect(page.locator("#fiche img")).toHaveAttribute(
     "src",
-    "/cartes/as-tournefeuille.webp",
+    "/cartes/colomiers-rugby.webp",
   );
 
   await champ.fill("zzz");
@@ -115,9 +120,22 @@ test("quiz : dix blasons mènent à un score", async ({ page }) => {
   );
 });
 
+test("jeu ouvert : l'accueil y mène, sans pré-inscription", async ({
+  page,
+}) => {
+  test.skip(!ouvert, "Le jeu n'est pas encore ouvert.");
+  await page.goto("/");
+  await expect(page.locator("#sortie form")).toHaveCount(0);
+  for (const lien of await page
+    .getByRole("link", { name: "Ouvrir un booster" })
+    .all())
+    await expect(lien).toHaveAttribute("href", /^https:\/\/app\.rugby-tcg\.fr/);
+});
+
 test("pré-inscription : explique une erreur, puis confirme", async ({
   page,
 }) => {
+  test.skip(ouvert, "Le jeu est ouvert.");
   let envoye = "";
   // Le jeu est remplacé : sa route a ses propres tests.
   await page.route("**/api/site/pre-inscription", (route) => {
@@ -127,7 +145,11 @@ test("pré-inscription : explique une erreur, puis confirme", async ({
       headers: { "Access-Control-Allow-Origin": "*" },
     });
   });
-  await page.goto("/");
+  // Arrivé par un lien partagé, le visiteur passe par une autre page : sa
+  // provenance le suit dans l'adresse.
+  await page.goto("/questions/?utm_source=TikTok");
+  await page.getByRole("link", { name: "Rugby TCG" }).first().click();
+  await expect(page).toHaveURL("/?via=tiktok");
   const bouton = page
     .locator("#sortie")
     .getByRole("button", { name: "Me prévenir" });
@@ -139,14 +161,15 @@ test("pré-inscription : explique une erreur, puis confirme", async ({
   await page.getByLabel("Votre e-mail").fill("lea@test.fr");
   await page.getByLabel(/^J’ai 15 ans/).check();
   await bouton.click();
-  await expect(page.getByText("C’est noté")).toBeFocused();
+  await expect(page.getByText("Regardez votre boîte mail")).toBeFocused();
   expect(envoye).toContain("email=lea%40test.fr&consent=on");
+  expect(envoye).toContain("source=tiktok");
 });
 
 test("demandes : une panne ou un refus garde la saisie", async ({ page }) => {
   await page.goto("/espace-clubs/");
   await page.getByLabel("Votre demande").selectOption("correction");
-  await page.getByLabel("Votre club").fill("AS Tournefeuille");
+  await page.getByLabel("Votre club").fill("Colomiers Rugby");
   await page.getByLabel("Votre nom").fill("Léa Martin");
   await page.getByLabel("Votre fonction au club").fill("Présidente");
   await page.getByLabel("E-mail officiel du club").fill("club@test.fr");
@@ -166,5 +189,21 @@ test("demandes : une panne ou un refus garde la saisie", async ({ page }) => {
   );
   await envoyer.click();
   await expect(page.locator("#message-erreur")).toHaveText("Dites-nous.");
-  await expect(page.getByLabel("Votre club")).toHaveValue("AS Tournefeuille");
+  await expect(page.getByLabel("Votre club")).toHaveValue("Colomiers Rugby");
+});
+
+test("chaque icône déclarée existe, et /favicon.ico aussi", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/");
+  const icons = await page
+    .locator('link[rel="icon"], link[rel="apple-touch-icon"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href")!));
+  expect(icons).toContain("/favicon.ico");
+  for (const icon of icons) {
+    const response = await request.get(icon);
+    expect(response.status(), icon).toBe(200);
+    expect(response.headers()["content-type"], icon).toMatch(/^image\//);
+  }
 });

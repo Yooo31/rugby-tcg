@@ -1,8 +1,14 @@
 import { siteData } from "@/data/server";
+import { sendConfirmation, sendRequestEmails } from "./deliver";
 import { siteFormResponse } from "./respond";
 
 const { take } = vi.hoisted(() => ({ take: vi.fn(async () => true) }));
 vi.mock("server-only", () => ({}));
+vi.mock("next/server", () => ({ after: (run: () => unknown) => run() }));
+vi.mock("./deliver", () => ({
+  sendConfirmation: vi.fn(),
+  sendRequestEmails: vi.fn(),
+}));
 vi.mock("@/data/server", () => ({
   createServerRateLimiter: () => ({ take }),
   siteData: { joinWaitlist: vi.fn(), saveRequest: vi.fn() },
@@ -37,6 +43,14 @@ describe("formulaires du site", () => {
     expect(siteData.joinWaitlist).toHaveBeenCalledWith(
       "lea@test.fr",
       expect.any(String),
+      null,
+    );
+    expect(sendConfirmation).toHaveBeenCalledWith("lea@test.fr");
+    await send("pre-inscription", { ...SIGN_UP, source: "TikTok" });
+    expect(siteData.joinWaitlist).toHaveBeenLastCalledWith(
+      "lea@test.fr",
+      expect.any(String),
+      "tiktok",
     );
   });
 
@@ -50,6 +64,7 @@ describe("formulaires du site", () => {
     };
     await send("demande", { ...partner, handledAt: "2026-01-01" });
     expect(siteData.saveRequest).toHaveBeenCalledWith(partner);
+    expect(sendRequestEmails).toHaveBeenCalledWith("paul@marque.fr");
   });
 
   it("nettoie la saisie avant de la vérifier", async () => {
@@ -104,6 +119,7 @@ describe("formulaires du site", () => {
     });
     expect(response.status).toBe(200);
     expect(siteData.joinWaitlist).not.toHaveBeenCalled();
+    expect(sendConfirmation).not.toHaveBeenCalled();
   });
 
   it("refuse un formulaire inconnu ou un envoi démesuré", async () => {

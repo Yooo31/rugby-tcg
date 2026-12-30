@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cleanSource } from "@/lib/source";
 
 /** Limites de saisie, reprises par les champs du site et par la base (`site_forms`). */
 // fallow-ignore-next-line unused-export -- lu par le site (`site/`)
@@ -58,6 +59,8 @@ export const waitlistFormSchema = z.object({
   consent: z.literal("on", {
     error: "Cochez la case pour que nous puissions vous écrire.",
   }),
+  /** Illisible ou absente, elle ne fait jamais échouer une pré-inscription. */
+  source: z.unknown().optional().transform(cleanSource),
 });
 
 const partnerFormSchema = z.object({

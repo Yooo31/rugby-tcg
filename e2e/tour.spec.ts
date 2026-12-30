@@ -7,6 +7,12 @@ const SCREENS = [
   { width: 390, height: 780, insets: { top: 47, bottom: 34 } },
 ];
 
+/**
+ * L'attente ci-dessous s'arrête au pixel près : la fin de la montée peut laisser
+ * quelques millièmes de pixel, invisibles, qui ne sont pas un débordement.
+ */
+const ROUNDING = 0.5;
+
 test("la fiche d'une région tient à l'écran, et ses cartes ne glissent qu'à l'horizontale", async ({
   page,
   isMobile,
@@ -36,12 +42,12 @@ test("la fiche d'une région tient à l'écran, et ses cartes ne glissent qu'à 
     const binderBox = (await sheet
       .getByRole("link", { name: "Classeur" })
       .boundingBox())!;
-    expect(cardBox.y).toBeGreaterThanOrEqual(rowBox.y);
+    expect(cardBox.y).toBeGreaterThanOrEqual(rowBox.y - ROUNDING);
     expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(
-      rowBox.y + rowBox.height,
+      rowBox.y + rowBox.height + ROUNDING,
     );
     expect(binderBox.y + binderBox.height).toBeLessThanOrEqual(
-      height - insets.bottom,
+      height - insets.bottom + ROUNDING,
     );
 
     // Un glissement oblique ne fait défiler que la largeur.

@@ -8,7 +8,7 @@ Le but : ramener des joueurs depuis Google et les réseaux. Astro, entièrement 
 - **Jeux** (`src/lib`, testés) : `club-du-jour` (même club pour tous, minuit à Paris, quatre jours sur sept en Top 14 ou Pro D2, clocher le samedi) et `quiz` (quatre clubs de même division et de couleurs différentes).
 - **Annuaire** : régions, divisions, et départements d'au moins cinq clubs. Pas de page par club tant qu'elle n'aurait rien de propre : Google déclasse les pages en série.
 - **Chiffres** (`/clubs/chiffres/`) : voir plus bas.
-- **Réglages à la construction** : `LAUNCH_AT` (date ISO, vide = pas de date), `FORMS_URL` (route des formulaires ; vide = celle du jeu en production), `DEMO=1` (formulaire factice, `noindex`).
+- **Réglages à la construction** : `LAUNCH_AT` (date ISO, remplace `SORTIE`, `src/lib/lancement.ts` ; vide = pas de date), `FORMS_URL` (route des formulaires ; vide = celle du jeu en production), `DEMO=1` (formulaire factice, `noindex`).
 - **Commandes** : `pnpm --filter site dev | build | test | typecheck`.
 - **Cible** : Lighthouse mobile à 100 sur les quatre notes, environ 100 Ko par page, 350 Ko pour l’accueil.
 
@@ -76,13 +76,13 @@ Pour publier :
 
 1. **Essayer soi-même chaque jeu** du tableau, relire sa fiche avec les pages citées, corriger, et mettre à jour `consulteLe`. Les fiches lues sont celles de l'App Store : chercher aussi chaque jeu sur Google Play et compléter `plateformes`.
 2. Passer `essaye` à `true` pour ce jeu. Un jeu que l'on n'essaiera pas se retire du tableau.
-3. Ouvrir le jeu : `LAUNCH_AT` passée, puis redéployer le site.
+3. Ouvrir le jeu : date de sortie passée (`SORTIE`, `src/lib/lancement.ts`), puis reconstruire le site avec un changement dans `site/`.
 
 Pour relire les pages avant : mettre les `essaye` à `true` sans committer, puis `LAUNCH_AT=2020-01-01 pnpm --filter ./site build`. Règles : rien sans source (sinon « non précisé »), ni logo, ni visuel, ni note, ni texte recopié.
 
 ## Kit média
 
-`public/kit-media-rugby-tcg.pdf`, proposé sur `/partenaires/` et à joindre aux messages (`docs/presse.md`). Fabriqué par `pnpm --filter site kit-media` (`CHROMIUM=<chemin>` si Playwright n'a pas son navigateur) ; les nombres de clubs viennent du catalogue. À relancer au changement de saison. Une fois le jeu ouvert : y ajouter l'audience et retirer « pas encore ouvert ».
+`public/kit-media-rugby-tcg.pdf`, proposé sur `/partenaires/` et à joindre aux messages (`docs/presse.md`). Fabriqué par `pnpm --filter site kit-media` (`CHROMIUM=<chemin>` si Playwright n'a pas son navigateur) ; les nombres de clubs viennent du catalogue. À relancer au changement de saison. Une fois le jeu ouvert : y ajouter l'audience et retirer la date de sortie.
 
 ## Vérifications
 
@@ -117,9 +117,21 @@ Une fois `rugby-tcg.fr` branché, dans l'ordre :
 Pré-inscription (accueil), partenaires et clubs. Le site n'a pas de serveur : il envoie au jeu, `POST /api/site/pre-inscription` ou `/api/site/demande`, qui valide et enregistre (feature `site-forms`, tables `waitlist` et `site_requests`).
 
 - **Adresse** : `FORMULAIRES` (`site/src/lib/etat.ts`), sur `app.rugby-tcg.fr`. `FORMS_URL` la remplace en local : lancer le jeu avec `PUBLIC_SITE_ORIGINS=http://localhost:4130`, construire le site avec `FORMS_URL=http://localhost:3000/api/site`.
+- **Provenance** (#216, `src/lib/source.ts`) : un lien partagé porte `?utm_source=tiktok`. Ce nom suit le visiteur dans l'adresse (`?via=…`), sans cookie ni stockage, puis s'enregistre avec la pré-inscription et l'inscription au jeu. Résultats dans `/admin/site`. Un nom par lieu, toujours le même : `tiktok`, `instagram`, `club-colomiers`, `rugbyrama`.
 - **Origines acceptées** : `features/site-forms/lib/origins.ts`. Un aperçu Vercel du site n'en fait pas partie : ses formulaires répondent « L'envoi n'a pas abouti », ce qui évite de remplir la base de production avec des essais.
 - **Abus** : origine, 20 envois par adresse IP toutes les dix minutes (une empreinte, effacée après une heure), champ piège. Turnstile (#15) si cela ne suffit pas.
-- **Lecture** : `/admin/site` (demandes à traiter, dernières adresses, export CSV, désinscription). Aucune alerte à l'arrivée d'une demande tant que l'envoi d'e-mails (#14) n'est pas branché.
+- **Lecture** : `/admin/site` (demandes à traiter, dernières adresses, export CSV, désinscription, e-mails aux pré-inscrits).
+
+### E-mails (#179 à #182)
+
+Envoyés par le jeu avec Brevo (`features/emails`, une seule fonction d'envoi) ; textes dans `features/site-forms/lib/emails.ts`, règles d'envoi dans `features/site-forms/server/deliver.ts`. Sans `BREVO_API_KEY`, rien ne part et rien ne casse.
+
+- **Double accord** : une pré-inscription compte une fois confirmée par le lien reçu (`/pre-inscription/confirmer`, 7 jours, un e-mail par adresse et par jour, trois au plus). Le lien ouvre une page qui demande un clic : les antivirus de messagerie ouvrent les liens tout seuls. Jamais confirmée, l'adresse est effacée après 30 jours.
+- **Demandes** : une alerte à `ADMIN_EMAILS` (dix minutes entre deux, les suivantes regroupées), à laquelle on répond directement ; un accusé de réception qui ne reprend rien de la saisie.
+- **Date et sortie** : à lancer depuis `/admin/site`, après un essai envoyé à soi-même. La sortie ne se lance pas avant `LAUNCH_AT` (`src/lib/launch.ts`, la même date que le site) ; la date n'est plus envoyée après. La tâche planifiée envoie par lots de 40 tous les quarts d'heure.
+- **Jamais deux fois** : la ligne de `campaign_sends` est posée avant l'envoi. Sans réponse de Brevo, elle reste « sans réponse » et n'est pas refaite.
+- **Quota** (`data/server/site-emails.ts`), sur les 300 e-mails par jour de l'offre gratuite de Brevo : 150 pour la date ou la sortie, 80 confirmations, 20 accusés de réception, 15 alertes. Le reste est pour les comptes des joueurs. Au-delà de 150 adresses, l'annonce de la sortie s'étale sur plusieurs jours. Le suivi des e-mails est réglé sur anonyme (Brevo → Transactional → Tracking), comme l'annoncent les mentions légales. Ne pas activer le blocage des adresses IP inconnues dans Brevo : celles de Vercel changent.
+- **Désinscription** : lien de chaque e-mail, ou bouton de la messagerie (`List-Unsubscribe`, `POST /api/site/desinscription`). Les adresses que Brevo a bloquées (inexistantes, spam signalé) sont retirées avant chaque lot.
 - **Limites de saisie et messages** : `features/site-forms/lib/schemas.ts`, lus aussi par le site. Changer le texte de la case à cocher demande de changer `CONSENT_VERSION`.
 - **Pas de confirmation par e-mail** (double accord) : à ajouter avec #14, avant le premier envoi à la liste.
 - **Conservation** : douze mois, appliquée par la tâche planifiée (`purgeSiteForms`) et annoncée dans `/mentions-legales/`. Les changer ensemble.
@@ -141,6 +153,7 @@ Une question nouvelle va d'abord dans ce tableau. Elle rejoint `/questions/` si 
 | Existe-t-il un jeu du jour, façon Wordle, sur le rugby ?        | `/jouer/club-du-jour/`                       |
 | Où trouver un quiz sur les blasons des clubs de rugby ?         | `/jouer/quiz-blasons-rugby/`                 |
 | **Jeux de cartes de sport**                                     |                                              |
+| Existe-t-il un TCG sur le rugby ?                               | `/questions/`                                |
 | Existe-t-il un jeu de cartes à collectionner sur le rugby ?     | `/`                                          |
 | Rugby TCG, cartes Panini, cartes NFT : quelles différences ?    | page de comparaison, à venir (#190)          |
 | Les cartes de Rugby TCG sont-elles en papier ou des NFT ?       | `/questions/`                                |

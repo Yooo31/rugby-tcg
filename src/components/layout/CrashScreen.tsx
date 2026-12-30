@@ -2,6 +2,7 @@
 
 import * as Sentry from "@sentry/nextjs";
 import { useEffect, useSyncExternalStore } from "react";
+import { reloadIfOutdated } from "@/lib/new-version";
 
 function subscribe(onChange: () => void) {
   window.addEventListener("online", onChange);
@@ -20,7 +21,8 @@ const isOnlineOnServer = () => true;
  * Écran d'une erreur qui casse toute la page. Hors ligne, ce n'est pas un bug :
  * un changement d'écran n'a pas pu joindre le serveur. On le dit (« Hors-jeu »,
  * comme la page de secours du service worker), on ne le signale pas à Sentry,
- * et la page se recharge seule au retour du réseau.
+ * et la page se recharge seule au retour du réseau. Elle se recharge aussi, une
+ * fois, quand elle date d'avant une mise en production.
  */
 export function CrashScreen({
   error,
@@ -32,7 +34,7 @@ export function CrashScreen({
   const online = useSyncExternalStore(subscribe, isOnline, isOnlineOnServer);
 
   useEffect(() => {
-    if (online) Sentry.captureException(error);
+    if (online && !reloadIfOutdated(error)) Sentry.captureException(error);
   }, [error, online]);
 
   useEffect(() => {

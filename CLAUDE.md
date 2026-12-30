@@ -98,8 +98,9 @@ src/
     site-forms/   formulaires du site public (route `/api/site/…`) : pré-inscrits, partenaires, clubs
     referral/     parrainage (panneau du compte)
     notifications/ abonnement Web Push, tâche planifiée d'envoi
+    measure/      accord pour la mesure d'audience (Google Analytics) et pages vues
     legal/        confidentialité et mentions légales (pages publiques)
-    install/      « Installer l'application » : invite native (Android, Chrome) ou marche à suivre (iPhone)
+    install/      « Installer l'application » : invite native (Android, Chrome) ou marche à suivre selon le téléphone
   lib/            utilitaires transverses purs (rng, dates, duration, cn)
   test/           setup et fabriques de test
 ```
@@ -176,13 +177,14 @@ Sens des dépendances : `app → features → (domain, data, components, lib)` ;
 - **iPhone, application installée (iOS 26)** : deux défauts du système sont contournés dans `globals.css` (bande noire en bas, haut flouté) et par `statusBarStyle: "default"`. Ne pas remettre `black-translucent`, ni poser un élément fixe étroit tout en haut de l'écran au-dessus de la bande `StatusBand` (un vrai élément : WebKit ignore un pseudo-élément). Aucun navigateur de bureau ne les reproduit : vérifier sur un iPhone, icône retirée puis remise si le style de barre d'état change.
 - Tout effet animé respecte `prefers-reduced-motion`.
 - **Sons** (`lib/sounds.ts`, fichiers de `public/sounds` fabriqués par `scripts/sounds/generate.py`) : `prepareSounds` pendant un toucher, puis `playSound` ; `doneSound` sur un `AsyncButton`. Coupés par `SoundToggle` (Compte) ou `SoundButton` (ouverture), réglage de l'appareil. Jamais nécessaires pour comprendre, jamais une erreur s'ils manquent. Pas de fichier son venu d'ailleurs sans ses droits.
-- **Installer l'application** (`InstallAppCard`) : dans Compte. Invite native quand le navigateur en fournit une (`beforeinstallprompt`, gardée dès le chargement), marche à suivre sur iPhone et iPad (Partager → Sur l'écran d'accueil, condition des notifications), rien une fois le jeu ouvert en mode application.
+- **Installer l'application** : dans Compte (`InstallAppCard`) et par la popin des missions proposées sur téléphone (`WelcomePromptProvider`, `features/rewards`). Invite native quand le navigateur en fournit une (`beforeinstallprompt`, gardée dès le chargement), sinon marche à suivre du téléphone (`installGuide`, `InstallSteps` : Safari, Chrome sur iPhone, Samsung Internet, Android, navigateur intégré à Instagram ou TikTok ; sur iPhone, c'est la condition des notifications), rien une fois le jeu ouvert en mode application.
 - Chaque carte porte un nom accessible complet (club, division, puissance, rareté).
 
 ## Garde-fous de production
 
 - **Serveur simulé** (`RUGBY_TCG_SIMULATION=1`, `src/lib/simulation.ts`) : réservé aux tests `pnpm e2e:simule`, il contourne la session. `next.config.ts` refuse de se charger s'il est posé avec `NODE_ENV=production` ou sur Vercel. Seuls le proxy et les points d'entrée du jeu (`playerCommand`, `<InitialPlayer>`) le consultent ; ne pas l'étendre à d'autres chemins sans le même garde-fou. Détails : `docs/exploitation.md` (Git, CI et versions).
-- **CSP** (`next.config.ts`) : le navigateur ne parle qu'au site. Toute nouvelle ressource externe (police, image, API) doit y être ajoutée, sinon elle est bloquée sans bruit.
+- **Mesure d'audience** (`lib/measure.ts`, commun au jeu et au site) : rien de Google avant l'accord, refuser aussi simple qu'accepter, adresses nettoyées (`measuredUrl`). Tout autre traceur passe par le même accord. Détails : `docs/exploitation.md`.
+- **CSP** (`next.config.ts`) : le navigateur ne parle qu'au site, et à Google Analytics. Toute nouvelle ressource externe (police, image, API) doit y être ajoutée, sinon elle est bloquée sans bruit.
 - **Sentry** : aucune donnée personnelle ne part (`scrubEvent`, `src/lib/sentry/options.ts`). Un nouveau champ sensible s'y retire. Un problème rattrapé qui demande un geste humain (paiement à rembourser…) passe par `reportProblem` (`src/lib/sentry/report.ts`) : la console de Vercel ne garde qu'une heure. Où regarder selon le symptôme : `docs/exploitation.md` (Journaux et erreurs).
 - **Next.js** : versions exactes, `next` et `eslint-config-next` toujours ensemble ; `pnpm audit --prod` sans faille sur `next`. `next build` qui refuse de se lancer (« SecurityFatalError ») est le signal pour monter de version.
 - **Base Supabase injoignable** (`NXDOMAIN`) : le projet gratuit est en pause, bouton **Restore** dans le tableau de bord.

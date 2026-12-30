@@ -42,6 +42,22 @@ describe("pré-inscrits", () => {
     expect(await leaveWaitlist(prisma, "lea@test.fr")).toBe(false);
   });
 
+  it("garde la première provenance, et compte par source", async () => {
+    await joinWaitlist(prisma, "lea@test.fr", "v1", "tiktok");
+    await joinWaitlist(prisma, "lea@test.fr", "v1", "instagram");
+    await joinWaitlist(prisma, "tom@test.fr", "v1", "tiktok");
+    await joinWaitlist(prisma, "zoe@test.fr", "v1");
+    const { sources } = await siteOverview(prisma);
+    const entriesFrom = (name: string | null) =>
+      sources.find(({ source }) => source === name)?.entries;
+    expect(entriesFrom("tiktok")).toBe(2);
+    expect(entriesFrom(null)).toBe(1);
+    expect(entriesFrom("instagram")).toBeUndefined();
+    await expect(
+      joinWaitlist(prisma, "max@test.fr", "v1", "<b>"),
+    ).rejects.toThrow();
+  });
+
   it("refuse en base une adresse en majuscules", async () => {
     await expect(joinWaitlist(prisma, "Lea@test.fr", "v1")).rejects.toThrow();
   });
