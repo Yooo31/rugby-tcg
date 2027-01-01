@@ -3,7 +3,7 @@ import "../styles/site.css";
 import Mesure from "../components/Mesure.astro";
 import { A_SA_PLACE } from "../lib/adresse";
 import { DEMO, INSCRIPTION, LANCEMENT } from "../lib/etat";
-import { NOM } from "../lib/identite";
+import { COMPTES_OFFICIELS, NOM } from "../lib/identite";
 
 interface Props {
   /** 60 signes au plus, sans le nom du site. */
@@ -99,6 +99,9 @@ const ouvert = LANCEMENT.etat === "ouvert";
         <a href="/partenaires/">Partenaires</a>
         <a href="/mentions-legales/">Mentions légales</a>
         <button type="button" data-mesure-rouvrir hidden>Cookies</button>
+      </nav>
+      <nav aria-label="Réseaux sociaux">
+        {COMPTES_OFFICIELS.map(({ nom, adresse }) => <a href={adresse}>{nom}</a>)}
       </nav>
       <p class="discret">
         Jeu indépendant, sans lien avec la FFR, la LNR ni les clubs cités. Les blasons sont dessinés pour le jeu : ce ne sont pas les logos officiels. Clubs : Wikipédia (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr">CC BY-SA 4.0</a>) et Wikidata. Carte : Victor Cazanave, svg-maps (<a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>), modifiée.

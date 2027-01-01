@@ -16,8 +16,12 @@ export const PHRASE =
 export const DESCRIPTION_LONGUE =
   "Rugby TCG est un jeu de cartes à collectionner gratuit sur les clubs de rugby français, du Top 14 à la Fédérale 3. Vous ouvrez des boosters, vous collectionnez les cartes des clubs et vous complétez la France région par région. Le jeu s’ouvre dans le navigateur, sur téléphone comme sur ordinateur, et les achats y sont facultatifs. C’est un jeu indépendant, sans lien avec la FFR, la LNR ni les clubs.";
 
-/** Profils officiels, adresse complète. Un compte n'entre ici qu'une fois créé, avec la même présentation. */
-const COMPTES_OFFICIELS: readonly string[] = [];
+/** Profils officiels, adresse complète : pied de page et `sameAs`. Un compte n'entre ici qu'une fois créé. */
+export const COMPTES_OFFICIELS: readonly { nom: string; adresse: string }[] = [
+  { nom: "Instagram", adresse: "https://www.instagram.com/rugbytcg/" },
+  { nom: "TikTok", adresse: "https://www.tiktok.com/@rugby.tcg" },
+  { nom: "YouTube", adresse: "https://www.youtube.com/@RugbyTCG" },
+];
 
 /** Le logo, généré par `pnpm icons`. */
 const LOGO = "/favicon.svg";
@@ -36,6 +40,8 @@ export function organisation(comptes = COMPTES_OFFICIELS) {
     description: PHRASE,
     logo: `${ADRESSE}${LOGO}`,
     // Une liste vide serait une donnée fausse : la propriété disparaît.
-    ...(comptes.length > 0 && { sameAs: comptes }),
+    ...(comptes.length > 0 && {
+      sameAs: comptes.map(({ adresse }) => adresse),
+    }),
   };
 }

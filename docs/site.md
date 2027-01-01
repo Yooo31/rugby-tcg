@@ -29,7 +29,7 @@ La même fiche partout, mot pour mot : Google et les IA recoupent le site, les r
 - **Description longue** : Rugby TCG est un jeu de cartes à collectionner gratuit sur les clubs de rugby français, du Top 14 à la Fédérale 3. Vous ouvrez des boosters, vous collectionnez les cartes des clubs et vous complétez la France région par région. Le jeu s’ouvre dans le navigateur, sur téléphone comme sur ordinateur, et les achats y sont facultatifs. C’est un jeu indépendant, sans lien avec la FFR, la LNR ni les clubs.
 - **Adresse** : https://rugby-tcg.fr
 - **Contact** : contact@yoanmartins.fr
-- **Comptes officiels** : aucun pour l'instant. Un compte créé s'ajoute ici et dans `COMPTES_OFFICIELS`, ce qui remplit `sameAs`.
+- **Comptes officiels** : Instagram https://www.instagram.com/rugbytcg/, TikTok https://www.tiktok.com/@rugby.tcg, YouTube https://www.youtube.com/@RugbyTCG. Un compte créé s'ajoute ici et dans `COMPTES_OFFICIELS`, ce qui remplit `sameAs` et le pied de page. Jusqu'à la sortie, les bios annoncent aussi la date : revenir à la phrase ci-dessus le 1er février 2027.
 - **Logo** : `favicon.svg`, une main de trois cartes. Dessiné dans `scripts/generate-icons.mjs` ; `pnpm icons` le régénère partout, jeu et site.
 
 Toujours « Rugby TCG », sans variante ; `verifier` le contrôle, avec l'éditeur déclaré sur l'accueil.

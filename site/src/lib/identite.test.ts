@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import doc from "../../../docs/site.md?raw";
 import { CONTACT } from "./contact";
 import {
+  COMPTES_OFFICIELS,
   DESCRIPTION_LONGUE,
   NOM,
   organisation,
@@ -25,7 +26,14 @@ describe("identité", () => {
   });
   it("ne déclare les comptes officiels que s'il y en a", () => {
     expect(organisation([])).not.toHaveProperty("sameAs");
-    const comptes = ["https://exemple.fr/profil"];
-    expect(organisation(comptes)).toHaveProperty("sameAs", comptes);
+    const adresse = "https://exemple.fr/profil";
+    expect(organisation([{ nom: "Exemple", adresse }])).toHaveProperty(
+      "sameAs",
+      [adresse],
+    );
+  });
+  it("a les mêmes comptes que la fiche de référence", () => {
+    for (const { nom, adresse } of COMPTES_OFFICIELS)
+      expect(doc).toContain(`${nom} ${adresse}`);
   });
 });
