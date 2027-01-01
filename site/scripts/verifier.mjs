@@ -13,6 +13,8 @@ const DESCRIPTION_MAX = 160;
 const PAGES_MIN = 50;
 const ACCUEIL = "index.html";
 const NOM = "Rugby TCG";
+/** Un identifiant de réseau social (`/@RugbyTCG`) n'est pas le nom mal écrit. */
+const ADRESSES = /https?:\/\/[^"'\s<]+/g;
 /** Le nom, bien ou mal écrit. Suivi d'un point et d'une lettre, c'est une adresse (rugby-tcg.fr). */
 const NOM_OU_VARIANTE = /rugby(?:[\s_-]|&nbsp;)?tcg(?!\.[a-z])/gi;
 /** Le code des scripts n'est pas du texte lu ; les données structurées, si. */
@@ -86,7 +88,7 @@ for (const page of pages) {
     ...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs),
   ].flatMap(([, json]) => JSON.parse(json)["@graph"]);
   if (page === ACCUEIL) verifierEditeur(donnees);
-  for (const texte of html.split(SCRIPTS))
+  for (const texte of html.replace(ADRESSES, "").split(SCRIPTS))
     for (const [ecrit] of texte.matchAll(NOM_OU_VARIANTE))
       if (ecrit !== NOM)
         defauts.push(`${page} : « ${ecrit} » au lieu de ${NOM}`);
